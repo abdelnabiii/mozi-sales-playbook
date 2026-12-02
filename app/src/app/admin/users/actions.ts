@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { ActionState } from '@/lib/action-state';
 import { fail, invalid } from '@/lib/action-state';
-import { hashToken, INVITE_DAYS, newToken, normaliseEmail, requireRole } from '@/lib/auth';
+import { hashToken, INVITE_DAYS, newToken, normaliseEmail, requireRole, RESET_HOURS } from '@/lib/auth';
 import { query, queryOne, withTransaction } from '@/lib/db';
 import { getOrigin } from '@/lib/request';
 import { ROLES } from '@/lib/roles';
@@ -142,4 +142,41 @@ export async function setActiveAction(formData: FormData): Promise<void> {
   await query('update users set active = $2 where id = $1', [parsed.data.id, active]);
   if (!active) await query('delete from sessions where user_id = $1', [parsed.data.id]);
   revalidatePath('/admin/users');
+}
+
+// ---------- password reset links ----------
+
+export type ResetLinkCreated = { link: string; hours: number };
+
+/**
+ * Generate a one-time link with which the person sets a new password. The app sends no
+ * email: top management copies the link and passes it on. Only the token's keyed hash is
+ * stored. The account is not locked: the current password works until the link is used.
+ */
+export async function createResetLinkAction(
+  _prev: ActionState<ResetLinkCreated>,
+  formData: FormData,
+): Promise<ActionState<ResetLinkCreated>> {
+  const exec = await requireRole('exec');
+  const parsed = Id.safeParse(formData.get('id'));
+  if (!parsed.success) return fail('That person was not found.');
+  const target = await queryOne<{ id: number; name: string; active: boolean }>('select id, name, active from users where id = $1', [parsed.data]);
+  if (!target) return fail('That person was not found.');
+  if (!target.active) return fail('This person is deactivated. Reactivate them before sending a reset link.');
+
+  const token = newToken();
+  await withTransaction(async (client) => {
+    // A new link replaces any earlier unused one for the same person.
+    await client.query('delete from reset_tokens where user_id = $1 and used_at is null', [target.id]);
+    await client.query(
+      `insert into reset_tokens (user_id, token_hash, expires_at, created_by)
+       values ($1, $2, now() + make_interval(hours => $3), $4)`,
+      [target.id, hashToken(token), RESET_HOURS, exec.id],
+    );
+  });
+  return {
+    ok: true,
+    message: `Reset link created for ${target.name}. Copy it and pass it on yourself; it is shown only once and works once.`,
+    data: { link: `${await getOrigin()}/reset/${token}`, hours: RESET_HOURS },
+  };
 }

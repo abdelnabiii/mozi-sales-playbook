@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { requireRole } from '@/lib/auth';
 import { query, queryOne } from '@/lib/db';
 import { AdminTabs } from '../../AdminTabs';
+import { ResetLinkForm } from './ResetLinkForm';
 import { UserForm } from './UserForm';
 
 export const metadata = { title: 'Edit person' };
@@ -40,6 +41,12 @@ export default async function EditUserPage({ params }: { params: Promise<{ id: s
         managers={managers.rows}
         isSelf={user.id === exec.id}
       />
+      <h2 className="section-title">Password reset</h2>
+      <p className="muted">
+        The app sends no email. Generate a one-time link, copy it and pass it to {user.name} yourself. The current password keeps working until
+        the link is used.
+      </p>
+      <ResetLinkForm userId={user.id} disabled={!user.active} />
     </>
   );
 }

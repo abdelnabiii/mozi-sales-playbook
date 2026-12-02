@@ -17,6 +17,9 @@ export function Nav({ user }: { user: SessionUser }) {
       <div className="nav-user">
         <p className="nav-user-name">{user.name}</p>
         <p className="nav-user-roles">{roleLabels(user.roles)}</p>
+        <Link href="/account" className="nav-account">
+          Change password
+        </Link>
         <form action={logoutAction}>
           <button type="submit" className="nav-signout">
             Sign out

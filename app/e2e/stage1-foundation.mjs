@@ -82,7 +82,9 @@ try {
   await step('settings show the source figures and the intake address', async () => {
     await exec.goto(`${BASE_URL}/admin/settings`);
     assert.equal(await exec.getByLabel('Call attempts per day').inputValue(), '3,2,1,1');
-    const labels = await exec.locator('.source-figure').allInnerTexts();
+    // The cadence and numbers form; the closer rules added later have their own form and their own labels.
+    const rules = exec.locator('form').filter({ has: exec.getByRole('button', { name: 'Save rules' }) });
+    const labels = await rules.locator('.source-figure').allInnerTexts();
     assert.equal(labels.length, 7);
     assert.ok(labels.every((text) => text === "source team's figure"));
     assert.match(await exec.locator('#intake-url').inputValue(), /\/api\/intake\?token=[0-9a-f]{32,}$/);

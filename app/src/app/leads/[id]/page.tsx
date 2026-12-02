@@ -2,13 +2,16 @@ import Link from 'next/link';
 import { Badge } from '@/components/Badge';
 import { LinkButton } from '@/components/Button';
 import { CallNoteForm } from '@/components/CallNoteForm';
+import { DueMessages } from '@/components/DueMessages';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
+import { ReferralAskForm, ReferredLeadForm } from '@/components/ReferralForms';
 import { ScriptPanel } from '@/components/ScriptPanel';
 import { requireUser } from '@/lib/auth';
 import { TEST_LABELS, QUALIFICATION_TESTS } from '@/lib/booking';
 import { cadenceStatus } from '@/lib/cadence';
 import { CALL_NOTE_LINES } from '@/lib/call-notes';
+import { loadLeadSequence } from '@/lib/closer-data';
 import { query } from '@/lib/db';
 import { getQualification, listAppointments, listCallNotes, listPeople, requireLead, testsOf } from '@/lib/lead-data';
 import type { AttemptChannel, AttemptOutcome, LeadSource, LeadStatus } from '@/lib/leads';
@@ -146,6 +149,29 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     { key: 'created', at: lead.created_at, title: `Lead added (${SOURCE_LABELS[lead.source as LeadSource] ?? lead.source})` },
   ].sort((a, b) => b.at.getTime() - a.at.getTime());
 
+  // The closer's side: due sequence messages, the current appointment and referral asks.
+  const seesCloserSide = hasRole(user, 'closer', 'manager', 'exec');
+  const [sequence, referralAsks, referredLeads] = seesCloserSide
+    ? await Promise.all([
+        loadLeadSequence(lead, now),
+        query<{ id: number; on_call: boolean; asked_at: Date; names_received: number }>(
+          `select id, on_call, asked_at, names_received from referral_asks where customer_lead_id = $1 order by asked_at desc`,
+          [lead.id],
+        ),
+        query<{ id: number; name: string }>(`select id, name from leads where referred_by_lead_id = $1 order by id desc`, [lead.id]),
+      ])
+    : [null, null, null];
+  const currentAppointment = sequence?.appointment ?? null;
+  const closerValues = {
+    BUYER: lead.name,
+    'CLOSER NAME': currentAppointment?.closer_name ?? lead.closer_name ?? user.name,
+    'REP NAME': currentAppointment?.setter_name ?? lead.setter_name ?? undefined,
+    ...(currentAppointment && currentAppointment.status === 'scheduled'
+      ? { TIME: formatTime(currentAppointment.scheduled_at, zone), DAY: formatDate(currentAppointment.scheduled_at, zone) }
+      : {}),
+  };
+  const showCloserSection = Boolean(sequence && !optedOut && (sequence.status.sequence !== null || lead.status === 'won'));
+
   const statuses = [...new Set([lead.status, ...(lead.status === 'opted_out' ? [] : MANUAL_STATUSES)])];
   const tests = testsOf(qualification);
 
@@ -157,6 +183,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         actions={
           <>
             {hasRole(user, 'setter', 'manager', 'exec') ? <LinkButton href="/setter">Setter queue</LinkButton> : null}
+            {hasRole(user, 'closer', 'manager', 'exec') ? <LinkButton href="/closer">Closer list</LinkButton> : null}
             <LinkButton href="/leads">All leads</LinkButton>
           </>
         }
@@ -273,6 +300,52 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               </div>
             ))}
           </section>
+
+          {showCloserSection && sequence ? (
+            <section id="closer" aria-labelledby="closer-title">
+              <h2 id="closer-title" className="section-title">
+                Closer: due now
+              </h2>
+              {currentAppointment && currentAppointment.status === 'scheduled' ? (
+                <p data-testid="current-appointment">
+                  <Link href={`/appointments/${currentAppointment.id}`}>Open the call screen</Link> for the{' '}
+                  {currentAppointment.kind === 'follow_up' ? 'follow-up' : 'meeting'} on {formatDateTime(currentAppointment.scheduled_at, zone)}.
+                </p>
+              ) : null}
+              {sequence.status.sequence !== null ? <DueMessages leadId={lead.id} status={sequence.status} values={closerValues} /> : null}
+              {lead.status === 'won' ? (
+                <div id="referral">
+                  <h3>Log referral ask</h3>
+                  {referralAsks && referralAsks.rows.length > 0 ? (
+                    <ul data-testid="referral-asks">
+                      {referralAsks.rows.map((ask) => (
+                        <li key={ask.id}>
+                          Asked {ask.on_call ? 'on the call' : 'in follow-up'} on {formatDateTime(ask.asked_at, zone)}: {ask.names_received}{' '}
+                          {ask.names_received === 1 ? 'name' : 'names'} received
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="notice notice-warn" role="status">
+                      This customer has not been asked for a referral yet. Call first, then text.
+                    </p>
+                  )}
+                  <ReferralAskForm leadId={lead.id} onCall={false} />
+                  <h3>Add each referred person</h3>
+                  <ReferredLeadForm customerLeadId={lead.id} />
+                  {referredLeads && referredLeads.rows.length > 0 ? (
+                    <ul data-testid="referred-leads">
+                      {referredLeads.rows.map((person) => (
+                        <li key={person.id}>
+                          <Link href={`/leads/${person.id}`}>{person.name}</Link> <span className="muted">referral lead</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
 
           {upcoming ? (
             <section id="handover" aria-labelledby="handover-title">
@@ -440,6 +513,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           <ScriptPanel chapter="03" heading="The handover" values={scriptValues} />
           <ScriptPanel chapter="03" heading="The setter's call note" values={scriptValues} />
           <ScriptPanel chapter="06" heading="The six-line note" values={scriptValues} enforceChapterAccess={false} />
+          {lead.status === 'won' ? <ScriptPanel chapter="06" heading="Referral follow-up" values={closerValues} /> : null}
           {seesSetterScripts ? (
             <p className="muted split-side-note">
               The full chapter is in the <Link href="/playbook/03">playbook</Link>.

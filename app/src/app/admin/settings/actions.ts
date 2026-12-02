@@ -111,3 +111,46 @@ export async function regenerateIntakeTokenAction(): Promise<void> {
   await setSettings({ intake_token: randomBytes(24).toString('hex') });
   revalidatePath('/admin/settings');
 }
+
+// ---------- closer rules ----------
+
+const optionalWhole = (label: string, max: number) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d{0,4}$/, `${label} must be a whole number, or empty.`)
+    .refine((value) => value === '' || Number(value) <= max, `${label} must be ${max} or less.`);
+
+const CLOSER_FIELDS = {
+  reengage_after_days: whole('Re-engagement wait', 1, 365),
+  closer_max_scheduled_per_day: whole('Cap on scheduled calls', 1, 200),
+  confirm_no_reply_hours: whole('No-reply message', 1, 168),
+  confirm_request_hours_before: whole('Confirmation request', 1, 168),
+  confirm_cancel_hours_before: whole('Cancellation', 1, 168),
+  confirm_reminder_hours_before: whole('Short reminder', 1, 24),
+  noshow_daily_days: whole('Daily no-show contact', 1, 60),
+  noshow_direct_days: whole('Direct requests', 1, 120),
+  noshow_week2_contacts: optionalWhole('Lighter contacts', 60),
+  nurture_proof_days_before: whole('Nurture step 3', 1, 30),
+  reengage_interval_days: optionalWhole('Interval between re-engagement steps', 365),
+} as const;
+
+const CloserRulesInput = z.object(CLOSER_FIELDS).superRefine((value, ctx) => {
+  if (value.confirm_cancel_hours_before > value.confirm_request_hours_before) {
+    ctx.addIssue({ code: 'custom', path: ['confirm_cancel_hours_before'], message: 'Cancellation comes after the confirmation request, so it must be the smaller number of hours.' });
+  }
+  if (value.noshow_direct_days < value.noshow_daily_days) {
+    ctx.addIssue({ code: 'custom', path: ['noshow_direct_days'], message: 'This cannot be shorter than the days of daily contact.' });
+  }
+});
+
+/** The closer's timings: the priority list, the confirmation timeline, no-shows, nurture and re-engagement. */
+export async function saveCloserRulesAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole('exec');
+  const raw = Object.fromEntries(Object.keys(CLOSER_FIELDS).map((key) => [key, String(formData.get(key) ?? '')]));
+  const parsed = CloserRulesInput.safeParse(raw);
+  if (!parsed.success) return invalid(parsed.error);
+  await setSettings(Object.fromEntries(Object.entries(parsed.data).map(([key, value]) => [key, String(value)])));
+  revalidatePath('/', 'layout');
+  return { ok: true, message: 'Closer rules saved.' };
+}

@@ -68,6 +68,7 @@ All ids are `bigint generated always as identity`. All timestamps `timestamptz`.
   - `status`: `scheduled`, `held`, `no_show`, `cancelled`
   - `outcome`: `closed`, `next_meeting`, `pipeline`, `opted_out` (the four CRM outcome tags in playbook chapter 06)
 - `call_notes(id, lead_id, appointment_id, author_id, situation, goal, obstacle, objections, next_step, approach, created_at)`: the six-line note in chapter 06.
+- Migration 004 adds: `appointments.held_at` and `outcome_at`; `call_notes.updated_at`; `sales.amount` may be null; `reset_tokens(id, user_id, token_hash, expires_at, used_at, created_by, created_at)` for one-time password reset links.
 - `sales(id, lead_id, appointment_id, closer_id, setter_id, amount, self_generated, closed_at)`
 - `referral_asks(id, customer_lead_id, closer_id, on_call, asked_at, names_received)`
 - `message_log(id, lead_id, appointment_id, user_id, template_key, sent_at)`

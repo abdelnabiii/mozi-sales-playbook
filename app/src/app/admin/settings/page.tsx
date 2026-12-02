@@ -12,8 +12,8 @@ import {
   SETTING_DEFAULTS,
 } from '@/lib/settings';
 import { AdminTabs } from '../AdminTabs';
-import type { RulesValues } from './SettingsForms';
-import { PlaceholdersForm, RulesForm } from './SettingsForms';
+import type { CloserRuleField, RulesValues } from './SettingsForms';
+import { CloserRulesForm, PlaceholdersForm, RulesForm } from './SettingsForms';
 import { regenerateIntakeTokenAction } from './actions';
 
 export const metadata = { title: 'Settings' };
@@ -46,6 +46,44 @@ export default async function SettingsPage() {
   };
   const token = raw.intake_token ?? '';
 
+  const closerField = (key: keyof typeof SETTING_DEFAULTS, label: string, max: number, note?: string): CloserRuleField => ({
+    key,
+    label,
+    max,
+    note,
+    value: stored(key),
+    defaultValue: SETTING_DEFAULTS[key].value,
+    sourceFigure: SETTING_DEFAULTS[key].sourceFigure,
+  });
+  const closerGroups = [
+    {
+      title: 'Priority list and calendar',
+      fields: [
+        closerField('reengage_after_days', 'Re-engagement starts after (days since the last call)', 365, 'The source says "more than two weeks", so a pipeline buyer enters the sequence on day 15.'),
+        closerField('closer_max_scheduled_per_day', 'Cap on scheduled calls a day', 200, 'The closer list warns when a day is above this.'),
+      ],
+    },
+    {
+      title: 'Confirmation timeline',
+      fields: [
+        closerField('confirm_no_reply_hours', 'T5: hours after booking with no reply', 168),
+        closerField('confirm_request_hours_before', 'T6: hours before the call, still unconfirmed', 168),
+        closerField('confirm_cancel_hours_before', 'T7: hours before the call, cancel and rebook', 168),
+        closerField('confirm_reminder_hours_before', 'T10: hours before the call, short reminder', 24),
+      ],
+    },
+    {
+      title: 'No-shows, nurture and re-engagement',
+      fields: [
+        closerField('noshow_daily_days', 'No-show: days of one call and one text a day', 60, 'Week 1.'),
+        closerField('noshow_direct_days', 'No-show: days of direct requests before re-engagement', 120, 'Two weeks.'),
+        closerField('noshow_week2_contacts', 'No-show: contacts in the lighter second period', 60, 'The source says only "lighter".'),
+        closerField('nurture_proof_days_before', 'Nurture step 3: days before the next meeting', 30, 'The source says "3 days out"; read here as before the next meeting, which is not confirmed.'),
+        closerField('reengage_interval_days', 'Days between re-engagement steps', 365, 'When empty, the next step is offered as soon as the previous one is marked sent.'),
+      ],
+    },
+  ];
+
   return (
     <>
       <PageHeader
@@ -70,6 +108,10 @@ export default async function SettingsPage() {
 
       <h2 className="section-title">Rules</h2>
       <RulesForm values={values} defaults={defaults} />
+
+      <h2 className="section-title">Closer rules</h2>
+      <p className="muted">The timings behind the closer list and its message sequences (playbook chapter 06).</p>
+      <CloserRulesForm groups={closerGroups} />
 
       <h2 className="section-title">Lead intake</h2>
       <p className="muted">

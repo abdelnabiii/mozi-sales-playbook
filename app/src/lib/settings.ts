@@ -27,9 +27,50 @@ export const SETTING_DEFAULTS = {
   conversation_min_seconds: { value: '180', sourceFigure: true },
   pipeline_days: { value: '60', sourceFigure: true },
   timezone: { value: 'UTC', sourceFigure: false },
+  // Closer workspace (playbook chapter 06). The two empty ones have no figure in the source.
+  reengage_after_days: { value: '14', sourceFigure: true },
+  closer_max_scheduled_per_day: { value: '20', sourceFigure: true },
+  confirm_no_reply_hours: { value: '12', sourceFigure: true },
+  confirm_request_hours_before: { value: '24', sourceFigure: true },
+  confirm_cancel_hours_before: { value: '12', sourceFigure: true },
+  confirm_reminder_hours_before: { value: '1', sourceFigure: true },
+  noshow_daily_days: { value: '7', sourceFigure: true },
+  noshow_direct_days: { value: '14', sourceFigure: true },
+  noshow_week2_contacts: { value: '', sourceFigure: false },
+  nurture_proof_days_before: { value: '3', sourceFigure: true },
+  reengage_interval_days: { value: '', sourceFigure: false },
 } as const;
 export type SettingKey = keyof typeof SETTING_DEFAULTS;
-export type NumberSettingKey = 'booking_max_days' | 'conversation_min_seconds' | 'pipeline_days';
+export type NumberSettingKey =
+  | 'booking_max_days'
+  | 'conversation_min_seconds'
+  | 'pipeline_days'
+  | 'reengage_after_days'
+  | 'closer_max_scheduled_per_day';
+
+/** The timings the closer's message sequences run to (sequences.ts). Null means "no figure set". */
+export type SequenceSettings = {
+  /** T5: hours after booking with no reply. */
+  noReplyHours: number;
+  /** T6: hours before the call at which an unconfirmed buyer is asked to confirm. */
+  requestHoursBefore: number;
+  /** T7: hours before the call at which an unconfirmed slot is cancelled and rebooked. */
+  cancelHoursBefore: number;
+  /** T10: hours before the call for the short reminder. */
+  reminderHoursBefore: number;
+  /** No-show: days after the missed call with one call and one text each day. */
+  noShowDailyDays: number;
+  /** No-show: days of direct requests before the buyer moves to re-engagement. */
+  noShowDirectDays: number;
+  /** No-show: contacts in the lighter second period. The source gives no figure. */
+  noShowWeek2Contacts: number | null;
+  /** Nurture step 3: days before the next meeting. */
+  nurtureProofDaysBefore: number;
+  /** Pipeline: days since the last call after which re-engagement starts. */
+  reengageAfterDays: number;
+  /** Days between re-engagement steps. The source gives no figure. */
+  reengageIntervalDays: number | null;
+};
 
 /** Where a lead form or advertising tool posts new leads. The route itself belongs to the leads module. */
 export const INTAKE_PATH = '/api/intake';
@@ -78,6 +119,31 @@ export function parseCount(value: string | null | undefined, fallback: number): 
   const v = value.trim();
   if (!/^\d{1,9}$/.test(v)) return fallback;
   return Number(v);
+}
+
+/** A whole number of zero or more, or null when the stored text is empty or malformed (no figure set). */
+export function parseOptionalCount(value: string | null | undefined): number | null {
+  if (value == null) return null;
+  const v = value.trim();
+  if (!/^\d{1,9}$/.test(v)) return null;
+  return Number(v);
+}
+
+/** Build the sequence timings from raw settings, falling back to the defaults. */
+export function parseSequenceSettings(raw: Record<string, string | undefined>): SequenceSettings {
+  const num = (key: SettingKey) => parseCount(raw[key], Number(SETTING_DEFAULTS[key].value));
+  return {
+    noReplyHours: num('confirm_no_reply_hours'),
+    requestHoursBefore: num('confirm_request_hours_before'),
+    cancelHoursBefore: num('confirm_cancel_hours_before'),
+    reminderHoursBefore: num('confirm_reminder_hours_before'),
+    noShowDailyDays: num('noshow_daily_days'),
+    noShowDirectDays: num('noshow_direct_days'),
+    noShowWeek2Contacts: parseOptionalCount(raw.noshow_week2_contacts),
+    nurtureProofDaysBefore: num('nurture_proof_days_before'),
+    reengageAfterDays: num('reengage_after_days'),
+    reengageIntervalDays: parseOptionalCount(raw.reengage_interval_days),
+  };
 }
 
 function uniqueSorted(values: number[]): number[] {
@@ -168,7 +234,11 @@ export async function getCadence(): Promise<Cadence> {
   return parseCadence(await getAllSettings());
 }
 
-/** booking_max_days, conversation_min_seconds or pipeline_days. */
+export async function getSequenceSettings(): Promise<SequenceSettings> {
+  return parseSequenceSettings(await getAllSettings());
+}
+
+/** booking_max_days, conversation_min_seconds, pipeline_days, reengage_after_days or closer_max_scheduled_per_day. */
 export async function getNumber(key: NumberSettingKey): Promise<number> {
   const fallback = Number(SETTING_DEFAULTS[key].value);
   return parseCount((await getAllSettings())[key], fallback);

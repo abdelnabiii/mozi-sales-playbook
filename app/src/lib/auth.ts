@@ -1,6 +1,6 @@
 // Authentication and access checks. Server-only.
 // Every page and every Server Action starts with requireUser() or requireRole(...).
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { forbidden, redirect } from 'next/navigation';
@@ -13,6 +13,8 @@ export const SESSION_COOKIE = 'sid';
 export const PASSWORD_MIN_LENGTH = 10;
 const SESSION_DAYS = 30;
 export const INVITE_DAYS = 7;
+/** A password reset link from top management is valid for this long. */
+export const RESET_HOURS = 24;
 const LOGIN_WINDOW_MINUTES = 15;
 const LOGIN_MAX_FAILURES = 5;
 const BCRYPT_COST = 12;
@@ -27,15 +29,15 @@ export type SessionUser = {
   managerId: number | null;
 };
 
-function secret(): string {
-  const value = process.env.SESSION_SECRET;
-  if (!value || value.length < 16) throw new Error('SESSION_SECRET is not set or is too short');
-  return value;
-}
-
-/** Only the keyed hash of a session or invite token is stored. */
+/**
+ * Only a hash of a session, invite or reset token is stored. Tokens are 32 random bytes, so a plain
+ * SHA-256 is sufficient. If SESSION_SECRET is set (16 characters or more) the hash is keyed with it;
+ * changing or adding the secret later signs everyone out and voids open invite and reset links.
+ */
 export function hashToken(token: string): string {
-  return createHmac('sha256', secret()).update(token).digest('hex');
+  const key = process.env.SESSION_SECRET;
+  if (key && key.length >= 16) return createHmac('sha256', key).update(token).digest('hex');
+  return createHash('sha256').update(token).digest('hex');
 }
 
 export function newToken(): string {
@@ -144,4 +146,12 @@ export async function login(emailInput: string, password: string): Promise<Login
 
   await createSession(user.id);
   return { ok: true };
+}
+
+// ---------- passwords ----------
+
+/** Does this password match the user's current one? */
+export async function checkPassword(userId: number, password: string): Promise<boolean> {
+  const row = await queryOne<{ password_hash: string }>('select password_hash from users where id = $1 and active', [userId]);
+  return bcrypt.compare(password, row?.password_hash ?? DUMMY_HASH).then((matches) => Boolean(row) && matches);
 }

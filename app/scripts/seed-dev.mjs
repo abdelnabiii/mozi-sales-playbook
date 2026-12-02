@@ -59,18 +59,41 @@ const LEADS = [
   { n: 23, name: 'Noel Archer', company: 'Archer Events', source: 'opt_in', detail: 'Spring guide', owner: 'both', status: 'won', started: 30 * DAY, calls: [[30 * DAY - HOUR, 'conversation', 400]], qual: ['yes', 'yes', 'yes', 'yes'], appointment: { inHours: -28 * 24, closer: 'both', held: 'closed' }, selfClose: true, sale: 3600 },
   { n: 24, name: 'Oakley Tate', company: null, source: 'import', detail: 'Old enquiries', owner: 'both', status: 'lost', started: 40 * DAY, optIn: false, calls: [[40 * DAY - HOUR, 'wrong_number']] },
   { n: 25, name: 'Parker Lowe', company: 'Lowe Garden Design', source: 'import', detail: 'Old enquiries', owner: 'both', status: 'working', started: 3 * HOUR, optIn: false, calls: [[2 * HOUR, 'connected', 70]], tier: '3' },
+  // ---------- the closer workspace: every group of the priority list ----------
+  // Priority 1, booked by the buyer: rung once with no answer, so the first confirmation text (T1) is due.
+  { n: 26, name: 'Quincy Abbott', company: 'Abbott Surveying', source: 'opt_in', detail: 'Booking page', owner: 'setter', status: 'set', started: 5 * HOUR, qual: ['yes', 'yes', 'yes', 'yes'], appointment: { inHours: 30, closer: 'closer', bookedBy: 'buyer', bookedAgo: 3 * HOUR }, closerCalls: [[2.9 * HOUR, 'no_answer']] },
+  { n: 27, name: 'Reese Calder', company: null, source: 'opt_in', detail: 'Booking page', owner: 'setter', status: 'set', started: 90 * 60 * 1000, qual: ['yes', 'yes', 'yes', 'yes'], appointment: { inHours: 28, closer: 'closer', bookedBy: 'buyer', bookedAgo: 40 * 60 * 1000 } },
+  // Priority 1, booked by a setter (as is Alex Winter above).
+  { n: 28, name: 'Shiloh Bennett', company: 'Bennett Flooring', source: 'opt_in', detail: 'Webinar', owner: 'setter', status: 'set', started: 1 * DAY, calls: [[23 * HOUR, 'conversation', 350]], qual: ['yes', 'yes', 'yes', 'yes'], appointment: { inHours: 22, closer: 'closer' }, handover: true },
+  // Priority 2: a first call held, the follow-up booked by the closer.
+  { n: 29, name: 'Tatum Hughes', company: 'Hughes Lettings', source: 'opt_in', detail: 'Spring guide', owner: 'setter', status: 'set', started: 6 * DAY, calls: [[6 * DAY - HOUR, 'conversation', 300]], qual: ['yes', 'no', 'yes', 'yes'], appointment: { inHours: -2 * 24, closer: 'closer', held: 'next_meeting' }, followUp: { inHours: 2 * 24 + 3 } },
+  // Priority 3: pipeline. One recent (waiting), one no-show from yesterday, one too old to list.
+  { n: 30, name: 'Umber Collins', company: null, source: 'opt_in', detail: 'Webinar', owner: 'setter', status: 'pipeline', started: 8 * DAY, calls: [[8 * DAY - HOUR, 'conversation', 280]], qual: ['yes', 'yes', 'yes', 'no'], appointment: { inHours: -5 * 24, closer: 'closer', held: 'pipeline' } },
+  { n: 31, name: 'Vesper Doyle', company: 'Doyle Marine', source: 'opt_in', detail: 'Spring guide', owner: 'setter', status: 'pipeline', started: 3 * DAY, calls: [[3 * DAY - HOUR, 'conversation', 240]], qual: ['yes', 'yes', 'yes', 'yes'], appointment: { inHours: -26, closer: 'closer', status: 'no_show' } },
+  { n: 32, name: 'Wren Ibarra', company: null, source: 'import', detail: 'Old enquiries', owner: 'setter', status: 'pipeline', started: 100 * DAY, optIn: false, calls: [[95 * DAY, 'conversation', 200]], appointment: { inHours: -90 * 24, closer: 'closer', held: 'pipeline' } },
+  // Daily block, first: Devon Shaw above has not been asked. This customer has, so is not listed.
+  { n: 33, name: 'Xavi Jensen', company: 'Jensen Optics', source: 'referral', detail: 'Referred by a customer', owner: 'setter', status: 'won', started: 12 * DAY, optIn: false, calls: [[12 * DAY - HOUR, 'conversation', 420]], qual: ['yes', 'yes', 'yes', 'yes'], appointment: { inHours: -10 * 24, closer: 'closer', held: 'closed' }, sale: 2800, referralAsk: 1 },
+  // Daily block, second: opted in, cadence run without a booking, passed to the closer's outbound block.
+  { n: 34, name: 'Yara Kemp', company: null, source: 'opt_in', detail: 'Spring guide', owner: 'setter', closerOwner: 'closer', status: 'working', started: 6 * DAY, calls: [[6 * DAY - HOUR, 'no_answer'], [6 * DAY - 2 * HOUR, 'no_answer'], [6 * DAY - 3 * HOUR, 'no_answer'], [5 * DAY, 'no_answer'], [5 * DAY - HOUR, 'no_answer'], [4 * DAY, 'no_answer'], [3 * DAY, 'no_answer']], sent: ['opt_in_text', 'day1_email', 'day1_text', 'day3_email', 'day3_text'] },
+  { n: 35, name: 'Zane Lindqvist', company: 'Lindqvist Audio', source: 'opt_in', detail: 'Webinar', owner: 'setter', closerOwner: 'closer', status: 'working', started: 9 * DAY, calls: [[9 * DAY - HOUR, 'no_answer'], [9 * DAY - 2 * HOUR, 'no_answer'], [9 * DAY - 3 * HOUR, 'no_answer'], [8 * DAY, 'no_answer'], [8 * DAY - HOUR, 'no_answer'], [7 * DAY, 'no_answer'], [6 * DAY, 'no_answer']], sent: ['opt_in_text', 'day1_email', 'day1_text', 'day3_email', 'day3_text'] },
+  // Opted out while booked with the closer: appears in no group.
+  { n: 36, name: 'Ash Morrow', company: null, source: 'opt_in', detail: 'Webinar', owner: 'setter', closerOwner: 'closer', status: 'opted_out', started: 4 * DAY, calls: [[4 * DAY - HOUR, 'opted_out']], dnc: true },
 ];
 
 async function seedLeads(client, ids) {
   // Sample leads from an earlier run, and anything the smoke tests left behind.
   await client.query(`delete from leads where email like 'seed.%@example.test' or email like 'e2e.%@example.test'`);
+  // Daily records left by the smoke tests for the seed users.
+  await client.query(`delete from daily_checklists where user_id = any($1)`, [Object.values(ids)]);
+  await client.query(`delete from eod_reports where user_id = any($1)`, [Object.values(ids)]);
+  await client.query(`delete from reset_tokens where user_id = any($1)`, [Object.values(ids)]);
   const owner = { setter: ids['setter@example.test'], both: ids['both@example.test'], closer: ids['closer@example.test'] };
   const leadIds = {};
   for (const l of LEADS) {
     const started = ago(l.started);
     const optedIn = l.optIn === false ? null : started;
     const setterId = l.owner ? owner[l.owner] : null;
-    const closerId = l.appointment ? owner[l.appointment.closer] : null;
+    const closerId = l.appointment ? owner[l.appointment.closer] : l.closerOwner ? owner[l.closerOwner] : null;
     const num = String(l.n).padStart(2, '0');
     const { rows } = await client.query(
       `insert into leads (name, email, phone, company, source, source_detail, tier, status, setter_id, closer_id,
@@ -98,14 +121,42 @@ async function seedLeads(client, ids) {
     }
     if (l.appointment) {
       const at = new Date(Date.now() + l.appointment.inHours * HOUR);
-      const booked = ago(Math.min(l.started, Math.max(HOUR, l.started - 2 * HOUR)));
+      const booked = ago(l.appointment.bookedAgo ?? Math.min(l.started, Math.max(HOUR, l.started - 2 * HOUR)));
       const held = l.appointment.held;
+      const apptStatus = l.appointment.status ?? (held ? 'held' : 'scheduled');
+      const bookedBy = l.appointment.bookedBy ?? (l.selfClose ? 'closer' : 'setter');
       const { rows: appt } = await client.query(
         `insert into appointments (lead_id, setter_id, closer_id, kind, booked_by, scheduled_at, booked_at,
-                                   decision_makers_confirmed, status, outcome, offer_made)
-         values ($1, $2, $3, 'first', $4, $5, $6, true, $7, $8, $9) returning id`,
-        [leadId, setterId, closerId, l.selfClose ? 'closer' : 'setter', at, booked, held ? 'held' : 'scheduled', held ?? null, held ? true : null],
+                                   decision_makers_confirmed, status, outcome, offer_made, held_at, outcome_at)
+         values ($1, $2, $3, 'first', $4, $5, $6, true, $7, $8, $9, $10, $10) returning id`,
+        [leadId, setterId, closerId, bookedBy, at, booked, apptStatus, held ?? null, held ? true : null, held ? at : null],
       );
+      for (const [msAgo, outcome] of l.closerCalls ?? []) {
+        await client.query(
+          `insert into contact_attempts (lead_id, user_id, channel, outcome, at) values ($1, $2, 'call', $3, $4)`,
+          [leadId, closerId, outcome, ago(msAgo)],
+        );
+      }
+      if (l.followUp) {
+        // The first call was held and the closer booked the next meeting before hanging up.
+        await client.query(
+          `insert into appointments (lead_id, setter_id, closer_id, kind, booked_by, scheduled_at, booked_at, decision_makers_confirmed, status)
+           values ($1, $2, $3, 'follow_up', 'closer', $4, $5, true, 'scheduled')`,
+          [leadId, setterId, closerId, new Date(Date.now() + l.followUp.inHours * HOUR), at],
+        );
+        await client.query(
+          `insert into call_notes (lead_id, appointment_id, author_id, situation, goal, obstacle, objections, approach, next_step, created_at)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          [leadId, appt[0].id, closerId, 'Sample note: numbers confirmed on the call.', 'The outcome they want, in their words.', 'A second decision maker has to join.',
+            'Wants the partner to hear it first.', 'Needs reassurance; bring the matching customer story.', 'Follow-up booked; partner attending.', at],
+        );
+      }
+      if (l.referralAsk !== undefined) {
+        await client.query(
+          `insert into referral_asks (customer_lead_id, closer_id, on_call, asked_at, names_received) values ($1, $2, true, $3, $4)`,
+          [leadId, closerId, at, l.referralAsk],
+        );
+      }
       if (l.handover) {
         await client.query(
           `insert into message_log (lead_id, appointment_id, user_id, template_key, sent_at) values ($1, $2, $3, 'setter_handover', $4)`,

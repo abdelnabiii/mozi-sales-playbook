@@ -42,7 +42,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Closer list',
     description: 'Work the priority list: new appointments, follow-ups, then pipeline.',
     roles: ['closer', 'manager', 'exec'],
-    enabled: false,
+    enabled: true,
   },
   {
     key: 'daily',
@@ -50,7 +50,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Daily',
     description: 'The daily checklist and the end-of-day report.',
     roles: EVERYONE,
-    enabled: false,
+    enabled: true,
   },
   {
     key: 'playbook',

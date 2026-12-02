@@ -70,7 +70,7 @@ export async function saveCallNoteAction(_prev: ActionState, formData: FormData)
     const updated = await query(
       `update call_notes
           set situation = $3, goal = $4, obstacle = $5, objections = $6, approach = $7, next_step = $8,
-              appointment_id = coalesce($9::bigint, appointment_id)
+              appointment_id = coalesce($9::bigint, appointment_id), updated_at = now()
         where id = $1 and lead_id = $2`,
       [noteId, leadId, ...values, appointmentId],
     );

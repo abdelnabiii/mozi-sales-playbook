@@ -29,7 +29,8 @@ export function CallNoteForm({
 }: {
   leadId: number;
   appointmentId?: number | null;
-  note?: { id: number } & CallNoteValues;
+  /** Without an id the values only prefill a new note. */
+  note?: { id?: number | null } & CallNoteValues;
   idPrefix?: string;
   submitLabel?: string;
 }) {
@@ -59,7 +60,7 @@ export function CallNoteForm({
       })}
       <p className="field-hint">One line each. Where something is not known yet, write &quot;not established&quot;.</p>
       <div>
-        <SubmitButton>{submitLabel ?? (note ? 'Update note' : 'Save call note')}</SubmitButton>
+        <SubmitButton>{submitLabel ?? (note?.id ? 'Update note' : 'Save call note')}</SubmitButton>
       </div>
     </form>
   );

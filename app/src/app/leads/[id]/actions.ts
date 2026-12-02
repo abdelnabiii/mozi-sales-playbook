@@ -20,6 +20,7 @@ import {
   resolveOutcome,
   TIERS,
 } from '@/lib/leads';
+import { optOut } from '@/lib/opt-out';
 import { hasRole, isLeader } from '@/lib/roles';
 import { getCadence, getNumber, getTimezone } from '@/lib/settings';
 import { HANDOVER_KEY } from '@/lib/templates';
@@ -41,6 +42,7 @@ const text = (formData: FormData, name: string) => String(formData.get(name) ?? 
 
 function refresh(leadId: number) {
   revalidatePath(`/leads/${leadId}`);
+  revalidatePath('/closer');
   revalidatePath('/leads');
   revalidatePath('/setter');
 }
@@ -363,14 +365,6 @@ export async function markMessageSentAction(_prev: ActionState, formData: FormDa
 }
 
 // ---------- opt-out ----------
-
-type Client = { query: (text: string, params?: unknown[]) => Promise<unknown> };
-
-/** Opted out: out of every queue, and any appointment still in the calendar is cancelled. */
-async function optOut(client: Client, leadId: number): Promise<void> {
-  await client.query(`update leads set status = 'opted_out', do_not_contact = true, updated_at = now() where id = $1`, [leadId]);
-  await client.query(`update appointments set status = 'cancelled' where lead_id = $1 and status = 'scheduled'`, [leadId]);
-}
 
 const OptOutInput = z.object({ leadId: Id, confirm: z.literal('on', { message: 'Tick the box to confirm.' }) });
 

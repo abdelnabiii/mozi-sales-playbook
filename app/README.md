@@ -38,7 +38,8 @@ The setter, the closer and the setter-closer report to the manager.
 | Name | Required | What it is |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Postgres connection string. TLS is used automatically when the host is not `localhost` (Neon). |
-| `SESSION_SECRET` | yes | At least 16 characters, ideally 32 random bytes. Keys the hashes of session and invite tokens. Changing it signs everyone out and voids open invites. |
+| `SESSION_SECRET` | no | Optional. If set (16 characters or more), keys the hashes of session, invite and reset tokens. Adding or changing it signs everyone out and voids open links. |
+| `SETUP_EMAIL` | first run only | The email address allowed to create the first top-management account at `/setup`. The page exists only while the users table is empty. |
 | `APP_URL` | no | Public origin, for example `https://sales.example.com`. Used when building invite links and the intake URL. Without it the origin is taken from the request. |
 
 `.env.local` is not committed. `.env.example` is.
