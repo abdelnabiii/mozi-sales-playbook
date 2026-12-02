@@ -1,0 +1,108 @@
+# Sales system (app)
+
+A Next.js web app that runs the sales playbook in `../playbook/`. The fixed decisions, data model, access rules and conventions are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); read that before changing anything.
+
+This is the stage 1 foundation: sign-in, invites, roles, settings, the playbook reader and the shared UI. The lead, setter, closer and daily modules are built on top of it.
+
+## Requirements
+
+- Node.js 22.18 or later (the tests run TypeScript files directly with `node --test`).
+- PostgreSQL 14 or later. Locally: `service postgresql start` if it is not running.
+- Playwright installed globally, for the smoke script only.
+
+## Run it locally
+
+```bash
+cd app
+npm install
+cp .env.example .env.local      # then set SESSION_SECRET to a long random string
+npm run db:migrate              # create or update the tables
+npm run db:seed                 # development users (local database only)
+npm run dev                     # http://localhost:3000
+```
+
+Development users, all with the password `devpassword1`:
+
+| Email | Roles |
+| --- | --- |
+| `exec@example.test` | top management |
+| `manager@example.test` | manager |
+| `setter@example.test` | setter |
+| `closer@example.test` | closer |
+| `both@example.test` | setter and closer |
+
+The setter, the closer and the setter-closer report to the manager.
+
+## Environment variables
+
+| Name | Required | What it is |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | Postgres connection string. TLS is used automatically when the host is not `localhost` (Neon). |
+| `SESSION_SECRET` | yes | At least 16 characters, ideally 32 random bytes. Keys the hashes of session and invite tokens. Changing it signs everyone out and voids open invites. |
+| `APP_URL` | no | Public origin, for example `https://sales.example.com`. Used when building invite links and the intake URL. Without it the origin is taken from the request. |
+
+`.env.local` is not committed. `.env.example` is.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server. |
+| `npm run build` | Production build, including the type check. |
+| `npm run start` | Serve the production build. |
+| `npm test` | Unit tests for the pure logic in `src/lib` (`node --test`). No database needed. |
+| `npm run db:migrate` | Apply pending files from `db/migrations/` in order, each in a transaction, recorded in `schema_migrations`. Works against any `DATABASE_URL`. |
+| `npm run db:seed` | Insert the development users. Refuses to run when `NODE_ENV` is `production` or the database host is not `localhost`. |
+| `npm run content:sync` | Copy `../playbook/NN-*.md` into `content/`. Run it after the playbook changes and commit the copies. |
+
+To run a command against another database, set `DATABASE_URL` for that command:
+
+```bash
+DATABASE_URL=postgres://salesapp:salesapp@localhost:5432/salesapp_test npm run db:migrate
+```
+
+## Smoke test
+
+The Playwright script needs a migrated and seeded development database and a running server:
+
+```bash
+npm run db:migrate && npm run db:seed
+npm run build && PORT=3100 npm run start &
+BASE_URL=http://localhost:3100 node e2e/stage1-foundation.mjs
+```
+
+It creates one user named `Ed Tester ...` with an `e2e-...@example.test` address on each run and deactivates it at the end.
+
+## First production user
+
+There is no public sign-up, and the seed script will not run against a hosted database. Create the first top-management user by hand, then invite everyone else from the app:
+
+```bash
+node -e "console.log(require('bcryptjs').hashSync(process.argv[1], 12))" 'a-long-password'
+psql "$DATABASE_URL" -c "insert into users (email, name, password_hash, roles) values ('you@example.com', 'Your Name', '<the hash>', '{exec}')"
+```
+
+## Layout
+
+```
+db/migrations/       plain SQL, applied in order; never edit an applied file, add a new one
+scripts/             migrate.mjs, seed-dev.mjs, sync-content.mjs
+content/             copies of the playbook chapters (committed)
+src/lib/             db, auth, roles, settings, content, time, nav, action-state, request
+src/components/      shared UI: PageHeader, Table, Field, Button, Badge, Card, EmptyState, ScriptPanel ...
+src/app/             routes: /, /login, /invite/[token], /playbook, /admin/users, /admin/settings
+e2e/                 one Playwright smoke script per stage
+```
+
+## Adding a feature
+
+1. **Route.** Add `src/app/<name>/page.tsx` as an async Server Component. `params` and `searchParams` are promises in this version of Next.js: `const { id } = await params`.
+2. **Guard it.** The first line of every page and every Server Action is `const user = await requireUser()` or `await requireRole('manager', 'exec')` from `@/lib/auth`. `requireUser` sends a signed-out visitor to `/login`; `requireRole` shows the 403 page (with a real 403 status) to a signed-in user without one of the roles. Hiding a link is never the check. For a rule that depends on the record (a rep may see only their own lead), load the record, test it, and call `forbidden()` from `next/navigation`.
+3. **Navigation.** The sections are listed once in `src/lib/nav.ts`. Leads, Setter queue, Closer list, Daily and Team are already there with `enabled: false`: build the route at the `href` given, then set `enabled: true`. The link and the home page card appear for the roles listed.
+4. **Actions.** Put them in `actions.ts` beside the page with `'use server'` at the top. Check the role, validate with zod, then write with parameterised SQL through `query()` or `withTransaction()` from `@/lib/db`. Return an `ActionState` from `@/lib/action-state` (`invalid(parsed.error)` turns a zod error into per-field messages) and show it with `useActionState`, `<FormMessage>` and the `error` prop of `<Field>`. `src/app/admin/users/` is the pattern to copy.
+5. **Playbook text.** Never retype it. Show a section beside a form with `<ScriptPanel chapter="03" heading="The booking script" values={{ 'REP NAME': user.name, BUYER: lead.name }} />`. `heading` is the text of a `## ` heading in the chapter (a `### ` heading also works).
+6. **Settings.** Read numbers and the cadence with `getNumber('booking_max_days')`, `getCadence()`, `getTimezone()` from `@/lib/settings`; do not hard-code them.
+7. **Dates.** Store UTC; show with `formatDateTime(value, await getTimezone())` from `@/lib/time`.
+8. **Tests.** Pure logic goes in `src/lib/<name>.ts` with `src/lib/<name>.test.ts` beside it. So that `node --test` can load them without a bundler, files in `src/lib` import each other with a relative path ending in `.ts`, use `import type` for types, and avoid enums. Add a step to the stage's script in `e2e/`.
+
+Ids come back from `pg` as JavaScript numbers. UI text uses British spelling and the plain labels setter, closer, manager and top management.

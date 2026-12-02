@@ -1,0 +1,28 @@
+import Link from 'next/link';
+import type { SessionUser } from '@/lib/auth';
+import { navFor } from '@/lib/nav';
+import { roleLabels } from '@/lib/roles';
+import { logoutAction } from '@/app/login/actions';
+import { NavLinks } from './NavLinks';
+
+/** The left navigation: only the sections the user's roles allow. */
+export function Nav({ user }: { user: SessionUser }) {
+  const items = navFor(user).map(({ key, href, label }) => ({ key, href, label }));
+  return (
+    <nav className="nav" aria-label="Main">
+      <Link href="/" className="nav-brand">
+        Sales system
+      </Link>
+      <NavLinks items={items} />
+      <div className="nav-user">
+        <p className="nav-user-name">{user.name}</p>
+        <p className="nav-user-roles">{roleLabels(user.roles)}</p>
+        <form action={logoutAction}>
+          <button type="submit" className="nav-signout">
+            Sign out
+          </button>
+        </form>
+      </div>
+    </nav>
+  );
+}
