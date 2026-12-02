@@ -6,7 +6,8 @@ An expanded, product-neutral sales playbook: preparation, scripts, objection han
 
 | File | What it is |
 | --- | --- |
-| `playbook/sales-playbook-full.pdf` | Combined version with drawn diagrams |
+| `playbook/sales-playbook-full_formatted.pdf` | Typeset edition: A4, 25 mm margins, page-break rules applied, contents with page numbers |
+| `playbook/sales-playbook-full.pdf` | Combined version with drawn diagrams (first layout) |
 | `playbook/sales-playbook-full.docx` | Combined version for Word |
 | `playbook/sales-playbook-full.md` | Combined version with a contents list |
 | `playbook/00-how-to-use.md` to `playbook/13-rollout-checklist.md` | One chapter per file |
@@ -24,6 +25,16 @@ python3 playbook/_working/build/coverage_check.py
 
 ```bash
 python3 playbook/_working/build/build.py
+```
+
+To rebuild and check the typeset edition:
+
+```bash
+python3 playbook/_working/build/build_formatted.py
+```
+
+```bash
+python3 playbook/_working/build/check_formatted.py
 ```
 
 The build needs pandoc, python-docx, beautifulsoup4 and Node with Playwright.
