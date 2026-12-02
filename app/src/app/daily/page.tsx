@@ -7,7 +7,7 @@ import type { ChecklistValues } from '@/lib/daily';
 import { checklistItems, checklistProgress, EMPTY_CHECKLIST } from '@/lib/daily';
 import { queryOne } from '@/lib/db';
 import { userDayMetrics } from '@/lib/metrics';
-import { isLeader } from '@/lib/roles';
+import { isLeader, isRep } from '@/lib/roles';
 import { getTimezone, placeholders } from '@/lib/settings';
 import { dayKey, formatDate, formatDateTime } from '@/lib/time';
 import type { ReportValues } from './DailyForms';
@@ -67,7 +67,18 @@ export default async function DailyPage() {
       <PageHeader
         title="Daily"
         description={`${formatDate(now, zone)} in the team time zone (${zone}). The checklist and the report are saved for this day.`}
-        actions={isLeader(user) ? <LinkButton href="/daily/team">Who has submitted today</LinkButton> : null}
+        actions={
+          <>
+            {isLeader(user) ? <LinkButton href="/daily/team">Who has submitted today</LinkButton> : null}
+            {isRep(user) ? (
+              <>
+                <LinkButton href={`/team/${user.id}`}>My results</LinkButton>
+                <LinkButton href="/team/huddles">Today&apos;s huddle</LinkButton>
+                <LinkButton href="/team/one-to-ones">My one-to-ones</LinkButton>
+              </>
+            ) : null}
+          </>
+        }
       />
       <div className="split">
         <div className="split-main">

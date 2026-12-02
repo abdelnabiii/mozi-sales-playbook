@@ -675,3 +675,41 @@ input[type='file'] {
   .note dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .counter-strip { gap: 0.5rem; }
 }
+
+/* ---------- manager tools and dashboards ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+.tile { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.75rem 0.9rem; }
+.tile dt { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.tile dd { margin: 0; }
+.tile-value { font-size: 1.7rem; font-weight: 600; color: var(--accent); line-height: 1.25; }
+.tile-line { font-size: 0.85rem; color: var(--muted); }
+.tile-alert { border-color: var(--bad); background: var(--bad-soft); }
+.tile-alert .tile-value,
+.tile-alert strong { color: var(--bad); }
+td.cell-alert { color: var(--bad); font-weight: 600; }
+td.cell-ok { color: var(--good); }
+td.cell-diff { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+td.num,
+th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sparkline { color: var(--accent); vertical-align: middle; }
+.auto-refresh { font-size: 0.85rem; margin: 0; }
+.gate { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.75rem 0.9rem; margin: 0 0 0.9rem; }
+.gate-current { border-color: var(--accent); }
+.gate h4 { margin: 0 0 0.35rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.gate ul { margin: 0.35rem 0; padding-left: 1.1rem; }
+.inline-form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: end; }
+.inline-form .field { min-width: 180px; flex: 1; }
+.score-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); align-items: center; }
+.score-row .row { gap: 0.9rem; }
+.agenda-part { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1.25rem; }
+.agenda-part > h3 { margin-top: 0; }
+.leaderboard-rank { font-weight: 600; color: var(--accent); width: 2.5rem; }
+.small-input { max-width: 9rem; }
+.table-form td { vertical-align: middle; }
+.review-form { padding: 0.5rem 0 0.25rem; }

@@ -1,7 +1,9 @@
-// Development data only: one user per role and about 25 sample leads. Safe to run repeatedly.
+// Development data only: one user per role, sample leads for every screen, and eight weeks of
+// history for the manager tools (scripts/lib/seed-history.mjs). Safe to run repeatedly.
 import bcrypt from 'bcryptjs';
 import pg from 'pg';
 import { databaseHost, isLocalHost, pgConfig } from './lib/pg-config.mjs';
+import { seedHistory } from './lib/seed-history.mjs';
 
 const config = pgConfig();
 if (process.env.NODE_ENV === 'production') {
@@ -204,10 +206,12 @@ try {
   }
   await client.query(`delete from login_attempts where email = any($1)`, [USERS.map((u) => u.email)]);
   const leadCount = await seedLeads(client, ids);
+  const historyCount = await seedHistory(client, ids);
   await client.query('commit');
   console.log(`Seeded ${USERS.length} users (password: ${PASSWORD}):`);
   for (const u of USERS) console.log(`  ${u.email}  [${u.roles.join(', ')}]`);
   console.log(`Seeded ${leadCount} sample leads (emails seed.*@example.test).`);
+  console.log(`Seeded ${historyCount} history leads over eight weeks, with reports, scorecards, one-to-ones, huddles and cleared gates.`);
 } catch (err) {
   await client.query('rollback').catch(() => {});
   console.error(err.message ?? err);

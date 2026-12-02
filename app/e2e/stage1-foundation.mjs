@@ -52,10 +52,8 @@ try {
     await exec.waitForURL(`${BASE_URL}/`);
     await exec.getByRole('heading', { level: 1, name: /Hello, / }).waitFor();
     const nav = exec.getByRole('navigation', { name: 'Main' });
-    for (const label of ['Home', 'Playbook', 'Admin']) await nav.getByRole('link', { name: label, exact: true }).waitFor();
-    // Modules that are not built yet are switched off in the nav config. (Leads and the
-    // setter queue are built; move this check on as each later module is switched on.)
-    assert.equal(await nav.getByRole('link', { name: 'Team', exact: true }).count(), 0);
+    // Every module is switched on in the nav config now (Team, Leaderboard and Company came with stage 2).
+    for (const label of ['Home', 'Playbook', 'Team', 'Leaderboard', 'Company', 'Admin']) await nav.getByRole('link', { name: label, exact: true }).waitFor();
   });
 
   await step('the session cookie is httpOnly', async () => {
