@@ -26,7 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Leads',
     description: 'Find a lead, see its history and add a new one.',
     roles: EVERYONE,
-    enabled: false,
+    enabled: true,
   },
   {
     key: 'setter',
@@ -34,7 +34,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     label: 'Setter queue',
     description: 'Work new leads in cadence order, qualify them and book appointments.',
     roles: ['setter', 'manager', 'exec'],
-    enabled: false,
+    enabled: true,
   },
   {
     key: 'closer',
