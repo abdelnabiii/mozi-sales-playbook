@@ -10,7 +10,7 @@ Coaching always pairs one metric with one behaviour: this behaviour moves that n
 
 ## Metric definitions
 
-The source names five setter metrics in funnel order and diagnoses closers on whether qualified buyers who attend go on to buy. It defines one term precisely: a true conversation is a connected call lasting more than 3 minutes (source team's figure).
+The source names five setter metrics in funnel order and diagnoses closers on whether qualified buyers who attend go on to buy. It defines one term precisely: a true conversation is a connected call lasting three minutes or more (source team's figure). The source words it as "over 3 minutes" in one place and "3 minutes or longer" in another; this playbook uses three minutes or more throughout.
 
 ### Formulas
 
@@ -22,7 +22,7 @@ The metric names come from the source. The source does not state denominators, s
 | --- | --- | --- | --- |
 | Dials made | `=SUM(Dials)` | Setter | Dialler |
 | Connect rate | `=Connects/Dials` | Setter | Dialler |
-| Connect to conversation | `=COUNTIF(CallSeconds,">180")/Connects` | Setter | Dialler call length |
+| Connect to conversation | `=COUNTIF(CallSeconds,">=180")/Connects` | Setter | Dialler call length |
 | Conversation to appointment | `=Sets/Conversations` | Setter | CRM, dialler |
 | Show rate | `=Shows/(Sets-TestBookings)` | Setter, with the closer's handover | CRM outcome tags |
 | Sets per close | `=Sets/Closes` | Setter | CRM outcome tags |
@@ -84,7 +84,7 @@ Work down the five metrics in order. The first one that is low is the one to fix
 
 ### Connect to conversation
 
-**Definition.** The share of answered calls that become a true conversation, defined by the source as lasting over 3 minutes.
+**Definition.** The share of answered calls that become a true conversation, defined by the source team as lasting three minutes or more.
 
 **What a low figure means.** The top of the call is weak: the introduction and the first part of discovery.
 
@@ -253,7 +253,7 @@ Close-driven tiles should update as each sale is tagged, because the leaderboard
 | --- | --- | --- | --- | --- |
 | Dials made | `=SUM(Dials)` | Day, week | Last week; team average | Below `[TARGET]` |
 | Connect rate | `=Connects/Dials` | Week | Last week; team average | Below `[TARGET]`; or far below team average, which prompts a skipped-dial check |
-| Connect to conversation | `=COUNTIF(CallSeconds,">180")/Connects` | Week | Last week; team average | Below `[TARGET]` |
+| Connect to conversation | `=COUNTIF(CallSeconds,">=180")/Connects` | Week | Last week; team average | Below `[TARGET]` |
 | Conversation to appointment | `=Sets/Conversations` | Week | Last week; team average | Below `[TARGET]` |
 | Show rate | `=Shows/(Sets-TestBookings)` | Week | Last week; team average | Below `[TARGET]` |
 | Closes from own sets | `=COUNTIFS(SetOwner,[REP NAME],Outcome,"closed")` | Week, month | Last month; team average | Below `[TARGET]` |
@@ -318,9 +318,9 @@ Every figure below is the source team's own, from its own operation. None is a u
 | Dialler lines | 2 at most | For expensive leads; more lines where leads are cheap | |
 | Peak answering window | 2 pm to 4 pm Pacific time | For the source team's own buyers; find your own | |
 | Contact attempts per new lead | 7 over 4 days: 3, 2, 1, 1 | Each attempt a double dial. Unclear whether 7 means 7 double dials | |
-| Earlier cadence | 14 attempts | The last 7 produced about 10% of sales; halving roughly doubled team capacity | |
+| Earlier cadence | 14 attempts | The last 7 produced about 10% of sales; halving roughly doubled team utilisation | |
 | Messages in the cadence | Text on opt-in; day 1 one email and one text; day 3 one email and one text | Unclear whether the opt-in text is the day 1 text | |
-| True conversation | Over 3 minutes | A definition, not a target | |
+| True conversation | Three minutes or more | A definition, not a target | |
 | Booking window | Same or next day; 4 days at most | Applies to every set | |
 
 ### Setter output

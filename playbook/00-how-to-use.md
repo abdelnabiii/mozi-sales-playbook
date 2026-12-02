@@ -6,7 +6,7 @@ This chapter explains what the playbook is, where its content comes from, and ho
 
 The playbook is a product-neutral system for building and running a sales function: what to prepare, what to say, whom to hire, how to train them and how to manage them. It applies wherever a person sells to a person, by phone, by video or in person.
 
-It is a synthesis, in new wording and a new structure, of a long training video: [The Most Valuable Sales Training You'll Ever Watch - $100M Sales Team](https://www.youtube.com/watch?v=oVPXgRs0IdI). The source organises its material as strategy, the assets (script and pre-education), recruiting, training and managing. This playbook reorganises the same material by job to be done.
+It is a synthesis, in new wording and a new structure, of a long training video by Alex Hormozi: [The Most Valuable Sales Training You'll Ever Watch - $100M Sales Team](https://www.youtube.com/watch?v=oVPXgRs0IdI). The source organises its material as strategy, the assets (script and pre-education), recruiting, training and managing. This playbook reorganises the same material by job to be done.
 
 The source states that its system has not changed for several years. Its reasoning is that there are two layers: how people are persuaded and how people learn skills, which do not change, and the technology used, which does. Build on the first layer and treat tools as replaceable.
 

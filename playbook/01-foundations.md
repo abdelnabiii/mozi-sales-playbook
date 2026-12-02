@@ -135,7 +135,7 @@ C. "That's the right question, and it's [DELIVERY LEAD]'s to answer,
 
 ## Long-cycle sales
 
-The source gives one rule for long or multi-call sales. In about 8 of 10 cases (source team's figure) the sale is the same pitch delivered several times, to one contact after another, on the way up to the decision maker. One script, repeated, covers it.
+The source gives one rule for long or multi-call sales. In about 8 of 10 cases (source team's figure) the sale is the same pitch delivered about five times (the source's count), to one contact after another, on the way up to the decision maker. One script, repeated, covers it.
 
 In about 2 of 10 cases (source team's figure) the calls are truly different sales. Those need two or three scripts that differ slightly from one another.
 
@@ -264,7 +264,7 @@ Set a target for each stage before hiring, using the figures from the period whe
 | Stage or measure | Your target | Source team's figure |
 | --- | --- | --- |
 | Lead to connect (connect rate) | `[TARGET]` | None given in the material used for this chapter |
-| Connect to conversation | `[TARGET]` | About 10 conversations from 30 connects a day (first setter ramp gate) |
+| Connect to conversation | `[TARGET]` | About 10 conversations from 30 connects (first setter ramp gate). The cap is probably per day: the source implies this and does not state it |
 | Conversation to set | `[TARGET]` | 2 to 3 sets from about 10 conversations (first setter ramp gate) |
 | Booking window | `[TARGET]` | Same day or next day; 4 days at most |
 | Show rate | `[TARGET]` | 70% or higher; 60% is the minimum to pass the ramp gate |

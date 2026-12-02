@@ -13,7 +13,7 @@ A closer is always in one of two modes.
 | Off-call mode (the source calls this hunt mode) | Off the call | Everything that gets a buyer onto the phone: notes, the priority list, outbound, end-of-day admin | Opportunities |
 | On-call mode (the source calls this kill mode) | On the call | Bringing out the problem, making the offer, working through objections, asking for the decision | Conversion |
 
-The formula is: sales equal opportunities multiplied by conversion. Off-call work supplies the first term and on-call work the second. Chapter 04 and chapter 05 cover on-call mode. This chapter covers off-call mode.
+On-call mode has one goal, to close, and all script work and role-play serve it. The formula is: sales equal opportunities multiplied by conversion. Off-call work supplies the first term and on-call work the second. Chapter 04 and chapter 05 cover on-call mode. This chapter covers off-call mode.
 
 The management rule that follows is that every hour of a rep's day is specified. For each hour the rep knows whether they are on a call or off one, and if off, which activity they are doing. The source's view is that most sales teams never define the off-call hours, and that defining them is where the extra sales come from.
 
@@ -69,15 +69,17 @@ After notes, the closer works one list in a fixed order, hottest first. The prin
 | 1, inbound | Buyers who booked an appointment themselves and have not yet spoken to a closer | Call at once and try to hold the meeting now or later today. If no answer, start the confirmation sequence | A booking is a reason to call, not a reason to wait |
 | 1, setter-booked | Buyers booked by a setter who have not yet spoken to a closer | Reply in the handover thread within minutes; proof on the morning of the call; reminder one hour before | The closer owns the thread from the first reply |
 | 2 | Buyers who have spoken to a closer and have a follow-up meeting booked | Keep them engaged until that meeting with the five-step nurture | Nothing beyond the five steps |
-| 3 | Pipeline: buyers with no meeting booked whom you still have permission to contact | Re-engagement sequence, newest to oldest, back 60 days (source team's figure) | Call twice before every text |
+| 3 | Pipeline: buyers with no meeting booked whom you still have permission to contact | Re-engagement sequence once more than two weeks have passed since the call (no-shows after two weeks of direct asks); newest to oldest, back 60 days (source team's figures) | Call twice before every text |
 | Daily block, first | Customers who have not yet been asked for a referral, or who have sent thanks | Referral follow-up | Highest return on time in the block |
 | Daily block, second | Leads who opted in and never booked | Outbound script, newest to oldest | Fills the rest of the block |
 
-Two points in the source are unclear and should not be resolved by assumption.
+Three points in the source are unclear or stated in two ways.
 
 **The pipeline group is defined in two ways.** Where the list is introduced, the caption is garbled and most likely describes buyers who did not attend or who declined. Later, the same group is described as buyers who attended, did not buy, and have since gone quiet or stalled. Write your own definition and apply it in the CRM. A workable one that covers both readings is: anyone with no future meeting booked, who has not opted out, whose last contact was within 60 days.
 
-**Colour codes are named and not explained.** The source refers to leads marked yellow, green, grey, red and purple. The meanings were on a slide and were not spoken. If you use colours, define them yourself in the handbook.
+**Customers not yet asked for a referral are placed in two ways.** In one passage the source says they go to the top of the leads list; in another it makes referral follow-up the first priority inside the daily outbound block. This playbook follows the second and keeps them in the block, where they are worked before anything else in it (chapter 04 points here).
+
+**Colour codes are named and mostly not explained.** The source refers to leads marked yellow, green, grey, red and purple. The meanings were on a slide and were not spoken. The one exception is that it grades leads red, yellow and green, with yellow as the in-between grade (chapter 10). If you use colours, define them yourself in the handbook.
 
 The list sorts itself only if outcomes are recorded. Each call ends with one of four outcome tags in the CRM (closed, follow-up booked, pipeline, opt-out), and the tag sets the buyer's priority and next step. Reps then work the list without having to remember the rules. See "End-of-day checklist" below.
 
@@ -128,7 +130,7 @@ When the pull-forward call is not answered, the closer moves to a fixed sequence
 
 ### Timeline
 
-This is the sequence for a booked buyer who has not yet spoken to the closer. Each step is skipped once the buyer has confirmed, except the night-before and morning messages, which go to everyone.
+This is the sequence for a booked buyer who has not yet spoken to the closer. This playbook's addition: each step is skipped once the buyer has confirmed, except the night-before and morning messages, which go to everyone.
 
 | Trigger | Channel | Purpose | Template |
 | --- | --- | --- | --- |
@@ -146,7 +148,7 @@ Notes on the source for this table:
 
 - The 12-hour clock for T5 starts when the buyer books. The source adds that this step is "from both sides" without explanation. It may mean the step applies to buyer-booked and setter-booked appointments alike, or that both setter and closer send it.
 - The caption for the cancellation step is ambiguous. The most likely reading is that the slot is cancelled at 12 hours before the call, and that is how the table shows it.
-- The source places the one-hour reminder and the morning proof message in the setter-booked process. They are shown here because nothing in the source limits them to it. For appointments booked within 24 hours, which the booking rules in chapter 03 make the normal case, the steps compress: decide in advance which ones you keep.
+- The source places the one-hour reminder and the morning proof message in the setter-booked process. Showing them in this timeline is this playbook's addition; nothing in the source limits them to the setter-booked process. For appointments booked within 24 hours, which the booking rules in chapter 03 make the normal case, the steps compress: decide in advance which ones you keep.
 
 ### Templates
 
@@ -397,7 +399,7 @@ The source gives four reasons for keeping closers on outbound: it reminds them h
 
 ### Referral follow-up
 
-Referrals come first in the block because, in the source's words, nothing else returns as much per unit of time. Referred buyers close at higher rates, resist price less and buy again, according to the source, which gives no figures for those claims.
+Referrals come first in the block because, in the source's words, nothing else returns as much per unit of time. Referred buyers close at higher rates, do not resist price and buy again, according to the source, which gives no figures for those claims.
 
 | Measure | Source team's figure |
 | --- | --- |

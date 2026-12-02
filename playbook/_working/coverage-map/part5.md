@@ -20,8 +20,8 @@
 | P5-014 | 2:22:46 | Expectations set through interview and handbook | Covered | 10, Set expectations before the work starts | |
 | P5-015 | 2:22:54 | Unexplained team problem: look at the leader | Covered | 10, Culture principles | |
 | P5-016 | 2:23:02 | Worst person kept is the real standard | Covered | 10, Culture principles; 00, principles table | |
-| P5-017 | 2:23:16 | Leader holds the standard; mediocre team means mediocre leader | Covered | 10, Culture principles | |
-| P5-018 | 2:23:24 | Most leaders are average; top team needs top leader | GAP | | |
+| P5-017 | 2:23:16 | Leader holds the standard; mediocre team means mediocre leader | Covered | 10, Culture principles; 07, Selecting a sales manager (cross-reference) | "Most important hire" clause added in the editing pass |
+| P5-018 | 2:23:24 | Most leaders are average; top team needs top leader | Covered | 10, Culture principles; 07, Selecting a sales manager (cross-reference) | Added in the editing pass |
 | P5-019 | 2:23:32 | Reinforce wanted behaviour; ignore and punish unwanted | Covered | 10, Culture principles | |
 | P5-020 | 2:23:36 | Hire similar goal sets; explain the why of each behaviour | Covered | 10, Link each behaviour to the rep's goal | |
 | P5-021 | 2:23:43 | Example linking a daily task to the rep's ambition | Covered | 10, Link each behaviour to the rep's goal (new wordings) | |
@@ -215,11 +215,11 @@
 | P5-209 | 2:51:03 | Offer of a free call-grading tool | Omitted | | Promotional |
 | P5-210 | 2:51:26 | Part ends mid-sentence before next chapter | Omitted | | Not operational |
 
-Counts: 198 Covered, 11 Omitted, 1 GAP.
+Counts: 199 Covered, 11 Omitted, 0 GAP (after the editing pass).
 
 ## Gaps
 
-**P5-018 (with the "most important hire" clause of P5-017).** The playbook carries "a mediocre team has a mediocre leader" and "look at the leader" (chapter 10, Culture principles; chapter 09, The team you tolerate), which is the downward half of the rule. Two statements from the source are not found in chapters 00 to 11: that most sales leaders are average, so an outstanding team requires an outstanding leader; and that the leader is, for that reason, the most important hire. Searched for: world-class, average, mediocre, most important hire, exceptional, the leader, standard. Chapter 07 (The risk in hiring a leader first; Selecting a sales manager) covers the risk of a wrong leader hire but not this rule. It belongs in chapter 10, Culture principles, in the "The leader sets the standard" row (one added sentence), with a cross-reference from chapter 07, Selecting a sales manager.
+None after the editing pass.
 
 ## Discrepancies
 
@@ -230,3 +230,5 @@ Counts: 198 Covered, 11 Omitted, 1 GAP.
 3. **Lead grading colours.** `10-management-rhythm.md`, "Team stories worth recording": "Where leads are graded high, middle and low". The rule is right, but P5-038 and P5-039 give the source's grading as red, yellow, green with yellow as the in-between grade, and no chapter records that. Two other passages say the colours are unexplained: `10-management-rhythm.md`, "Saturday one-to-one pipeline review": "The transcript does not define the three colours in this passage", and `06-follow-up-pipeline.md`, "The priority list": "Colour codes are named and not explained". Both are accurate for their own passages (part 6 material), but read together they suggest the source never explains the scheme, while part 5 does explain the middle grade. A cross-reference would remove the inconsistency. Coverage IDs P5-038, P5-039.
 
 No chapter contradicts a part 5 number. All part 5 figures checked (2 hours, double rate, 2 pm to 4 pm, 26,000 words, 20 minutes, 50 dials, 200/300/400 dials, 2 lines, 6 am, 8 am, 30 minutes, 1 hour, 2 hours, under 5 minutes, "5 to 10", 5 to 15 minutes, 50 sets, 70% and 60%, 10 closes, 5 to 1 and 2.5 to 3 to 1, more than 13 deals, 10,000 to 12,000 and 120,000 to 140,000, 30 minutes before, 1 or 2 calls, over 3 minutes, first 30 seconds, 10/20/30 calls, 4 days) match and are labelled as the source team's figures. No invented figure was found in the passages that carry part 5 material; constructed templates and formulas are marked as constructed.
+
+All items above were corrected in the editing pass.

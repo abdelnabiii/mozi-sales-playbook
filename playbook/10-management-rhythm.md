@@ -10,7 +10,7 @@ The source treats the culture of feedback and reinforcement as the most importan
 | --- | --- |
 | Culture comes first | Culture is the most fragile thing in a sales department. Protect it before protecting any one month's revenue. |
 | The weakest person kept is the standard | Whatever the lowest performer on the team is allowed to do is the real acceptable standard. Everything above it is a bonus. If that is uncomfortable, change who is on the team. |
-| The leader sets the standard | When something is wrong and the cause cannot be found, look at the leader. A mediocre team has a mediocre leader. The team runs a diluted version of whatever the leader actually does. |
+| The leader sets the standard | When something is wrong and the cause cannot be found, look at the leader. A mediocre team has a mediocre leader. The leader is the most important hire, because the leader holds the standard. The source's view is that most sales leaders are average, so an outstanding team needs an outstanding leader. The team runs a diluted version of whatever the leader actually does. |
 | Reinforce what you want | Praise and reward the behaviours you want repeated. Ignore or penalise the ones you do not. |
 | No individual is worth the culture | No rep's sales justify damage to the team. Believing one case is special keeps the team mediocre until the decision is made. |
 | First teams often need a clear-out | It is common for the first version of a team to need several people removed at once, and in some cases the whole team. Total sales can rise afterwards, because the people who stay receive more opportunities and the strong ones step up. |
@@ -136,7 +136,7 @@ The setter manager sits in on the closer huddle and the closer manager sits in o
 
 ### Block 7: interviews
 
-The manager carries the recruiting work, so interviews have a standing slot. They may be group calls, skills calls or sometimes the culture call (chapter 07). Constant interviewing finds talent and keeps the team aware that seats are earned.
+The manager carries the recruiting work, so interviews have a standing slot. They may be group calls or skills calls. The source does not specify who runs the culture call, which it describes as a check on the hiring manager; this playbook recommends someone other than the hiring manager (chapter 07). Constant interviewing finds talent and keeps the team aware that seats are earned.
 
 ### Block 8: pipeline inspection
 
@@ -505,11 +505,11 @@ For closers the source adds a one-to-one pipeline review on Saturday, lasting 15
 2. Pull up the last communication on each.
 3. Tell the rep the next step for each.
 
-The transcript does not define the three colours in this passage. Define your own before using them.
+The transcript does not define the three colours in this passage. Elsewhere it uses the same three colours to grade leads, with yellow as the in-between grade (see "Team stories worth recording"). Define your own before using them.
 
 ## The monthly meeting
 
-The whole sales organisation meets once a month for 30 minutes (source team's figure). The source reports that, after experiment, 30 minutes proved more than enough.
+The whole sales organisation meets once a month for 30 minutes (source team's figure). The source reports that, after experiment, 30 minutes proved more than enough. The meeting can be remote, in person or mixed.
 
 ### Agenda
 
@@ -523,7 +523,7 @@ The whole sales organisation meets once a month for 30 minutes (source team's fi
 | 6 | Areas to improve | What the organisation will work on next month |
 | 7 | What is coming | The company's direction, short term and long term |
 
-The spoken recap of the meeting gives a slightly different running order (the award before the recognition, with promotions between). The table follows the order in which the agenda was first listed. The source does not say at which numbered item promotions are announced.
+The spoken recap of the meeting gives a slightly different running order (the award before the recognition, with promotions between). The table follows the order in which the agenda was first listed. The source does not say at which numbered item promotions are announced. In item 3 the source's order of presentations is setters first, then each sales team, split by product where several products are sold.
 
 ### Tie awards and promotions to behaviours
 
@@ -641,7 +641,7 @@ The source's handbook carries stories from its own history. The stories are spec
 
 - **Treat weak leads as practice.** A low-grade lead is a free repetition with no pressure to close. Take every one that is offered.
 - **Take every available call.** If there is an empty slot in the calendar, fill it. If the job is treated as learning a skill, every chance to practise is worth taking.
-- **Work the middle-grade leads others ignore.** Where leads are graded high, middle and low, most reps neglect the middle grade. A rep who works it fully can finish with more total sales than colleagues who wait for the top grade.
+- **Work the middle-grade leads others ignore.** The source grades leads red, yellow and green, with yellow as the in-between grade; other colours it names elsewhere are not explained. Most reps neglect the middle grade. A rep who works it fully can finish with more total sales than colleagues who wait for the top grade.
 - **Volume beats luck.** Almost every sales skill can be acquired with enough repetitions. Enough is usually far more than people expect, which is why expectations are set early.
 
 Record your own team's stories under the same headings as they happen.
@@ -724,7 +724,7 @@ The number of appointments a closer generates for themselves is an early warning
 
 ## Working hours
 
-The source team works six days a week at about twelve hours a day. Treat that as their choice, not a requirement, and set hours within local labour law.
+The source team works six days a week at about twelve hours a day, bootcamp days included. Treat that as their choice, not a requirement, and set hours within local labour law.
 
 ## Scenario notes
 

@@ -19,10 +19,10 @@ An item counts as covered when its rule, figure, step or technique is present. T
 | 1 | 0:00 to 52:06 | Framing, prerequisites, pre-education asset, script, discovery, pitch, voice, analogies, first loops | 103 | 98 | 5 | 0 |
 | 2 | 52:14 to 1:14:55 | Universal responses, bridge, specific objections, booking the next meeting, referral ask | 188 | 170 | 18 | 0 |
 | 3 | 1:15:05 to 1:55:00 | Hiring profile, order of hiring, managers, pay, recruiting funnel, candidate sources | 228 | 206 | 22 | 0 |
-| 4 | 1:55:03 to 2:20:31 | Bootcamp, ramp gates, contact cadence, letting go, career ladder, promotion, closer ramp | 178 | 167 | 10 | 1 |
-| 5 | 2:20:39 to 2:51:26 | Culture, manager's day, setter huddles, setter one-to-one, metric diagnosis, qualification | 210 | 198 | 11 | 1 |
+| 4 | 1:55:03 to 2:20:31 | Bootcamp, ramp gates, contact cadence, letting go, career ladder, promotion, closer ramp | 178 | 168 | 10 | 0 |
+| 5 | 2:20:39 to 2:51:26 | Culture, manager's day, setter huddles, setter one-to-one, metric diagnosis, qualification | 210 | 199 | 11 | 0 |
 | 6 | 2:51:32 to 3:21:27 | Closer off-call work, follow-up sequences, closer diagnosis, voice, monthly meeting, closing remarks | 209 | 197 | 12 | 0 |
-| Total | 0:00 to 3:21:27 | | 1116 | 1036 | 78 | 2 |
+| Total | 0:00 to 3:21:27 | | 1116 | 1038 | 78 | 0 |
 
 ## Omitted items by reason
 
@@ -229,8 +229,8 @@ These templates are not in the transcript, which either showed them on slides wi
 | 04 | Discovery worksheet |
 | 04 | Pitch builder |
 | 04 | Pause marks key |
-| 04 | The refusal branch |
 | 04 | One-page call checklist |
+| 05 | The first loop: confirm value |
 | 05 | Objection drill sheet |
 | 05 | Your own top objections |
 | 06 | The six-line note |
@@ -877,7 +877,7 @@ Chapter numbers in the Where column refer to the chapter files. Chapter 12 (glos
 | P4-065 | 2:02:47 | Three daily one-to-ones: start, middle, end agendas | Covered | 09, Three one-to-ones a day |  |
 | P4-066 | 2:02:55 | Knowing the script deeply frees attention for listening | Covered | 09, Daily script reading (The purpose) |  |
 | P4-067 | 2:03:03 | Sounding scripted comes from not knowing the words | Covered | 09, Daily script reading |  |
-| P4-068 | 2:03:11 | Bootcamp calendar days are 12 hours long | Covered | 09, A typical bootcamp day |  |
+| P4-068 | 2:03:11 | Bootcamp calendar days are 12 hours long | Covered | 10, Working hours; 09, A typical bootcamp day (cross-reference) | Figure moved to chapter 10 in the editing pass |
 | P4-069 | 2:03:11 | Calendar blocks read out in order | Covered | 09, A typical bootcamp day |  |
 | P4-070 | 2:03:26 | Block times on slide only; day 1 or typical unclear | Covered | 09, A typical bootcamp day | stated as unclear |
 | P4-071 | 2:03:26 | Speaker says calendar is real and offered to copy | Omitted |  | Not operational |
@@ -903,7 +903,7 @@ Chapter numbers in the Where column refer to the chapter files. Chapter 12 (glos
 | P4-091 | 2:06:23 | Gate 2: 3 sets a day until show rate clears 60%; target 70 to 75% | Covered | 09, Setter gates |  |
 | P4-092 | 2:06:37 | Both gates: about six qualified shows a week | Covered | 09, Setter gates (Unclear points); 11, master benchmark table |  |
 | P4-093 | 2:06:54 | After gates: 6+ hours dial time, full calendar | Covered | 09, What opens after the gates |  |
-| P4-094 | 2:06:54 | Top setters earn about 130,000 to 140,000 a year | GAP |  | Comparison with closers' pay is in 08; the 130,000 to 140,000 figure is nowhere |
+| P4-094 | 2:06:54 | Top setters earn about 130,000 to 140,000 a year | Covered | 08, Setter tiers in the source team | Added in the editing pass, beside the P5-152 range, with a note that the two ranges differ |
 | P4-095 | 2:07:02 | Fully ramped: 12+ sets, 70%+ show, 3+ closes weekly, within 2 months | Covered | 09, Setter gates (Fully ramped row) |  |
 | P4-096 | 2:07:13 | Public shout-out each time a gate is cleared | Covered | 09, What opens after the gates; 10, Shout-outs name the behaviour |  |
 | P4-097 | 2:07:24 | 14 attempts per lead; last seven gave 10% of sales | Covered | 03, Why seven attempts and not fourteen |  |
@@ -1009,8 +1009,8 @@ Chapter numbers in the Where column refer to the chapter files. Chapter 12 (glos
 | P5-014 | 2:22:46 | Expectations set through interview and handbook | Covered | 10, Set expectations before the work starts |  |
 | P5-015 | 2:22:54 | Unexplained team problem: look at the leader | Covered | 10, Culture principles |  |
 | P5-016 | 2:23:02 | Worst person kept is the real standard | Covered | 10, Culture principles; 00, principles table |  |
-| P5-017 | 2:23:16 | Leader holds the standard; mediocre team means mediocre leader | Covered | 10, Culture principles |  |
-| P5-018 | 2:23:24 | Most leaders are average; top team needs top leader | GAP |  |  |
+| P5-017 | 2:23:16 | Leader holds the standard; mediocre team means mediocre leader | Covered | 10, Culture principles; 07, Selecting a sales manager (cross-reference) | "Most important hire" clause added in the editing pass |
+| P5-018 | 2:23:24 | Most leaders are average; top team needs top leader | Covered | 10, Culture principles; 07, Selecting a sales manager (cross-reference) | Added in the editing pass |
 | P5-019 | 2:23:32 | Reinforce wanted behaviour; ignore and punish unwanted | Covered | 10, Culture principles |  |
 | P5-020 | 2:23:36 | Hire similar goal sets; explain the why of each behaviour | Covered | 10, Link each behaviour to the rep's goal |  |
 | P5-021 | 2:23:43 | Example linking a daily task to the rep's ambition | Covered | 10, Link each behaviour to the rep's goal (new wordings) |  |
@@ -1392,7 +1392,7 @@ Chapter numbers in the Where column refer to the chapter files. Chapter 12 (glos
 | P6-182 | 3:16:22 | Three months top of leaderboard: switch to long-term goals | Covered | 10, The closer version; 11, Time to ramp |  |
 | P6-183 | 3:16:30 | Create matching opportunities so they feel invested in | Covered | 10, The closer version |  |
 | P6-184 | 3:16:45 | Monthly meeting lasts 30 minutes | Covered | 10, The monthly meeting |  |
-| P6-185 | 3:16:54 | Can be remote, in person or mixed | Covered | 10, Scenario notes (Phone row) |  |
+| P6-185 | 3:16:54 | Can be remote, in person or mixed | Covered | 10, The monthly meeting; 10, Scenario notes (Phone row) |  |
 | P6-186 | 3:17:03 | Item 1: set the agenda | Covered | 10, The monthly meeting (Agenda) |  |
 | P6-187 | 3:17:03 | Item 2: teams recognise each other | Covered | 10, The monthly meeting (Agenda) |  |
 | P6-188 | 3:17:03 | Item 3: each team presents the month's wins | Covered | 10, The monthly meeting (Agenda) |  |

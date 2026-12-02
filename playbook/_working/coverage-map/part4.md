@@ -1,6 +1,6 @@
 # Coverage map: part 4 (P4-001 to P4-178)
 
-Checked against chapters 00 to 11. Totals: 167 Covered, 10 Omitted, 1 GAP.
+Checked against chapters 00 to 11. Totals: 168 Covered, 10 Omitted, 0 GAP (after the editing pass).
 
 ## Map
 
@@ -73,7 +73,7 @@ Checked against chapters 00 to 11. Totals: 167 Covered, 10 Omitted, 1 GAP.
 | P4-065 | 2:02:47 | Three daily one-to-ones: start, middle, end agendas | Covered | 09, Three one-to-ones a day | |
 | P4-066 | 2:02:55 | Knowing the script deeply frees attention for listening | Covered | 09, Daily script reading (The purpose) | |
 | P4-067 | 2:03:03 | Sounding scripted comes from not knowing the words | Covered | 09, Daily script reading | |
-| P4-068 | 2:03:11 | Bootcamp calendar days are 12 hours long | Covered | 09, A typical bootcamp day | |
+| P4-068 | 2:03:11 | Bootcamp calendar days are 12 hours long | Covered | 10, Working hours; 09, A typical bootcamp day (cross-reference) | Figure moved to chapter 10 in the editing pass |
 | P4-069 | 2:03:11 | Calendar blocks read out in order | Covered | 09, A typical bootcamp day | |
 | P4-070 | 2:03:26 | Block times on slide only; day 1 or typical unclear | Covered | 09, A typical bootcamp day | stated as unclear |
 | P4-071 | 2:03:26 | Speaker says calendar is real and offered to copy | Omitted | | Not operational |
@@ -99,7 +99,7 @@ Checked against chapters 00 to 11. Totals: 167 Covered, 10 Omitted, 1 GAP.
 | P4-091 | 2:06:23 | Gate 2: 3 sets a day until show rate clears 60%; target 70 to 75% | Covered | 09, Setter gates | |
 | P4-092 | 2:06:37 | Both gates: about six qualified shows a week | Covered | 09, Setter gates (Unclear points); 11, master benchmark table | |
 | P4-093 | 2:06:54 | After gates: 6+ hours dial time, full calendar | Covered | 09, What opens after the gates | |
-| P4-094 | 2:06:54 | Top setters earn about 130,000 to 140,000 a year | GAP | | Comparison with closers' pay is in 08; the 130,000 to 140,000 figure is nowhere |
+| P4-094 | 2:06:54 | Top setters earn about 130,000 to 140,000 a year | Covered | 08, Setter tiers in the source team | Added in the editing pass, beside the P5-152 range, with a note that the two ranges differ |
 | P4-095 | 2:07:02 | Fully ramped: 12+ sets, 70%+ show, 3+ closes weekly, within 2 months | Covered | 09, Setter gates (Fully ramped row) | |
 | P4-096 | 2:07:13 | Public shout-out each time a gate is cleared | Covered | 09, What opens after the gates; 10, Shout-outs name the behaviour | |
 | P4-097 | 2:07:24 | 14 attempts per lead; last seven gave 10% of sales | Covered | 03, Why seven attempts and not fourteen | |
@@ -187,7 +187,7 @@ Checked against chapters 00 to 11. Totals: 167 Covered, 10 Omitted, 1 GAP.
 
 ## Gaps
 
-- **P4-094.** Missing: the source team's figure that top setters on a full calendar earn about 130,000 to 140,000 a year (currency not stated), which the source says matches what many closers earn. No chapter carries 130,000 to 140,000. Chapter 08 carries the comparison with closers' pay in general terms ("Why paying above market lowers total cost") and a different range, 120,000 to 140,000, which comes from P5-152 (the top setter commission tier), not from this item. Belongs in 09, "What opens after the gates" (as a source team's figure), or in 08, "Setter tiers in the source team", alongside the P5-152 range with a note that the source gives two slightly different ranges.
+None after the editing pass.
 
 ## Discrepancies
 
@@ -200,3 +200,5 @@ Checked against chapters 00 to 11. Totals: 167 Covered, 10 Omitted, 1 GAP.
 7. `09-training.md`, "Closer bootcamp" table, days 8 to 30 row: "with the setter manager still responsible for setter targets". Not in P4-164 to P4-166, which name only the closer manager. Not a figure; an added allocation of responsibility that is not marked as constructed.
 
 No contradicting numbers were found for part 4 items other than item 3. All part 4 figures that appear in chapters 03, 08, 09 and 11 are labelled as the source team's figures.
+
+All items above were corrected in the editing pass.

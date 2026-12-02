@@ -32,12 +32,12 @@ The aim is the fewest words that do the job. The source claims that about 90% of
 
 **Every word must have a job.** A word that is not moving the buyer through the stage it sits in should not be in the script. In discovery the source is explicit: anything beyond the steps listed below is wasted words.
 
-**The efficiency arithmetic.** Shorter calls change the size of team you need. Source team's figures: cutting a call from 45 minutes to between 20 and 30 minutes roughly doubles team efficiency, so the same revenue can be produced by 20 reps instead of 40. The stated goal is the highest revenue per rep in the industry. Replace these figures with your own call lengths and headcount.
+**The efficiency arithmetic.** Shorter calls change the size of team you need. Source team's figures: cutting a call from 45 minutes to 20 or 30 minutes roughly doubles team efficiency, so the same revenue can be produced by 20 reps instead of 40. The stated goal is the highest revenue per rep in the industry. Replace these figures with your own call lengths and headcount.
 
 | Input | Source team's figure | Your figure |
 | --- | --- | --- |
 | Call length before cutting | 45 minutes | `[TARGET]` |
-| Call length after cutting | 20 to 30 minutes | `[TARGET]` |
+| Call length after cutting | 20 or 30 minutes | `[TARGET]` |
 | Reps needed for the same revenue | 20 instead of 40 | `[TARGET]` |
 
 ## Stage 1: introduction

@@ -220,7 +220,7 @@ Two notes on reading the map.
 
 The short video on the landing page adds friction and reduces the number of leads. The source's view is that it does not necessarily reduce revenue, because the leads who remain are better informed.
 
-The source lists the positions and what each sells. The "who enforces viewing" column follows the source where it names a role (the setter on the first call; the closer opening the call) and is this playbook's reading elsewhere.
+The source lists the positions and what each sells. The "who enforces viewing" column follows the source where it names a role (the setter on the first call; the closer opening the call) and is this playbook's reading elsewhere. The friction ratings for the qualification form and the scheduling page are also this playbook's reading: the source gives friction only as before an action (keep it short) or after one (it can be long).
 
 Chapter 03 covers the setter's first call and the handover message. Chapter 04 covers the opening of the closer's call.
 
@@ -228,7 +228,7 @@ Chapter 03 covers the setter's first call and the handover message. Chapter 04 c
 
 An asset that is not consumed does nothing. Two things get it watched: a stated trade of time, and a rep who checks.
 
-**State the trade.** The source treats the time-saving framing as essential: it is the reason buyers actually watch. Give the trade explicitly. The source states it two ways: about ten minutes of watching saves 20 to 30 minutes of call, and ten minutes saves about thirty-five, roughly three times. Both are the source team's figures. Use the asset's real length and the team's own difference in call length.
+**State the trade.** The source treats the time-saving framing as essential: it is the reason buyers actually watch. Give the trade explicitly. The source states it two ways: about ten minutes of watching saves 20 or 30 minutes of call, and ten minutes saves about thirty-five, roughly three times. Both are the source team's figures. Use the asset's real length and the team's own difference in call length.
 
 **Check at the start of the call.** Open by asking whether the buyer has watched it. If they have not, ask them to watch it now, before continuing, and explain that this lets the call be about them and not about general background.
 
@@ -256,6 +256,8 @@ C. "What stood out to you in the video?"
    them. It's [LENGTH] minutes. Can you watch it now while I hold
    your slot?"
 ```
+
+Wording C says the slot is being held. Use only when true.
 
 Sending it after booking (chapter 03 has the full handover message):
 

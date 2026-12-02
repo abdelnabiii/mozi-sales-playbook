@@ -78,7 +78,7 @@ This chapter defines every term the playbook uses, maps the source's own labels 
 | Specific objections | The five categories with their own responses: time, money, decision maker, fit or preference, stalling. | 05 |
 | Core argument | The single position behind every variant of a specific response. | 05 |
 | Third-party example | Telling the buyer, with permission, what the rep said to another customer with the same concern. The customer and outcome must be real. | 05 |
-| Four-step decision-maker sequence | A sequence that moves a buyer from asking permission to asking for support. For one-call sales with no other route; the source says it walks an ethical line. | 05 |
+| Four-step decision-maker sequence | A sequence of four questions used when a buyer says someone else must agree. Its purpose is to move the conversation onto an objection the rep can solve, or to get the decision; its last step reframes the buyer's conversation at home as asking for support, not permission. For one-call sales with no other route; the source says it walks an ethical line. | 05 |
 | Asking permission to be frank | A request to speak plainly before one direct statement. | 05 |
 
 ## Follow-up and pipeline terms
@@ -108,9 +108,9 @@ This chapter defines every term the playbook uses, maps the source's own labels 
 | Three traits | Learning speed, work ethic and humility, observed during recruitment. | 07 |
 | Cost to reach the standard | Skill gap divided by learning speed and training quality: the basis for choosing between candidates. | 07 |
 | Recruiting funnel | Traffic, application page, group call, skills call, culture call, offer. | 07 |
-| Group call | The first interview, held with many candidates and run by the sales side. | 07 |
+| Group call | The first interview, held with many candidates at once and run by the sales organisation, not HR. | 07 |
 | Skills call | A role-play of the script with live correction. | 07 |
-| Culture call | A final interview run by someone other than the hiring manager. | 07 |
+| Culture call | The last interview before an offer, which the source describes as a check on the hiring manager. The source does not say who runs it; this playbook recommends someone other than the hiring manager. | 07 |
 | Pre-work | Material a new hire completes before day one. | 07, 09 |
 | Hiring budget | The most that may be spent to acquire one hire: expected first-year gross profit per hire divided by three. | 07 |
 | On-target earnings | Expected annual earnings of a rep who hits target, split into a fixed half and a variable half. | 08 |
@@ -179,7 +179,7 @@ This chapter defines every term the playbook uses, maps the source's own labels 
 | Ungates | Clears a ramp gate (term not defined in the source) | 08, 09 |
 | Game tape | Call review | 09 |
 | NPC | Cooperative role-play partner | 09 |
-| Self-set | Kept as self-set; chapter 08 says self-booked appointment | 09 |
+| Self-set | Kept as self-set | 09 |
 | Kickoff | Huddle | 10 |
 | Popcorn role play | Random-turn role-play | 09, 10 |
 | Hot topic | The week's sticking point | 10 |

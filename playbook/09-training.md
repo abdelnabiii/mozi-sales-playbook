@@ -149,7 +149,7 @@ This chapter keeps the order as spoken. Decide which reading you will use before
 
 Constructed, not from the source.
 
-The source says only that days 8 to 14 contain much more time on live calls, more listening to experienced reps' live calls, and call review, and that the cohort survey opens day 8. Its day-by-day detail was on a slide and not spoken. The source also says that in week two each session tightens one thing, and it names "tracker", "Q&A" and "pipelining" as tools without explaining them.
+The source says only that days 8 to 14 contain much more time on live calls, more listening to experienced reps' live calls, and call review, and that the cohort survey opens day 8. Its day-by-day detail was on a slide and not spoken. The source also appears to say that in week two each session tightens one thing; the caption is garbled at that point and this is the most plausible reading. It names "tracker", "Q&A" and "pipelining" as tools without explaining them.
 
 The plan below uses only those three activity types, the daily script reading and the three one-to-ones. Replace every `[TARGET]` with your own figure.
 
@@ -183,7 +183,7 @@ The source read out the blocks on its bootcamp calendar in order but showed the 
 | `[TIME]` | Script rehearsal | Reading aloud and role-play |
 | `[TIME]` | End-of-day check-in | The third one-to-one: review, feedback, what to practise |
 
-The source team's bootcamp days are 12 hours long. That is their practice, not a requirement, and your hours must sit within local labour law.
+The length of the bootcamp day follows the team's working hours. Chapter 10 (Working hours) records the source team's practice; your hours must sit within local labour law.
 
 ## Daily script reading
 
@@ -274,7 +274,7 @@ The purpose is to get the words said. Resistance is introduced on day 5, once th
 
 ### Speed rounds
 
-Speed rounds exist only to add repetitions. The group sits in a circle. The first person delivers the introduction, the next person picks up at discovery, the next at the pitch, the next at the close, and the cycle continues. Nobody plays the buyer and no buyer responses are given.
+Speed rounds exist only to add repetitions. The script is passed round the group. The first person delivers the introduction, the next person picks up at discovery, the next at the pitch, the next at the close, and the cycle continues. Nobody plays the buyer and no buyer responses are given.
 
 ### Random-turn role-play
 
@@ -342,7 +342,7 @@ The daily script reading is the source team's main memorisation method. The sour
 
 ## Three one-to-ones a day
 
-During bootcamp the manager meets each rep three times a day. The meetings are short and are used to role-play the script as well as to talk.
+During bootcamp the manager meets each rep three times a day. The source gives no length for these meetings. They are used to role-play the script as well as to talk.
 
 | Meeting | Agenda |
 | --- | --- |
@@ -435,7 +435,7 @@ The failure the gates prevent: an eager new rep speaks to a large number of lead
 
 | Role | Gate | Cap | Requirement to pass | Source team's figure |
 | --- | --- | --- | --- | --- |
-| Setter | Gate 1: activity to sets | A fixed number of connects (live answers) | Convert the capped connects into real conversations and sets, and hold that for one week | Cap of 30 connects; 10 conversations of 3 minutes or longer; 2 to 3 sets; about 10 sets in the week |
+| Setter | Gate 1: activity to sets | A fixed number of connects (live answers) | Convert the capped connects into real conversations and sets, and hold that for one week | Cap of 30 connects; 10 conversations of three minutes or more; 2 to 3 sets; about 10 sets in the week |
 | Setter | Gate 2: show rate | A fixed number of sets per day | Show rate clears the threshold | Cap of 3 sets a day until show rate clears 60%; the target show rate is 70 to 75% |
 | Setter | Fully ramped | None | Weekly sets, show rate and resulting closes all above target, within a deadline | More than 12 sets a week; show rate above 70%; more than 3 closes a week from those sets; within 2 months |
 
@@ -611,7 +611,7 @@ The closer bootcamp runs for 7 days inside a 30-day onboarding cycle (source tea
 | --- | --- | --- |
 | Before day 1 | Closer handbook issued and memorised; terms of the transition explained | Closer manager |
 | Days 1 to 7 | Closer bootcamp. The same four activities as the setter bootcamp (call review, script memorisation, role-play, handbook), built around the closing conversation in chapter 04 | Closer manager |
-| Days 8 to 30 | Initial ramp. Setter duties and setter targets come first. On top of them the candidate studies, listens to closers' live calls and role-plays with the closer manager | Closer manager, with the setter manager still responsible for setter targets |
+| Days 8 to 30 | Initial ramp. Setter duties and setter targets come first. On top of them the candidate studies, listens to closers' live calls and role-plays with the closer manager | Closer manager (the source names no one else) |
 
 ### Closer ramp stages
 

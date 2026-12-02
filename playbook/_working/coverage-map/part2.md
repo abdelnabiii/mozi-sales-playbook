@@ -197,7 +197,7 @@ Checked against chapters 00 to 11. Counts: 170 Covered, 18 Omitted, 0 GAP.
 
 ## Gaps
 
-None. Every item carrying a rule, number, step or technique was found in chapters 04, 05, 06 (and 01, 03, 09, 10, 11 for a few). The 18 Omitted items are caption errors (4) or the source's own illustrative examples and figures (14) whose rule is carried with newly written examples.
+None after the editing pass.
 
 ## Discrepancies
 
@@ -220,3 +220,5 @@ None. Every item carrying a rule, number, step or technique was found in chapter
 9. `05-objection-library.md`, "Good, fast, cheap" template: the script asks the buyer which two matter most. P2-071 has the rep position the company as the good and fast option. The positioning is in the variants table ("Position as good and fast only if that is true") but the template never has the rep take that position. Minor.
 
 No wrong numbers were found for this part. All source figures checked (90%, about 50 time variants, ten-year look-back, nine in ten, one in three, 30% to 40% twice, 80%, 20%, top 1%, about 20 specific responses, 2 to 3 and 3 to 4 minutes, 30 to 15 minutes, 20% to 30%, half) match the coverage items and are attributed to the source. Unclear items P2-001, 032, 121, 135, 143, 150, 154, 162, 163, 170, 175 and 188 are stated as unclear in the chapters.
+
+All items above were corrected in the editing pass.

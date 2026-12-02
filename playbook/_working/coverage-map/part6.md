@@ -190,7 +190,7 @@ Checked against chapters 00 to 11. Totals: 209 items; 197 Covered; 12 Omitted; 0
 | P6-182 | 3:16:22 | Three months top of leaderboard: switch to long-term goals | Covered | 10, The closer version; 11, Time to ramp | |
 | P6-183 | 3:16:30 | Create matching opportunities so they feel invested in | Covered | 10, The closer version | |
 | P6-184 | 3:16:45 | Monthly meeting lasts 30 minutes | Covered | 10, The monthly meeting | |
-| P6-185 | 3:16:54 | Can be remote, in person or mixed | Covered | 10, Scenario notes (Phone row) | |
+| P6-185 | 3:16:54 | Can be remote, in person or mixed | Covered | 10, The monthly meeting; 10, Scenario notes (Phone row) | |
 | P6-186 | 3:17:03 | Item 1: set the agenda | Covered | 10, The monthly meeting (Agenda) | |
 | P6-187 | 3:17:03 | Item 2: teams recognise each other | Covered | 10, The monthly meeting (Agenda) | |
 | P6-188 | 3:17:03 | Item 3: each team presents the month's wins | Covered | 10, The monthly meeting (Agenda) | |
@@ -218,13 +218,7 @@ Checked against chapters 00 to 11. Totals: 209 items; 197 Covered; 12 Omitted; 0
 
 ## Gaps
 
-None. Every item that carries a rule, number, step or technique was found in chapters 00 to 11.
-
-Three thin spots that were judged Covered, listed so the editor can decide whether to tighten them:
-
-- P6-120: the statement that on-call mode has a single goal (to close) and that all script work and role-play serve it is carried only by the "what it maximises: conversion" cell in 06, Two modes of work. It is not stated as a sentence anywhere.
-- P6-188: 10, The monthly meeting says each team presents. It does not say the source's order (setters first, then each sales team, split by product where several products are sold).
-- P6-185: the remote, in-person or mixed option for the monthly meeting appears only in 10, Scenario notes, not in the monthly meeting section itself.
+None after the editing pass.
 
 ## Discrepancies
 
@@ -241,3 +235,5 @@ Three thin spots that were judged Covered, listed so the editor can decide wheth
 6. `06-follow-up-pipeline.md`, "The priority list", table row "3": "Re-engagement sequence, newest to oldest, back 60 days". The source (P6-076, P6-078) limits the re-engagement sequence to buyers more than two weeks past their call, and sends no-shows there only after two weeks of direct asks. The table applies the sequence to the whole pipeline group without that two-week condition; the condition appears later in "The re-engagement sequence".
 
 Checked and found consistent (no discrepancy): all part 6 figures in chapters 04, 06, 08, 10 and 11 match the coverage items and are labelled as the source team's (30 seconds, six lines, 60 days, 12 and 24 hours, two weeks, 2 hours, 2 sets an hour and 4 per block, 1 close from 4, one deal a day, over 30%, about half, 60 minutes, five a week, 20 and 12 to 15, 3 minutes, 2 minutes, 150 to 170, 8 seconds, 23 to 40%, three calls, 15 minutes, three months, 30 minutes, 10,000, 100/300/500). The derived 60 to 75% in P6-125 is not presented anywhere as a source figure. Every item tagged unclear in part 6 that the chapters use is stated as unclear. The figures in chapter 06 that are not in part 6 (50 dials, 2 pm to 4 pm, "nearly always buy" on the second call, covering own salary) trace to parts 1, 2 and 5.
+
+All items above were corrected in the editing pass.

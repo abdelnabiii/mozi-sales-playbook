@@ -112,12 +112,7 @@ Checked against chapters 00 to 11. Counts: 98 Covered, 5 Omitted, 0 GAP.
 
 ## Gaps
 
-None. Every item in part 1 that carries a rule, number, step or technique was found in chapters 00 to 11.
-
-Two small points that fall short of a gap, for the editor's judgement:
-
-- P1-024: the coverage item says the same pitch is repeated "five times" up the chain. Chapter 01 (Long-cycle sales) says "several times". The 8 of 10 and 2 of 10 figures are present and labelled. If the count is wanted, add "(the speaker says five)" to that sentence.
-- P1-013: the story's result (2 of 5 closed on the first day) is not carried. Chapter 01 (Why a written script) keeps the rule and says people "can sell from it the same day". This is consistent with the writer brief (story dropped, rule kept).
+None after the editing pass.
 
 ## Discrepancies
 
@@ -131,3 +126,5 @@ No contradiction was found between a part 1 item and a chapter, and no part 1 fi
 6. Outside part 1 but seen while checking chapter 01: `01-foundations.md`, Funnel targets worksheet, "About 10 conversations from 30 connects a day (first setter ramp gate)". Coverage item P4-090 tags the per-day basis of the 30-connect cap as unclear (implied, not stated). The worksheet states it as certain. The part 4 checker should confirm.
 
 Figures in chapters 00, 01, 02, 04 and 05 that are not from part 1 (3-minute conversation, 3 minutes of preparation, 150 to 170 words a minute, 23 to 40%, 10,000 conversations, 100/300/500 deals, 90% disbelief, about 50 time variations, 30 to 15 minutes, worksheet benchmarks) were spot-checked against parts 2 to 6 and each traces to a coverage item; none looks invented.
+
+Items 1, 2, 3, 4 and 6 were corrected in the editing pass. Item 5 remains unchanged: chapter 01 already states in the next paragraph that the source names two prerequisites and that the third is the playbook's grouping, so there is nothing inaccurate to correct.

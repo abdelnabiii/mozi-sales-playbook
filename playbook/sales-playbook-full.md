@@ -183,6 +183,25 @@ Expanded operational manual. A product-neutral system for building and running a
   - [Master benchmark table](#master-benchmark-table)
   - [Scenario notes](#scenario-notes-11)
   - [Source timestamps](#source-timestamps-11)
+- [12. Glossary](#12-glossary)
+  - [Roles](#roles)
+  - [Funnel stages and metrics](#funnel-stages-and-metrics)
+  - [Call and script terms](#call-and-script-terms)
+  - [Objection-handling terms](#objection-handling-terms)
+  - [Follow-up and pipeline terms](#follow-up-and-pipeline-terms)
+  - [Hiring and pay terms](#hiring-and-pay-terms)
+  - [Training and management terms](#training-and-management-terms)
+  - [Source labels](#source-labels)
+  - [Placeholders](#placeholders-1)
+  - [Source timestamps](#source-timestamps-12)
+- [13. Rollout checklist](#13-rollout-checklist)
+  - [Before hiring](#before-hiring)
+  - [Hiring](#hiring)
+  - [First 60 days with the team](#first-60-days-with-the-team)
+  - [Ongoing](#ongoing)
+  - [Replace the source's figures](#replace-the-sources-figures)
+  - [Scenario notes](#scenario-notes-12)
+  - [Source timestamps](#source-timestamps-13)
 
 # 00. How to use this playbook
 
@@ -192,7 +211,7 @@ This chapter explains what the playbook is, where its content comes from, and ho
 
 The playbook is a product-neutral system for building and running a sales function: what to prepare, what to say, whom to hire, how to train them and how to manage them. It applies wherever a person sells to a person, by phone, by video or in person.
 
-It is a synthesis, in new wording and a new structure, of a long training video: [The Most Valuable Sales Training You'll Ever Watch - $100M Sales Team](https://www.youtube.com/watch?v=oVPXgRs0IdI). The source organises its material as strategy, the assets (script and pre-education), recruiting, training and managing. This playbook reorganises the same material by job to be done.
+It is a synthesis, in new wording and a new structure, of a long training video by Alex Hormozi: [The Most Valuable Sales Training You'll Ever Watch - $100M Sales Team](https://www.youtube.com/watch?v=oVPXgRs0IdI). The source organises its material as strategy, the assets (script and pre-education), recruiting, training and managing. This playbook reorganises the same material by job to be done.
 
 The source states that its system has not changed for several years. Its reasoning is that there are two layers: how people are persuaded and how people learn skills, which do not change, and the technology used, which does. Build on the first layer and treat tools as replaceable.
 
@@ -496,7 +515,7 @@ C. "That's the right question, and it's [DELIVERY LEAD]'s to answer,
 
 ## Long-cycle sales
 
-The source gives one rule for long or multi-call sales. In about 8 of 10 cases (source team's figure) the sale is the same pitch delivered several times, to one contact after another, on the way up to the decision maker. One script, repeated, covers it.
+The source gives one rule for long or multi-call sales. In about 8 of 10 cases (source team's figure) the sale is the same pitch delivered about five times (the source's count), to one contact after another, on the way up to the decision maker. One script, repeated, covers it.
 
 In about 2 of 10 cases (source team's figure) the calls are truly different sales. Those need two or three scripts that differ slightly from one another.
 
@@ -625,7 +644,7 @@ Set a target for each stage before hiring, using the figures from the period whe
 | Stage or measure | Your target | Source team's figure |
 | --- | --- | --- |
 | Lead to connect (connect rate) | `[TARGET]` | None given in the material used for this chapter |
-| Connect to conversation | `[TARGET]` | About 10 conversations from 30 connects a day (first setter ramp gate) |
+| Connect to conversation | `[TARGET]` | About 10 conversations from 30 connects (first setter ramp gate). The cap is probably per day: the source implies this and does not state it |
 | Conversation to set | `[TARGET]` | 2 to 3 sets from about 10 conversations (first setter ramp gate) |
 | Booking window | `[TARGET]` | Same day or next day; 4 days at most |
 | Show rate | `[TARGET]` | 70% or higher; 60% is the minimum to pass the ramp gate |
@@ -887,7 +906,7 @@ Two notes on reading the map.
 
 The short video on the landing page adds friction and reduces the number of leads. The source's view is that it does not necessarily reduce revenue, because the leads who remain are better informed.
 
-The source lists the positions and what each sells. The "who enforces viewing" column follows the source where it names a role (the setter on the first call; the closer opening the call) and is this playbook's reading elsewhere.
+The source lists the positions and what each sells. The "who enforces viewing" column follows the source where it names a role (the setter on the first call; the closer opening the call) and is this playbook's reading elsewhere. The friction ratings for the qualification form and the scheduling page are also this playbook's reading: the source gives friction only as before an action (keep it short) or after one (it can be long).
 
 Chapter 03 covers the setter's first call and the handover message. Chapter 04 covers the opening of the closer's call.
 
@@ -895,7 +914,7 @@ Chapter 03 covers the setter's first call and the handover message. Chapter 04 c
 
 An asset that is not consumed does nothing. Two things get it watched: a stated trade of time, and a rep who checks.
 
-**State the trade.** The source treats the time-saving framing as essential: it is the reason buyers actually watch. Give the trade explicitly. The source states it two ways: about ten minutes of watching saves 20 to 30 minutes of call, and ten minutes saves about thirty-five, roughly three times. Both are the source team's figures. Use the asset's real length and the team's own difference in call length.
+**State the trade.** The source treats the time-saving framing as essential: it is the reason buyers actually watch. Give the trade explicitly. The source states it two ways: about ten minutes of watching saves 20 or 30 minutes of call, and ten minutes saves about thirty-five, roughly three times. Both are the source team's figures. Use the asset's real length and the team's own difference in call length.
 
 **Check at the start of the call.** Open by asking whether the buyer has watched it. If they have not, ask them to watch it now, before continuing, and explain that this lets the call be about them and not about general background.
 
@@ -923,6 +942,8 @@ C. "What stood out to you in the video?"
    them. It's [LENGTH] minutes. Can you watch it now while I hold
    your slot?"
 ```
+
+Wording C says the slot is being held. Use only when true.
 
 Sending it after booking (chapter 03 has the full handover message):
 
@@ -1067,7 +1088,7 @@ All figures below are the source team's figures. Replace them once you have your
 
 ### Why seven attempts and not fourteen
 
-The source team used to make 14 attempts per lead, on the assumption that more is better. Their data showed that attempts 8 to 14 produced only 10% of sales (source team's figure). Halving the cadence gave up that 10% and roughly doubled the number of leads each rep could work (source team's figure).
+The source team used to make 14 attempts per lead, on the assumption that more is better. Their data showed that attempts 8 to 14 produced only 10% of sales (source team's figure). Halving the cadence gave up that 10% and roughly doubled team utilisation, which the source also describes as doubling throughput (source team's figure).
 
 The rule to carry over is the method, not the number: measure what each additional attempt returns, and stop where the return no longer justifies the rep's time. Your cut-off may be different.
 
@@ -1440,7 +1461,7 @@ The figures below are the source team's, for high-volume phone selling. The sour
 | Sets while show rate is below 60% | Capped at 3 | Per day | `[TARGET]` |
 | Show rate | 60% to clear the gate; 70% or higher as the target | Ongoing | `[TARGET]` |
 | Calling time once both gates are cleared | 6 hours or more | Per day | `[TARGET]` |
-| Follow-up calls to existing leads | 50 | Per day | `[TARGET]` |
+| "Pipeline dials" (the source's term, which it does not define; probably follow-up calls to existing leads) | 50 | Per day | `[TARGET]` |
 | Sets, fully ramped | More than 12 | Per week | `[TARGET]` |
 | Sales from the setter's appointments, fully ramped | More than 3 | Per week | `[TARGET]` |
 | Sets | 50 | Per month | `[TARGET]` |
@@ -1519,12 +1540,12 @@ The aim is the fewest words that do the job. The source claims that about 90% of
 
 **Every word must have a job.** A word that is not moving the buyer through the stage it sits in should not be in the script. In discovery the source is explicit: anything beyond the steps listed below is wasted words.
 
-**The efficiency arithmetic.** Shorter calls change the size of team you need. Source team's figures: cutting a call from 45 minutes to between 20 and 30 minutes roughly doubles team efficiency, so the same revenue can be produced by 20 reps instead of 40. The stated goal is the highest revenue per rep in the industry. Replace these figures with your own call lengths and headcount.
+**The efficiency arithmetic.** Shorter calls change the size of team you need. Source team's figures: cutting a call from 45 minutes to 20 or 30 minutes roughly doubles team efficiency, so the same revenue can be produced by 20 reps instead of 40. The stated goal is the highest revenue per rep in the industry. Replace these figures with your own call lengths and headcount.
 
 | Input | Source team's figure | Your figure |
 | --- | --- | --- |
 | Call length before cutting | 45 minutes | `[TARGET]` |
-| Call length after cutting | 20 to 30 minutes | `[TARGET]` |
+| Call length after cutting | 20 or 30 minutes | `[TARGET]` |
 | Reps needed for the same revenue | 20 instead of 40 | `[TARGET]` |
 
 ## Stage 1: introduction
@@ -1981,7 +2002,7 @@ The referral figures appear in two places in the source.
 | Referral process as a whole | 20% to 30% of sales |
 | Share of referrals generated on the sales call itself | Half |
 
-The other half come from sales where the call ran to the end with no time to ask. Those customers go to the top of the priority list and are asked after the sale (chapter 06).
+The other half come from sales where the call ran to the end with no time to ask. The source says those customers go to the top of the leads list and are asked after the sale. In this playbook that is the first priority of the daily outbound block (chapter 06).
 
 Many reps are afraid to ask after closing. The source's position is that once payment has been processed there is nothing left to lose, and the ask costs one question.
 
@@ -1990,9 +2011,9 @@ Many reps are afraid to ask after closing. The source's position is that once pa
 1. Close the sale and process payment.
 2. Compliment the customer: they are the kind of customer you would work with exclusively if you could.
 3. Ask who else they know who is like them. Use "business owners like you" for business buyers and "people like you" for consumers.
-4. Prompt with categories if they hesitate: friends, family, colleagues. The source adds a light joke here to keep the tone easy.
+4. Prompt with categories if they hesitate: friends, family. The source adds a light joke here to keep the tone easy.
 5. Give the reason, where it applies (see below).
-6. Ask for a quick group introduction and supply the wording.
+6. Ask for a quick group introduction, phrased so that "no" is the agreeable answer, and supply the wording.
 7. When you have one name, ask for another. Collect one to three.
 8. Book the people introduced.
 
@@ -2006,23 +2027,26 @@ If I could choose, I would work only with [business owners / people] like you. (
 Who else do you know who is like you and would want [RESULT]? (...)
 
 [If they hesitate]
-Think of a friend, someone in the family, or someone you work with. (...)
+Think of a friend, or someone in the family. (...)
 
 [Buyer names someone]
 
 [Programme offers only]
 If [NAME] starts alongside you, the two of you can go through it together. (.)
 
-Could you put the three of us in a group message now? (.)
-I will give you the words so that it takes ten seconds. (..)
+Would you mind if the three of us went into one group message now? (...)
+I will give you the words, so there is nothing for you to write. (..)
 
-    "[NAME], this is [CLOSER NAME] from [COMPANY]. I have just signed up
-    with them for [RESULT] and thought of you. [CLOSER NAME], meet [NAME]."
+    "[NAME], I have just signed up for [PRODUCT] with [COMPANY] and thought
+    you might want to as well. This is [CLOSER NAME], who has looked after
+    me well. I will leave the two of you to talk."
+
+Does that work for you? (...)
 
 Thank you. (.) Who else comes to mind? (...)
 ```
 
-The wording inside the group message is newly written; the source asks for a three-way introduction and does not dictate its text.
+The request is phrased so that "no" is the agreeable answer. The wording inside the group message is newly written and follows the gist the source gives: what the customer is doing, that the other person might want to do the same, who the rep is, that the rep has been good to deal with, and that the customer will leave the two of them to talk. Chapter 06 uses the same pattern for the follow-up ask.
 
 ### Alternative wordings
 
@@ -2034,8 +2058,8 @@ The compliment and the question:
 
 The introduction request:
 
-- A. "Could you put the three of us in a group message now?"
-- B. "Would you introduce us by message while we are both here? I will send you the wording."
+- A. "Would you mind if the three of us went into one group message now?"
+- B. "Any objection to introducing us by message while we are both here? I will send you the wording."
 
 ### When the "do it together" reason applies
 
@@ -2045,18 +2069,19 @@ The source also says that people who do things together get the best results, bu
 
 ### The refusal branch
 
-Constructed, not from the source.
-
-The source does not say what to do when the customer declines. The branch below follows its general rules: agree first, make it easy, and do not put a completed sale at risk.
+The source gives the logic for a refusal: accept it lightly, remark in good humour that the rep would be in trouble for not asking, try once more with a humorously lower bar, and if the answer is still no, move on. The wording below is newly written to follow that logic.
 
 ```
 [Buyer: I cannot think of anyone / I would rather not]
 
-That is fine. (.)
-If someone comes to mind once you have started, may I ask you again then? (..)
+That is fine. (.) I would never hear the end of it here if I had not asked. (.)
+What about someone who is nearly as good a fit as you, but not quite? (...)
+
+[Still no]
+No problem at all. (.) Let us get you started.
 ```
 
-Record the answer in the call notes so that the customer is asked again from the priority list (chapter 06). Do not ask a third time on the call.
+Chapter 06 gives alternative wordings for the same branch. Do not ask a third time on the call.
 
 ## After anything else: booking the next meeting on the call
 
@@ -2076,7 +2101,7 @@ The reasoning is that a buyer who says they will come back to you is far more li
 | Another decision maker needs to take part | A call that the other person joins |
 | Financing is delayed | A call just after the date on which the money or deposit will be available |
 
-A request for a second call that fits none of these is usually an objection, and belongs to chapter 05 before any booking is attempted. Where the cycle is genuinely long, see the scenario notes.
+This playbook's addition: a request for a second call that fits none of these is usually an objection, and belongs to chapter 05 before any booking is attempted. Where the cycle is genuinely long, see the scenario notes.
 
 ### The three reasons to book now
 
@@ -2144,7 +2169,7 @@ A rep who cannot close the appointment will not close the sale. Reps must be com
 
 ## Lock the script
 
-Once the script exists, lock it. The source's reasoning is a chain: without a script there is no definition of good; without a definition of good the reps are being asked to guess; and where reps guess there is no standard to measure against or to improve. Training is organised around the four stages of the script (chapter 09). The transcript is unclear on whether each training day covers one stage or all stages are drilled daily; chapter 09 deals with that.
+Once the script exists, lock it. The source's reasoning is a chain: without a script there is no definition of good; without a definition of good the reps are being asked to guess; and where reps guess there is no standard to measure against or to improve. Training is organised around the four stages of the script (chapter 09). In the passage where the source says this, it is unclear whether each training day covers one stage or all stages are drilled daily; chapter 10 (weekday themes) settles it: one stage per weekday, so every stage is covered every week.
 
 ## One-page call checklist
 
@@ -2218,7 +2243,7 @@ This chapter covers one job: handling anything the buyer says other than yes, an
 
 **An objection signals interest.** A buyer who has no interest ends the conversation. A buyer who raises a concern is still weighing the purchase, which is a far better position than indifference. The rep is on the path to a sale and only needs to keep looping.
 
-**Questions only.** During objection handling the rep makes as few statements as possible and works through questions. A statement can be disputed. A question, in practice, gets answered: a buyer could reject its premise, but almost nobody does. The aim is that the buyer says the things the rep would otherwise have to assert, and reaches the decision in their own words.
+**Questions only.** During objection handling the source's rule is that the rep makes no statements and works only through questions. A statement can be disputed. A question, in practice, gets answered: a buyer could reject its premise, but almost nobody does. The aim is that the buyer says the things the rep would otherwise have to assert, and reaches the decision in their own words.
 
 The source supports this with a trust claim: buyers discount what the rep says because they know the rep is paid to sell, and they believe what they say themselves. Source team's figure: buyers disbelieve about 90% of what the rep says. In the next sentence the speaker says buyers believe none of it. The two statements are inconsistent and neither is a measurement. Treat the direction of the claim as the rule and ignore the number.
 
@@ -2285,7 +2310,7 @@ Go back to discovery or the pitch (chapter 04). Value has not landed,
 and no objection response will fix that.
 ```
 
-The instruction for a no is constructed from the rule that this step confirms value. The source scripts only the yes branch.
+Constructed, not from the source. This applies to the instruction for a no, which is built from the rule that this step confirms value. The source scripts only the yes branch.
 
 **Example wordings.**
 
@@ -2760,8 +2785,11 @@ cheap. (.) Which two matter most to you for [GOAL]? (...)"
 "If you chose cheap, which of the other two would you give up? (...)"
 ```
 
+The source has the rep position the company as the good and fast option. Use wording C only if that is true of your offer.
+
 - **A.** "Something done well and quickly is rarely the cheapest. If you had to drop one of the three for [GOAL], which would it be? (...)"
 - **B.** "The money tends to get spent either way: once now to have it done properly, or later to put right a job that was not. Which would you rather pay for? (...)"
+- **C.** "We set out to be the good and fast choice, which means we are not the cheapest. For [GOAL], is that the right pair for you? (...)"
 
 ### Spent either way
 
@@ -2819,7 +2847,7 @@ In the source the pitch is that the company then helps the buyer generate the mo
 
 ## Decision maker
 
-**Core argument.** Move the buyer from asking for permission to asking for support. The source rates this among the worst of the five, because the rep is talking to someone who does not hold the power to decide.
+**Core purpose.** Get off the decision-maker track and onto an objection the rep can solve, or get the decision. The source states no single core argument for this objection; "support, not permission" is step 4 only. The source rates this among the worst of the five, because the rep is talking to someone who does not hold the power to decide.
 
 **Caution and limits. Read before using.** The source states that the four-step sequence walks an ethical line. It is reserved for one-call sales where the rep will not see the buyer again and has no other route. In a very expensive sale, pushing hard past the decision maker is sometimes unwise. Where a second meeting is possible, the right move is to book it with the decision maker present (chapter 04). This playbook adds one condition: never use the sequence to separate a buyer from a partner whose agreement they have said they need for a significant sum.
 
@@ -3055,7 +3083,7 @@ The source reports that this usually produces a sober moment, after which the bu
 
 A small tool for a buyer who deflects, for example by saying they will handle the problem themselves or by citing timing. The rep asks permission to be frank, then says that it looks more like a question of priorities than a real timing problem.
 
-This is one of the few places where the rep makes a statement. The permission is what makes it acceptable. The source gives only those two moves; ending with a question, as below, applies the loop rule.
+Here the rep does make a statement, which sits outside the questions-only rule in the ground rules; the source does not comment on the difference. The permission is what makes it acceptable. The source gives only those two moves; ending with a question, as below, applies the loop rule.
 
 ```
 "May I be frank with you? (...)"
@@ -3186,7 +3214,7 @@ A closer is always in one of two modes.
 | Off-call mode (the source calls this hunt mode) | Off the call | Everything that gets a buyer onto the phone: notes, the priority list, outbound, end-of-day admin | Opportunities |
 | On-call mode (the source calls this kill mode) | On the call | Bringing out the problem, making the offer, working through objections, asking for the decision | Conversion |
 
-The formula is: sales equal opportunities multiplied by conversion. Off-call work supplies the first term and on-call work the second. Chapter 04 and chapter 05 cover on-call mode. This chapter covers off-call mode.
+On-call mode has one goal, to close, and all script work and role-play serve it. The formula is: sales equal opportunities multiplied by conversion. Off-call work supplies the first term and on-call work the second. Chapter 04 and chapter 05 cover on-call mode. This chapter covers off-call mode.
 
 The management rule that follows is that every hour of a rep's day is specified. For each hour the rep knows whether they are on a call or off one, and if off, which activity they are doing. The source's view is that most sales teams never define the off-call hours, and that defining them is where the extra sales come from.
 
@@ -3242,15 +3270,17 @@ After notes, the closer works one list in a fixed order, hottest first. The prin
 | 1, inbound | Buyers who booked an appointment themselves and have not yet spoken to a closer | Call at once and try to hold the meeting now or later today. If no answer, start the confirmation sequence | A booking is a reason to call, not a reason to wait |
 | 1, setter-booked | Buyers booked by a setter who have not yet spoken to a closer | Reply in the handover thread within minutes; proof on the morning of the call; reminder one hour before | The closer owns the thread from the first reply |
 | 2 | Buyers who have spoken to a closer and have a follow-up meeting booked | Keep them engaged until that meeting with the five-step nurture | Nothing beyond the five steps |
-| 3 | Pipeline: buyers with no meeting booked whom you still have permission to contact | Re-engagement sequence, newest to oldest, back 60 days (source team's figure) | Call twice before every text |
+| 3 | Pipeline: buyers with no meeting booked whom you still have permission to contact | Re-engagement sequence once more than two weeks have passed since the call (no-shows after two weeks of direct asks); newest to oldest, back 60 days (source team's figures) | Call twice before every text |
 | Daily block, first | Customers who have not yet been asked for a referral, or who have sent thanks | Referral follow-up | Highest return on time in the block |
 | Daily block, second | Leads who opted in and never booked | Outbound script, newest to oldest | Fills the rest of the block |
 
-Two points in the source are unclear and should not be resolved by assumption.
+Three points in the source are unclear or stated in two ways.
 
 **The pipeline group is defined in two ways.** Where the list is introduced, the caption is garbled and most likely describes buyers who did not attend or who declined. Later, the same group is described as buyers who attended, did not buy, and have since gone quiet or stalled. Write your own definition and apply it in the CRM. A workable one that covers both readings is: anyone with no future meeting booked, who has not opted out, whose last contact was within 60 days.
 
-**Colour codes are named and not explained.** The source refers to leads marked yellow, green, grey, red and purple. The meanings were on a slide and were not spoken. If you use colours, define them yourself in the handbook.
+**Customers not yet asked for a referral are placed in two ways.** In one passage the source says they go to the top of the leads list; in another it makes referral follow-up the first priority inside the daily outbound block. This playbook follows the second and keeps them in the block, where they are worked before anything else in it (chapter 04 points here).
+
+**Colour codes are named and mostly not explained.** The source refers to leads marked yellow, green, grey, red and purple. The meanings were on a slide and were not spoken. The one exception is that it grades leads red, yellow and green, with yellow as the in-between grade (chapter 10). If you use colours, define them yourself in the handbook.
 
 The list sorts itself only if outcomes are recorded. Each call ends with one of four outcome tags in the CRM (closed, follow-up booked, pipeline, opt-out), and the tag sets the buyer's priority and next step. Reps then work the list without having to remember the rules. See "End-of-day checklist" below.
 
@@ -3301,7 +3331,7 @@ When the pull-forward call is not answered, the closer moves to a fixed sequence
 
 ### Timeline
 
-This is the sequence for a booked buyer who has not yet spoken to the closer. Each step is skipped once the buyer has confirmed, except the night-before and morning messages, which go to everyone.
+This is the sequence for a booked buyer who has not yet spoken to the closer. This playbook's addition: each step is skipped once the buyer has confirmed, except the night-before and morning messages, which go to everyone.
 
 | Trigger | Channel | Purpose | Template |
 | --- | --- | --- | --- |
@@ -3319,7 +3349,7 @@ Notes on the source for this table:
 
 - The 12-hour clock for T5 starts when the buyer books. The source adds that this step is "from both sides" without explanation. It may mean the step applies to buyer-booked and setter-booked appointments alike, or that both setter and closer send it.
 - The caption for the cancellation step is ambiguous. The most likely reading is that the slot is cancelled at 12 hours before the call, and that is how the table shows it.
-- The source places the one-hour reminder and the morning proof message in the setter-booked process. They are shown here because nothing in the source limits them to it. For appointments booked within 24 hours, which the booking rules in chapter 03 make the normal case, the steps compress: decide in advance which ones you keep.
+- The source places the one-hour reminder and the morning proof message in the setter-booked process. Showing them in this timeline is this playbook's addition; nothing in the source limits them to the setter-booked process. For appointments booked within 24 hours, which the booking rules in chapter 03 make the normal case, the steps compress: decide in advance which ones you keep.
 
 ### Templates
 
@@ -3570,7 +3600,7 @@ The source gives four reasons for keeping closers on outbound: it reminds them h
 
 ### Referral follow-up
 
-Referrals come first in the block because, in the source's words, nothing else returns as much per unit of time. Referred buyers close at higher rates, resist price less and buy again, according to the source, which gives no figures for those claims.
+Referrals come first in the block because, in the source's words, nothing else returns as much per unit of time. Referred buyers close at higher rates, do not resist price and buy again, according to the source, which gives no figures for those claims.
 
 | Measure | Source team's figure |
 | --- | --- |
@@ -3755,8 +3785,8 @@ The profile has two layers: a measurable match between the candidate's past sell
 | Match | Question to answer from the CV and first conversation | Weight |
 | --- | --- | --- |
 | Buyer | Has the candidate sold to `[BUYER]`, or to the same type of buyer? | Highest. If forced to choose one match, choose this one. |
-| Process | Has the candidate run a sales process like this one? Check volume and lead temperature (below). | Second |
-| Product | Has the candidate sold something similar to `[PRODUCT]`? | Third |
+| Process | Has the candidate run a sales process like this one? Check volume and lead temperature (below). | Not ranked by the source |
+| Product | Has the candidate sold something similar to `[PRODUCT]`? | Not ranked by the source |
 | Plus one | Does the candidate have at least one year of selling experience? (Source team's figure.) | Required |
 
 Require at least two of the three matches, plus the year. Two of three reached through process and product, without the buyer, still counts, but it is a weaker position than a candidate who has sold to this buyer before.
@@ -3801,7 +3831,7 @@ When two candidates both pass the profile, choose the one who will cost least to
 
 | Version | Rule | Reasoning |
 | --- | --- | --- |
-| 1 | Hire for attitude, not ability | The common saying. Sound for roles where the technical part can be taught in under an hour and a pleasant manner cannot. |
+| 1 | Hire for attitude, not ability | The common saying. Sound for roles where the technical part can be taught in about 30 to 60 minutes (the source's figure) and a pleasant manner cannot. |
 | 2 | Hire the smallest total gap, counting attitude as a skill | Attitude and technical skill are both gaps to close. Compare which is cheaper to close. For people with many years of accumulated technical skill, the technical gap is the expensive one, so hire the skill. |
 | 3 | Hire whoever consumes the fewest resources to reach the standard and returns the most afterwards | Distance from the standard is misleading on its own. It ignores how fast the candidate learns and how good the training is. |
 
@@ -3826,7 +3856,7 @@ Which role to hire first depends on where demand comes from today.
 | --- | --- | --- |
 | Small business, little inbound demand, owner does the selling | Setters | The need is more appointments. The setter takes over the prospecting time and the owner keeps closing. |
 | Steady inbound demand (audience, organic traffic, strong word of mouth), owner is closing | Closers | Appointments already exist. The constraint is selling time. |
-| Team at scale | Setters only; promote every closer from among them | Someone who cannot set cannot close. Setting is a far cheaper test than letting an unproven closer work leads that cost time and money to produce. |
+| The source team's current practice (the "team at scale" label is this playbook's) | Setters only; promote every closer from among them | Someone who cannot set cannot close. Setting is a far cheaper test than letting an unproven closer work leads that cost time and money to produce. |
 | Remote team, second hire onwards | The same role in a different time zone or shift | Two people covering the same hours add less than two people covering more hours. The gain is largest for inbound leads. |
 | Larger, experienced business with heavy demand, building a team from nothing | A sales leader, who then recruits from their own network | The fastest route, because the whole build is delegated. See the risk below. |
 | Manager seat | Someone grown inside the team where possible | See the next section. |
@@ -3851,7 +3881,7 @@ The route also demands the most judgement from the owner. An owner who has never
 
 ## Selecting a sales manager
 
-The manager seat is the one hire in this chapter where the obvious choice is usually wrong.
+The manager seat is the one hire in this chapter where the obvious choice is usually wrong. The source calls the leader the most important hire, because the leader holds the standard (chapter 10, Culture principles).
 
 ### Do not promote the top closer by default
 
@@ -3916,10 +3946,10 @@ The source says the funnel has seven steps, but the steps were shown on a slide 
 | Stage | Purpose | Who runs it | Pass signal |
 | --- | --- | --- | --- |
 | 1. Traffic | Bring candidates to the application page | Not stated in the source | Candidate reaches the page |
-| 2. Application page | Sell the job truthfully; collect the application and a 60-second video | Written by the sales side, not HR. Videos are screened before any invitation. | Video submitted and the three matches checked |
+| 2. Application page | Sell the job truthfully; collect the application and a 60-second video | Not written by HR. Videos are screened before any invitation. | Video submitted and the three matches checked |
 | 3. Group call | Set hard expectations; give every reason to drop out now; first look at quick thinking | The sales organisation (the manager), not HR | Stays to the end; links their experience to the role under interruption |
 | 4. Skills call | Role-play the script with live correction, as if it were a first coaching session | The manager or owner | Applies corrections quickly; ego does not flare; arrived on time and prepared |
-| 5. Culture call | Independent check on the hiring manager; try to talk the candidate out of the job | Someone other than the hiring manager (the source does not say who) | Takes candid feedback well; large goals; well-researched questions |
+| 5. Culture call | Independent check on the hiring manager; try to talk the candidate out of the job | Not specified by the source. This playbook recommends someone other than the hiring manager | Takes candid feedback well; large goals; well-researched questions |
 | 6. Offer | Present and sell the offer; hand over handbook, script and pre-work | Not stated in the source | Acceptance; pre-work done by day one |
 
 ## Stage 2: application page
@@ -3961,7 +3991,7 @@ The first interview is a group call. One-to-one first interviews do not process 
 
 ### Why a group, and who runs it
 
-The sales organisation runs the call, not HR. The reasons for the group format are throughput and realism: the manager sees many candidates in one sitting, and every candidate hears the same hard description of the job at once.
+The sales organisation runs the call, not HR. The source's reason for the group format is throughput: the manager sees many candidates in one sitting.
 
 Some candidates will object to being interviewed in a group. The source's position is that a candidate whose ego objects to a group call is unlikely to fit a team that runs on a fixed process.
 
@@ -3979,7 +4009,7 @@ Some candidates will object to being interviewed in a group. The source's positi
 
 State the working hours and days, and describe the job as demanding professional work. The purpose of the whole call is to give candidates every reason to opt out now, because they will learn the reality either way and it costs both sides more if they learn it after starting.
 
-The source team states its own expectation at this point as six days a week and twelve hours a day. That is the source team's practice, not a requirement of this playbook. Set and state hours that sit within local labour law.
+State your own figures, written in the script below as `[DAYS]` and `[HOURS]`. The source team's own working week is recorded in chapter 10 (Working hours) as its practice, not as a requirement. Set and state hours that sit within local labour law.
 
 Frame the opt-out as a saving. It is far cheaper for the candidate and the business if someone leaves the call now than if they complete the process, start, and resign within two weeks.
 
@@ -4140,13 +4170,11 @@ The source is unconcerned about candidates knowing these criteria in advance. A 
 
 ## Stage 5: culture call
 
-The culture call is the last interview before an offer and is run by someone other than the hiring manager.
+The culture call is the last interview before an offer. The source describes it as a check on the hiring manager.
 
 ### Purpose and who runs it
 
-The culture call is a quality check on the hiring manager. When demand is high, a manager under pressure to fill seats will pass people they should not. A second person with no seat to fill removes that pressure.
-
-The source says only that the call is run by someone other than the hiring manager. It does not say what role that person holds.
+The culture call is a quality check on the hiring manager. When demand is high, a manager under pressure to fill seats will pass people they should not. The source does not specify who runs the call. This playbook's recommendation is that it be someone other than the hiring manager, because a second person with no seat to fill does not feel that pressure.
 
 The interviewer's responsibility is to talk the candidate out of the job until the candidate talks themselves into it. The quality being looked for is intense, sustained drive.
 
@@ -4314,7 +4342,7 @@ The source presents this as the owner's duty to everyone else in the company: st
 
 When sales capacity is the constraint on the business, look at the throughput of each recruiting stage before looking anywhere else.
 
-The source describes a team that missed its hiring goal for three quarters. HR was running the first interviews one-to-one, and the numbers showed the blockage.
+The source describes a team that missed its sales target three quarters running because of a recruiting bottleneck; its hiring goal had been missed for about three quarters. HR was running the first interviews one-to-one, and the numbers showed the blockage.
 
 | Stage | Source team's figure |
 | --- | --- |
@@ -4427,7 +4455,7 @@ The source does not start from a commission percentage. It starts from the skill
 
 **Why half fixed and half variable.** The fixed half covers basic living costs, so the rep is not desperate on calls and buyers do not sense it. Anything beyond the basics has to be earned through the variable half. The source attributes the even split to a large private-equity study of inbound closers; the playbook has not verified that study.
 
-The source recommends this flat rate per sale as the first pay structure for any team, because it is the simplest.
+The source recommends this flat rate per sale as a first pay structure, because it is the simplest. It makes that recommendation in its inbound worked example; self-sourced teams are priced differently (previous section).
 
 ### Closer: inputs
 
@@ -4443,7 +4471,7 @@ Enter the inputs in column B of a spreadsheet. The example values are the source
 | B7 | Close rate on attended calls | 2 of 6 (enter `=2/6`) |
 | B8 | Working days per week | 6 |
 
-The six-day week in B8 is the source team's practice. Enter the working week that applies under your contracts and local labour law.
+The 6 in B8 is the source's illustrative input (chapter 10 records the source team's working week). Enter the working week that applies under your contracts and local labour law.
 
 ### Closer: formulas
 
@@ -4511,7 +4539,7 @@ Tiers replace the flat rate with a schedule in which later sales in the pay peri
 
 ### What tiers are for
 
-A flat rate lets a rep who has earned enough for the month ease off before the month ends. Tiers place the highest rates at the end of the period, so a rep pushes hardest as the period closes. After each payout the count resets and the rep works through the lowest tier again.
+A flat rate lets a rep who has earned enough for the month ease off before the month ends. Tiers place the highest rates at the end of the period, so a rep pushes hardest as the period closes. After each payout the count resets and the rep works through the lowest tier again. In the source's illustration, the last deals of the period pay up to about double the first ones.
 
 ### Design constraint
 
@@ -4544,7 +4572,7 @@ The totals, the blended average and the difference are this playbook's arithmeti
 
 ### When to introduce tiers
 
-Tiers are an advanced step. Start with the flat rate and add tiers only when the team's numbers are already good and stable, because the tier boundaries depend on knowing the expected volume.
+Tiers are an advanced step. Start with the flat rate and add tiers only when the team's numbers are already good. The source gives the rule without a reason.
 
 ### Setter tiers in the source team
 
@@ -4554,6 +4582,9 @@ The source team runs tiers for setters as well. Its figures are given here as an
 | --- | --- |
 | Threshold for the highest setter tier | More than 13 closed sales in a month |
 | Setter earnings at that tier | About 10,000 to 12,000 a month, described as roughly 120,000 to 140,000 a year |
+| Top setter earnings, as stated in another passage | About 130,000 to 140,000 a year, which the source says matches what many closers earn |
+
+The source gives these two slightly different ranges for top setter earnings and does not reconcile them. Both are the source team's figures. The currency is not stated for the annual range; the monthly figure appears in the captions in dollars.
 
 The source also says a 60% show rate is the level at which a setter "ungates". The term is not defined at that point. It appears to refer to a threshold defined elsewhere, most likely the ramp gate in chapter 09.
 
@@ -4728,7 +4759,7 @@ The reason is that people tend to believe they will be the exception, whether or
 When a setter meets the promotion criteria, the source team grants four things.
 
 1. **Eligibility for the next promotion.** This is not a guarantee.
-2. **The right to book appointments for themselves** and to start closing some of them. The source team limits this to one self-booked appointment a day (source team's figure).
+2. **The right to book appointments for themselves** and to start closing some of them. The source team limits this to one self-set appointment a day (source team's figure).
 3. **First consideration** when a closer seat opens.
 4. **Team merchandise.**
 
@@ -4941,7 +4972,7 @@ This chapter keeps the order as spoken. Decide which reading you will use before
 
 Constructed, not from the source.
 
-The source says only that days 8 to 14 contain much more time on live calls, more listening to experienced reps' live calls, and call review, and that the cohort survey opens day 8. Its day-by-day detail was on a slide and not spoken. The source also says that in week two each session tightens one thing, and it names "tracker", "Q&A" and "pipelining" as tools without explaining them.
+The source says only that days 8 to 14 contain much more time on live calls, more listening to experienced reps' live calls, and call review, and that the cohort survey opens day 8. Its day-by-day detail was on a slide and not spoken. The source also appears to say that in week two each session tightens one thing; the caption is garbled at that point and this is the most plausible reading. It names "tracker", "Q&A" and "pipelining" as tools without explaining them.
 
 The plan below uses only those three activity types, the daily script reading and the three one-to-ones. Replace every `[TARGET]` with your own figure.
 
@@ -4975,7 +5006,7 @@ The source read out the blocks on its bootcamp calendar in order but showed the 
 | `[TIME]` | Script rehearsal | Reading aloud and role-play |
 | `[TIME]` | End-of-day check-in | The third one-to-one: review, feedback, what to practise |
 
-The source team's bootcamp days are 12 hours long. That is their practice, not a requirement, and your hours must sit within local labour law.
+The length of the bootcamp day follows the team's working hours. Chapter 10 (Working hours) records the source team's practice; your hours must sit within local labour law.
 
 ## Daily script reading
 
@@ -5066,7 +5097,7 @@ The purpose is to get the words said. Resistance is introduced on day 5, once th
 
 ### Speed rounds
 
-Speed rounds exist only to add repetitions. The group sits in a circle. The first person delivers the introduction, the next person picks up at discovery, the next at the pitch, the next at the close, and the cycle continues. Nobody plays the buyer and no buyer responses are given.
+Speed rounds exist only to add repetitions. The script is passed round the group. The first person delivers the introduction, the next person picks up at discovery, the next at the pitch, the next at the close, and the cycle continues. Nobody plays the buyer and no buyer responses are given.
 
 ### Random-turn role-play
 
@@ -5134,7 +5165,7 @@ The daily script reading is the source team's main memorisation method. The sour
 
 ## Three one-to-ones a day
 
-During bootcamp the manager meets each rep three times a day. The meetings are short and are used to role-play the script as well as to talk.
+During bootcamp the manager meets each rep three times a day. The source gives no length for these meetings. They are used to role-play the script as well as to talk.
 
 | Meeting | Agenda |
 | --- | --- |
@@ -5227,7 +5258,7 @@ The failure the gates prevent: an eager new rep speaks to a large number of lead
 
 | Role | Gate | Cap | Requirement to pass | Source team's figure |
 | --- | --- | --- | --- | --- |
-| Setter | Gate 1: activity to sets | A fixed number of connects (live answers) | Convert the capped connects into real conversations and sets, and hold that for one week | Cap of 30 connects; 10 conversations of 3 minutes or longer; 2 to 3 sets; about 10 sets in the week |
+| Setter | Gate 1: activity to sets | A fixed number of connects (live answers) | Convert the capped connects into real conversations and sets, and hold that for one week | Cap of 30 connects; 10 conversations of three minutes or more; 2 to 3 sets; about 10 sets in the week |
 | Setter | Gate 2: show rate | A fixed number of sets per day | Show rate clears the threshold | Cap of 3 sets a day until show rate clears 60%; the target show rate is 70 to 75% |
 | Setter | Fully ramped | None | Weekly sets, show rate and resulting closes all above target, within a deadline | More than 12 sets a week; show rate above 70%; more than 3 closes a week from those sets; within 2 months |
 
@@ -5403,7 +5434,7 @@ The closer bootcamp runs for 7 days inside a 30-day onboarding cycle (source tea
 | --- | --- | --- |
 | Before day 1 | Closer handbook issued and memorised; terms of the transition explained | Closer manager |
 | Days 1 to 7 | Closer bootcamp. The same four activities as the setter bootcamp (call review, script memorisation, role-play, handbook), built around the closing conversation in chapter 04 | Closer manager |
-| Days 8 to 30 | Initial ramp. Setter duties and setter targets come first. On top of them the candidate studies, listens to closers' live calls and role-plays with the closer manager | Closer manager, with the setter manager still responsible for setter targets |
+| Days 8 to 30 | Initial ramp. Setter duties and setter targets come first. On top of them the candidate studies, listens to closers' live calls and role-plays with the closer manager | Closer manager (the source names no one else) |
 
 ### Closer ramp stages
 
@@ -5598,7 +5629,7 @@ The source treats the culture of feedback and reinforcement as the most importan
 | --- | --- |
 | Culture comes first | Culture is the most fragile thing in a sales department. Protect it before protecting any one month's revenue. |
 | The weakest person kept is the standard | Whatever the lowest performer on the team is allowed to do is the real acceptable standard. Everything above it is a bonus. If that is uncomfortable, change who is on the team. |
-| The leader sets the standard | When something is wrong and the cause cannot be found, look at the leader. A mediocre team has a mediocre leader. The team runs a diluted version of whatever the leader actually does. |
+| The leader sets the standard | When something is wrong and the cause cannot be found, look at the leader. A mediocre team has a mediocre leader. The leader is the most important hire, because the leader holds the standard. The source's view is that most sales leaders are average, so an outstanding team needs an outstanding leader. The team runs a diluted version of whatever the leader actually does. |
 | Reinforce what you want | Praise and reward the behaviours you want repeated. Ignore or penalise the ones you do not. |
 | No individual is worth the culture | No rep's sales justify damage to the team. Believing one case is special keeps the team mediocre until the decision is made. |
 | First teams often need a clear-out | It is common for the first version of a team to need several people removed at once, and in some cases the whole team. Total sales can rise afterwards, because the people who stay receive more opportunities and the strong ones step up. |
@@ -5724,7 +5755,7 @@ The setter manager sits in on the closer huddle and the closer manager sits in o
 
 ### Block 7: interviews
 
-The manager carries the recruiting work, so interviews have a standing slot. They may be group calls, skills calls or sometimes the culture call (chapter 07). Constant interviewing finds talent and keeps the team aware that seats are earned.
+The manager carries the recruiting work, so interviews have a standing slot. They may be group calls or skills calls. The source does not specify who runs the culture call, which it describes as a check on the hiring manager; this playbook recommends someone other than the hiring manager (chapter 07). Constant interviewing finds talent and keeps the team aware that seats are earned.
 
 ### Block 8: pipeline inspection
 
@@ -6093,11 +6124,11 @@ For closers the source adds a one-to-one pipeline review on Saturday, lasting 15
 2. Pull up the last communication on each.
 3. Tell the rep the next step for each.
 
-The transcript does not define the three colours in this passage. Define your own before using them.
+The transcript does not define the three colours in this passage. Elsewhere it uses the same three colours to grade leads, with yellow as the in-between grade (see "Team stories worth recording"). Define your own before using them.
 
 ## The monthly meeting
 
-The whole sales organisation meets once a month for 30 minutes (source team's figure). The source reports that, after experiment, 30 minutes proved more than enough.
+The whole sales organisation meets once a month for 30 minutes (source team's figure). The source reports that, after experiment, 30 minutes proved more than enough. The meeting can be remote, in person or mixed.
 
 ### Agenda
 
@@ -6111,7 +6142,7 @@ The whole sales organisation meets once a month for 30 minutes (source team's fi
 | 6 | Areas to improve | What the organisation will work on next month |
 | 7 | What is coming | The company's direction, short term and long term |
 
-The spoken recap of the meeting gives a slightly different running order (the award before the recognition, with promotions between). The table follows the order in which the agenda was first listed. The source does not say at which numbered item promotions are announced.
+The spoken recap of the meeting gives a slightly different running order (the award before the recognition, with promotions between). The table follows the order in which the agenda was first listed. The source does not say at which numbered item promotions are announced. In item 3 the source's order of presentations is setters first, then each sales team, split by product where several products are sold.
 
 ### Tie awards and promotions to behaviours
 
@@ -6229,7 +6260,7 @@ The source's handbook carries stories from its own history. The stories are spec
 
 - **Treat weak leads as practice.** A low-grade lead is a free repetition with no pressure to close. Take every one that is offered.
 - **Take every available call.** If there is an empty slot in the calendar, fill it. If the job is treated as learning a skill, every chance to practise is worth taking.
-- **Work the middle-grade leads others ignore.** Where leads are graded high, middle and low, most reps neglect the middle grade. A rep who works it fully can finish with more total sales than colleagues who wait for the top grade.
+- **Work the middle-grade leads others ignore.** The source grades leads red, yellow and green, with yellow as the in-between grade; other colours it names elsewhere are not explained. Most reps neglect the middle grade. A rep who works it fully can finish with more total sales than colleagues who wait for the top grade.
 - **Volume beats luck.** Almost every sales skill can be acquired with enough repetitions. Enough is usually far more than people expect, which is why expectations are set early.
 
 Record your own team's stories under the same headings as they happen.
@@ -6312,7 +6343,7 @@ The number of appointments a closer generates for themselves is an early warning
 
 ## Working hours
 
-The source team works six days a week at about twelve hours a day. Treat that as their choice, not a requirement, and set hours within local labour law.
+The source team works six days a week at about twelve hours a day, bootcamp days included. Treat that as their choice, not a requirement, and set hours within local labour law.
 
 ## Scenario notes
 
@@ -6357,7 +6388,7 @@ Coaching always pairs one metric with one behaviour: this behaviour moves that n
 
 ## Metric definitions
 
-The source names five setter metrics in funnel order and diagnoses closers on whether qualified buyers who attend go on to buy. It defines one term precisely: a true conversation is a connected call lasting more than 3 minutes (source team's figure).
+The source names five setter metrics in funnel order and diagnoses closers on whether qualified buyers who attend go on to buy. It defines one term precisely: a true conversation is a connected call lasting three minutes or more (source team's figure). The source words it as "over 3 minutes" in one place and "3 minutes or longer" in another; this playbook uses three minutes or more throughout.
 
 ### Formulas
 
@@ -6369,7 +6400,7 @@ The metric names come from the source. The source does not state denominators, s
 | --- | --- | --- | --- |
 | Dials made | `=SUM(Dials)` | Setter | Dialler |
 | Connect rate | `=Connects/Dials` | Setter | Dialler |
-| Connect to conversation | `=COUNTIF(CallSeconds,">180")/Connects` | Setter | Dialler call length |
+| Connect to conversation | `=COUNTIF(CallSeconds,">=180")/Connects` | Setter | Dialler call length |
 | Conversation to appointment | `=Sets/Conversations` | Setter | CRM, dialler |
 | Show rate | `=Shows/(Sets-TestBookings)` | Setter, with the closer's handover | CRM outcome tags |
 | Sets per close | `=Sets/Closes` | Setter | CRM outcome tags |
@@ -6431,7 +6462,7 @@ Work down the five metrics in order. The first one that is low is the one to fix
 
 ### Connect to conversation
 
-**Definition.** The share of answered calls that become a true conversation, defined by the source as lasting over 3 minutes.
+**Definition.** The share of answered calls that become a true conversation, defined by the source team as lasting three minutes or more.
 
 **What a low figure means.** The top of the call is weak: the introduction and the first part of discovery.
 
@@ -6600,7 +6631,7 @@ Close-driven tiles should update as each sale is tagged, because the leaderboard
 | --- | --- | --- | --- | --- |
 | Dials made | `=SUM(Dials)` | Day, week | Last week; team average | Below `[TARGET]` |
 | Connect rate | `=Connects/Dials` | Week | Last week; team average | Below `[TARGET]`; or far below team average, which prompts a skipped-dial check |
-| Connect to conversation | `=COUNTIF(CallSeconds,">180")/Connects` | Week | Last week; team average | Below `[TARGET]` |
+| Connect to conversation | `=COUNTIF(CallSeconds,">=180")/Connects` | Week | Last week; team average | Below `[TARGET]` |
 | Conversation to appointment | `=Sets/Conversations` | Week | Last week; team average | Below `[TARGET]` |
 | Show rate | `=Shows/(Sets-TestBookings)` | Week | Last week; team average | Below `[TARGET]` |
 | Closes from own sets | `=COUNTIFS(SetOwner,[REP NAME],Outcome,"closed")` | Week, month | Last month; team average | Below `[TARGET]` |
@@ -6665,9 +6696,9 @@ Every figure below is the source team's own, from its own operation. None is a u
 | Dialler lines | 2 at most | For expensive leads; more lines where leads are cheap | |
 | Peak answering window | 2 pm to 4 pm Pacific time | For the source team's own buyers; find your own | |
 | Contact attempts per new lead | 7 over 4 days: 3, 2, 1, 1 | Each attempt a double dial. Unclear whether 7 means 7 double dials | |
-| Earlier cadence | 14 attempts | The last 7 produced about 10% of sales; halving roughly doubled team capacity | |
+| Earlier cadence | 14 attempts | The last 7 produced about 10% of sales; halving roughly doubled team utilisation | |
 | Messages in the cadence | Text on opt-in; day 1 one email and one text; day 3 one email and one text | Unclear whether the opt-in text is the day 1 text | |
-| True conversation | Over 3 minutes | A definition, not a target | |
+| True conversation | Three minutes or more | A definition, not a target | |
 | Booking window | Same or next day; 4 days at most | Applies to every set | |
 
 ### Setter output
@@ -6819,3 +6850,356 @@ For each of these, record your own data, take the team average as the first `[TA
 | Three causes when qualified buyers do not buy | [3:06:48](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=11208s) |
 | Closer diagnosis by script stage | [3:07:37](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=11257s) |
 | Voice | [3:14:04](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=11644s) |
+
+
+# 12. Glossary
+
+This chapter defines every term the playbook uses, maps the source's own labels and abbreviations to the playbook's plain terms, and lists every square-bracket placeholder with what to put in its place. The Chapter column names where a term is defined or used most fully. Where a definition contains a threshold, it is the source team's and is to be replaced with the reader's own.
+
+## Roles
+
+| Term | Definition | Chapter |
+| --- | --- | --- |
+| Setter | Contacts leads, qualifies them against the qualification rule and books appointments. Owns the funnel from lead to set. | 00, 03 |
+| Closer | Runs the appointment and asks for the sale. Owns show, close and referral. | 00, 04 |
+| Manager | Hires, trains and coaches both roles, and runs the huddles, one-to-ones and reviews. | 10 |
+| Rep | Any salesperson, setter or closer. | 00 |
+| Buyer | The person being sold to, at any stage before the sale. | 00 |
+| Decision maker | Anyone whose agreement the purchase needs. All of them should attend the closing call. | 01, 05 |
+| Delivery lead | The person or team who delivers the offer after the sale, named in the pitch. | 04 |
+| Cohort | A group of new hires who start and train together. | 09 |
+
+## Funnel stages and metrics
+
+| Term | Definition | Chapter |
+| --- | --- | --- |
+| Funnel | The seven stages every lead passes through: lead, connect, conversation, set, show, close, referral. | 00 |
+| Lead | Someone who opts in, is referred or is contacted cold. | 00 |
+| Dial | One call attempt. | 11 |
+| Connect | A call answered by a live person. | 00, 11 |
+| Connect rate | Connects divided by dials. | 11 |
+| Conversation | A connect long enough to qualify the buyer. Three minutes or more is the source team's definition. | 00, 11 |
+| Set | A qualified appointment that has been booked. | 00, 03 |
+| Show | A booked buyer who attends. | 00 |
+| Show rate | Shows divided by sets, with test bookings removed. | 11 |
+| Close | A buyer who says yes. | 00 |
+| Close rate | Closes divided by shows. | 11 |
+| Sets per close | Appointments booked for each sale that results. | 11 |
+| Offer rate | The share of attended calls on which the rep makes the offer. This is the playbook's reading of a garbled caption. | 09, 11 |
+| Referral share | Sales that came from referrals, as a share of all sales. | 04, 11 |
+| Speed to lead | The time from a lead's enquiry to the first call. Also applied to the closer's first reply after a booking. | 03 |
+| Inbound and outbound | Inbound: the buyer books or enquires directly. Outbound: a rep reaches the buyer first. The two are measured separately. | 06, 11 |
+| Two levers | Education (the right information before the conversation) and qualification (only the right buyer reaches a rep). | 00 |
+| Source team's figure | A benchmark quoted by the source from its own operation. It is a reference, not a standard. | 00, 11 |
+
+## Call and script terms
+
+| Term | Definition | Chapter |
+| --- | --- | --- |
+| Script | The one written wording every rep uses. It is the standard that training and measurement refer to. | 01, 04 |
+| Four stages | Introduction, discovery, pitch, close: the order of every call. | 04 |
+| Introduction | The opening: four required elements, a small yes, the agenda and agreement to it. | 04 |
+| Four required elements | Name, company, recording notice and reason for the call, stated at the start. | 04 |
+| Discovery | The stage where the buyer states their current and desired position, the obstacle and its cost, and confirms the problem. | 04 |
+| Three rotating prompts | "Tell me more", "say more" and a request for an example, used when an answer is vague. | 04 |
+| Pitch | Three rounds of problem, solution, benefit, each confirmed, with one analogy. | 04 |
+| The ask | The request for the decision, followed by silence until the buyer speaks. | 04 |
+| Pause marks | `(.)`, `(..)` and `(...)` for short, medium and long pauses. The symbols are constructed for this playbook. | 04 |
+| Analogy | A familiar comparison that carries a point in few words. | 04 |
+| Pre-education asset | Material the buyer consumes before a conversation, usually a video or letter. Each one sells only the next step. | 02 |
+| Friction rule | Before the buyer acts the asset is as short as possible; after they act it can be long. | 02 |
+| Four-part objection answer | The format in which the asset answers each objection: the belief, why it is mistaken, what is true, proof. | 02 |
+| Qualification rule | Four tests a lead passes before reaching a closer: budget, authority, need, timing. | 01 |
+| Deal breaker | A condition that rules the sale out whatever the buyer's interest. Two groups: logistics and value. | 01 |
+| Fit call | The framing of a next call when a decision maker cannot attend: it establishes fit, not a close. | 01 |
+| Seller's posture | The stance the rep takes. The playbook uses a process posture: the rep runs a defined process that checks fit and does not claim to be the expert. | 01 |
+| Gatekeeper frame | The rep's stated position as the person who establishes whether the delivery team's time should be booked. | 01 |
+| Handover | The message thread, including buyer, setter and closer, that passes a set appointment to the closer. | 03 |
+| Double dial | Two calls back to back on every attempt. | 03 |
+| Contact cadence | The fixed number of attempts, and the days they fall on, for a new lead. | 03 |
+| Referral ask | The request, made after payment and before the call ends, for an introduction to someone else. | 04 |
+
+## Objection-handling terms
+
+| Term | Definition | Chapter |
+| --- | --- | --- |
+| Objection | Anything other than yes after the ask. Treated as a sign of interest. | 05 |
+| Loop | Any response to a non-yes that ends by asking again. | 05 |
+| First loop | Confirm value: ask whether going ahead would move the buyer closer to their goal, then ask again. | 05 |
+| Isolating | Asking for the main concern before answering the objection as stated. | 05 |
+| The bridge | Acknowledge, associate, ask: the three-part link used between loops. | 05 |
+| Universal responses | The five that work whatever the objection: the reason; the hypothetical; zoom out; one to ten; best case, worst case. | 05 |
+| Specific objections | The five categories with their own responses: time, money, decision maker, fit or preference, stalling. | 05 |
+| Core argument | The single position behind every variant of a specific response. | 05 |
+| Third-party example | Telling the buyer, with permission, what the rep said to another customer with the same concern. The customer and outcome must be real. | 05 |
+| Four-step decision-maker sequence | A sequence of four questions used when a buyer says someone else must agree. Its purpose is to move the conversation onto an objection the rep can solve, or to get the decision; its last step reframes the buyer's conversation at home as asking for support, not permission. For one-call sales with no other route; the source says it walks an ethical line. | 05 |
+| Asking permission to be frank | A request to speak plainly before one direct statement. | 05 |
+
+## Follow-up and pipeline terms
+
+| Term | Definition | Chapter |
+| --- | --- | --- |
+| Off-call mode | Everything that gets a buyer onto a call: notes, the priority list, outbound, end-of-day admin. | 06 |
+| On-call mode | The sales conversation itself. | 06 |
+| Call note | A six-line record written after every contact, readable in about 30 seconds. | 06 |
+| Priority list | The single list a closer works in fixed order, hottest first. | 06 |
+| Outcome tag | One of four CRM tags that ends every call: closed, follow-up booked, pipeline, opt-out. | 06 |
+| Pulling appointments forward | Ringing a buyer the moment they book and trying to hold the meeting now or the same day. | 06 |
+| Confirmation sequence | The fixed run of texts that ends in a confirmed appointment or a cancelled and rebooked one. | 06 |
+| No-show sequence | The messages and call cadence used after a confirmed buyer misses the appointment. | 06 |
+| Booking the next meeting on the call | Fixing the follow-up before a call ends without a decision. | 04 |
+| Between-call nurture | The five steps that keep a buyer engaged until a booked follow-up. | 06 |
+| Pipeline | Buyers with no meeting booked whom the team may still contact. The source defines the group in two ways. | 06 |
+| Re-engagement sequence | Four steps for the pipeline group: value, check-in, bump, re-offer. The re-offer is used only when true. | 06 |
+| Outbound block | The closer's daily block of outbound calls: referral follow-up first, then unscheduled leads. | 06, 10 |
+| Unscheduled leads | Leads who opted in and never booked. | 06 |
+
+## Hiring and pay terms
+
+| Term | Definition | Chapter |
+| --- | --- | --- |
+| Hiring profile | Three matches (buyer, process, product) plus one year of selling, and three traits. | 07 |
+| Three traits | Learning speed, work ethic and humility, observed during recruitment. | 07 |
+| Cost to reach the standard | Skill gap divided by learning speed and training quality: the basis for choosing between candidates. | 07 |
+| Recruiting funnel | Traffic, application page, group call, skills call, culture call, offer. | 07 |
+| Group call | The first interview, held with many candidates at once and run by the sales organisation, not HR. | 07 |
+| Skills call | A role-play of the script with live correction. | 07 |
+| Culture call | The last interview before an offer, which the source describes as a check on the hiring manager. The source does not say who runs it; this playbook recommends someone other than the hiring manager. | 07 |
+| Pre-work | Material a new hire completes before day one. | 07, 09 |
+| Hiring budget | The most that may be spent to acquire one hire: expected first-year gross profit per hire divided by three. | 07 |
+| On-target earnings | Expected annual earnings of a rep who hits target, split into a fixed half and a variable half. | 08 |
+| Per-sale rate | The flat amount paid for each closed sale. | 08 |
+| Tiers | A pay schedule in which later sales in a period earn more per sale. | 08 |
+| Self-generated deal | A sale from an appointment the closer booked through their own outbound work. | 08 |
+| Career ladder | The sequence of titles, perks and pay levels from junior setter to senior closer. | 08 |
+| Lead tiers | Three grades of lead, allocated monthly on performance. | 08 |
+| Eligibility | Meeting the promotion criteria. It earns consideration for the next seat, not the seat. | 08, 09 |
+
+## Training and management terms
+
+| Term | Definition | Chapter |
+| --- | --- | --- |
+| Bootcamp | The separate, intensive onboarding period before a rep works live. | 09 |
+| Role-play | Practice in five steps: frame, demonstrate, copy, practise, recap. | 09 |
+| Cooperative role-play partner | A practice partner who follows the script and raises no difficult objections. | 09 |
+| Speed rounds | Reps deliver the stages in turn, with no buyer responses, to add repetitions. | 09 |
+| Random-turn role-play | The manager plays the buyer and calls on reps at random to continue the script. | 09, 10 |
+| Call review | Listening to recorded calls with a stated focus, then practising the correction. | 09 |
+| Blackout method | Memorising the script by blacking out one more word on each reading. | 09 |
+| Ramp gates | Thresholds a rep must pass before receiving a full calendar of leads. | 09 |
+| Fully ramped | At target on sets, show rate and resulting closes. | 09 |
+| Self-set | An appointment a rep books for themselves to close. | 09 |
+| Huddle | The daily team meeting: shout-outs, a customer result, script training, role-play. | 10 |
+| Shout-out | Peer recognition that names a specific behaviour. | 10 |
+| Sticking point | The team's largest difficulty of the week, drilled on Friday. | 10 |
+| One-to-one | The weekly meeting that pairs one metric with one behaviour. | 10 |
+| Office hours | Optional daily time with the manager for extra coaching. | 10 |
+| End-of-day report | The form each rep submits daily, which feeds the dashboard. | 10 |
+| Handbook | The written standard: career path, daily schedule, skills and scripts. | 10 |
+| Leaderboard | A visible, accurate, real-time ranking of sales by rep. | 10 |
+| Dashboard | The manager's view of each funnel metric by team and rep. | 11 |
+| Constructed | Marks a template built for this playbook from the source's rules. | 00 |
+
+## Source labels
+
+| Source's label | Playbook term | Chapter |
+| --- | --- | --- |
+| VSL (video sales letter); the frame | Pre-education asset | 02 |
+| Unique mechanism | Why the new way works, in the asset's core argument | 02 |
+| Sandwich | Placing an asset on each side of every action the buyer takes | 02 |
+| BANT | Qualification rule: budget, authority, need, timing | 01 |
+| SDR (sales development representative) | Setter | 00 |
+| BC (business consultant) | Closer | 00 |
+| Big four | Four required elements of the introduction | 04 |
+| Pulling teeth | Drawing out specifics in discovery with the three rotating prompts | 04 |
+| BAMFAM (book a meeting from a meeting) | Booking the next meeting on the call | 04 |
+| The three steps | The escalation ladder for booking, which has four moves | 04 |
+| AAA; earlier ACA (acknowledge, compliment, ask) | The bridge: acknowledge, associate, ask | 05 |
+| The foil | Third-party example | 05 |
+| When-then fallacy | Sequence fallacy (a time variant) | 05 |
+| Burn you twice | One bad experience (a stalling variant) | 05 |
+| Hunt mode, kill mode | Off-call mode, on-call mode | 06 |
+| Value ladder | Re-engagement sequence | 06 |
+| Three Ps plus one | Three matches plus one year | 07 |
+| Intelligence | Learning speed | 07 |
+| Farm system | Promoting closers from setters | 07 |
+| Modelling | Demonstrating | 07, 09 |
+| MQL, SQL | Leads and qualified leads, as examples of funnel metrics a manager candidate names | 07 |
+| Talent equivalent of LTV to CAC | Hiring budget | 07 |
+| OTE | On-target earnings | 08 |
+| CAC | Customer acquisition cost | 08 |
+| Accelerators | Tiers | 08 |
+| Self-gen, self-source | Self-generated deals; self-sourced teams | 08 |
+| Ungates | Clears a ramp gate (term not defined in the source) | 08, 09 |
+| Game tape | Call review | 09 |
+| NPC | Cooperative role-play partner | 09 |
+| Self-set | Kept as self-set | 09 |
+| Kickoff | Huddle | 10 |
+| Popcorn role play | Random-turn role-play | 09, 10 |
+| Hot topic | The week's sticking point | 10 |
+
+## Placeholders
+
+Replace every placeholder before a template is used. Numbered forms (1, 2, 3 and so on) repeat the same item.
+
+| Placeholder | Replace with | Chapters |
+| --- | --- | --- |
+| `[COMPANY]`, `[PRODUCT]`, `[PRICE]` | The selling organisation, the offer, and the price as stated to the buyer | 00 |
+| `[BUYER]`, `[BUYER TYPE]` | The buyer's name, or the type of buyer | 00, 02 |
+| `[RESULT]`, `[GOAL]` | The outcome the buyer wants | 00, 05 |
+| `[PROBLEM]`, `[PROBLEM 1]` to `[PROBLEM 3]`, `[PAIN]`, `[OBSTACLE]` | The buyer's problem or what is in their way, in their words | 00, 02, 04 |
+| `[REP NAME]`, `[CLOSER NAME]`, `[MANAGER NAME]`, `[CANDIDATE NAME]` | The named person in that role | 00, 07 |
+| `[DELIVERY LEAD]`, `[DELIVERY LEAD 2]`, `[DELIVERY LEAD 3]`; `[RECORD]`, `[RECORD 2]`, `[RECORD 3]` | Who delivers each part of the offer, and that person's track record | 04 |
+| `[NAME]`, `[REFERRAL NAME]` | The person being referred, or the recipient of a recruiting message | 04, 06, 07 |
+| `[DECISION MAKER]`, `[OTHER DECISION MAKER]` | The other person whose agreement is needed | 03, 05, 06 |
+| `[TARGET]` | A number the reader sets from their own data | All |
+| `[TIME A]`, `[TIME B]`, `[DAY A]`, `[DAY B]`, `[DAY WITHIN FOUR DAYS]` | Two specific times or days offered as a choice; a day inside the booking limit | 03, 04 |
+| `[TIME]`, `[DAY]`, `[DATE]`, `[MONTH]`, `[START DATE]` | A specific clock time, day or date. In chapter 02 `[TIME]` is how long a customer's result took | 02 to 10 |
+| `[PERIOD]`, `[TIME SPAN]`, `[DURATION]`, `[FREQUENCY]`, `[HOURS]`, `[DAYS]` | A length of time, an interval, or working hours and days | 04, 05, 07, 08, 10 |
+| `[CALL LENGTH]`, `[LENGTH]`, `[ASSET LENGTH]`, `[REQUIRED LENGTH]`, `[TIME SAVED]`, `[TIME REQUIRED]` | Minutes: of the call, of the asset, of the part that must be watched, saved on the call, or needed for the next step | 02, 03, 04, 06 |
+| `[LEAD MAGNET]`, `[PHONE]`, `[MATERIAL NEEDED]`, `[RECORDING NOTICE IF REQUIRED]` | What the lead requested; the rep's number; what the buyer should have to hand; the legally required recording wording | 03 |
+| `[CURRENT]`, `[CURRENT NUMBER]`, `[DESIRED NUMBER]`, `[METRIC]`, `[CURRENT SITUATION]` | The buyer's present and desired position and the measure used | 03, 04, 05 |
+| `[AMOUNT]`, `[COST]`, `[WHAT THEY TRIED]`, `[WHAT HAPPENED]`, `[LABEL]`, `[DETAIL FROM NOTES]` | Discovery facts: what the problem has cost, earlier attempts and their result, the name given to the real issue, a detail from the call note. In chapter 08 `[AMOUNT]` is fixed pay | 02, 04, 06, 08 |
+| `[COMPONENT 1]` to `[COMPONENT 3]`, `[BENEFIT 1]` to `[BENEFIT 3]`, `[BENEFIT 1 IN THEIR WORDS]` to `[BENEFIT 3 IN THEIR WORDS]` | The part of the offer that answers each problem, and its benefit as the buyer would say it | 04 |
+| `[ANALOGY]`, `[ANALOGY CALLBACK]`, `[ONE SENTENCE LINKING IT TO THE MECHANISM]` | The analogy, a later return to it, and its link to the offer | 02, 04 |
+| `[VERSION NAME]`, `[ASSET NAME]`, `[ASSET LINK]`, `[NEXT ASSET LINK]`, `[TOPIC]` | Which asset, where it is, and what the next one covers | 02, 03, 06 |
+| `[OLD WAY]`, `[COMMON ATTEMPT]`, `[REASON]`, `[REASON IT FAILS]`, `[COST OF THE OLD WAY]`, `[NEW WAY]`, `[MECHANISM]` | The asset's core argument: the usual approach, why it fails, the new approach and why it works | 02 |
+| `[STEP 1]` to `[STEP 3]`, `[NEXT STEP]`, `[HOW TO SEND IT]`, `[ONE DETAIL]`, `[EVIDENCE ON SCREEN]`, `[OWN RECORD]` | The asset's plan, call to action, on-screen proof and the organisation's record | 02 |
+| `[BELIEF]`, `[WHY NOT]`, `[WHAT IT OVERLOOKS]`, `[TRUTH]`, `[PROOF]`, each also numbered 1 to 5; `[OUTCOME]`; `[N]` | The four-part objection answer and its proof. `[N]` is an objection or story number, a video minute or a count of places | 02, 06 |
+| `[CUSTOMER]`, `[CUSTOMER TYPE]`, `[CUSTOMER TYPE A]` to `[CUSTOMER TYPE C]`, `[CUSTOMER NAME OR TYPE]`, `[STARTING POINT]`, `[BEFORE]`, `[AFTER]`, `[CURRENT STATE]`, `[WHAT THEY BELIEVED BEFORE BUYING]`, `[WHAT THEY DID]` | A real customer story: who, where they started, what they doubted, what they did, where they ended | 02, 06, 10 |
+| `[PROOF LINK]`, `[PROOF ITEM]`, `[WHERE]`, `[OBJECTION]` | The proof sent, the exact part to look at, and the objection it answers | 06, 10 |
+| `[CONDITION 1]` to `[CONDITION 5]`, `[QUESTION 1]` to `[QUESTION 5]`, `[GROUP]`, `[ACTION]`, `[DEAL-BREAKER CONDITION]` | Deal-breaker worksheet entries and the condition stated on the setter call | 01, 03 |
+| `[CONCERN]`, `[STATED REASON]`, `[CONDITION]`, `[SPECIFIC FIX]`, `[SCORE]` | The buyer's named concern, stated reason or precondition, a proposed fix, and their one-to-ten answer. In chapter 08 `[CONDITION]` is a ladder condition; in chapter 10 `[SCORE]` is a scorecard mark | 05, 08, 10 |
+| `[SMALLER RESULT]`, `[DIFFERENT SMALLER RESULT]`, `[FIRST PAYMENT]`, `[INSTALMENT TERMS]`, `[DELIVERABLES]`, `[WHAT THEY STILL RECEIVE]`, `[GUARANTEE TERMS]`, `[COMPETITOR]` | Money responses: a lesser outcome, the real payment and guarantee terms, what is received in the worst case, a named competitor | 05 |
+| `[ELEMENT]`, `[STEP THE BUYER DISLIKES]`, `[WHAT THEY PREFER]`, `[PREVIOUS PROVIDER]`, `[EVERYDAY EXAMPLE]`, `[EVERYDAY CATEGORY]`, `[DIRECT QUESTION OR POINT]`, `[TRUE OUTCOME]` | Fit, stalling and third-party responses: the disliked part, the buyer's preference, an earlier provider, an everyday comparison, and what was truly said and what truly happened | 05 |
+| `[ROLE]`, `[PAY]`, `[SHOW REAL CALENDAR OR ACTIVITY LOG]` | The seat, its on-target earnings, and an instruction to show a real calendar on the group call | 07 |
+| `[RATE]`, `[RATE 1]` to `[RATE 3]`, `[N1]`, `[N2]`, `[N1+1]`, `[RULE]`, `[TITLE]`, `[PERK]` | Pay plan and ladder entries: per-sale rates, tier boundaries, the refund rule, step titles and perks | 08 |
+| `[VALUE 1]` to `[VALUE 3]` | The company's stated values | 09 |
+| `[THEME]`, `[STAGE]`, `[BEHAVIOUR]`, `[EXPECTED EFFECT]`, `[QUESTION ASKED]`, `[SKILL]`, `[REP GOAL]`, `[METRIC 1]` to `[METRIC 3]`, `[CALL LINK]`, `[CALL LINK 1]`, `[CALL LINK 2]`, `[NEW TEAM OR MARKET]` | Management entries: the huddle theme, a script stage, the behaviour coached and its effect, the rep's own goal, tracked metrics, call recordings, and a coming opportunity | 10 |
+
+Three placeholders carry their own instruction in lower case: `[CUSTOMER DESCRIPTION: ...]` and `[NEXT STEP: ...]` in chapter 02, and `[DEFINITION, ...]` in the pay plan in chapter 08. Follow the instruction and delete it.
+
+## Source timestamps
+
+| Topic | Timestamp link |
+| --- | --- |
+| Pre-education asset (VSL) | [17:46](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=1066s) |
+| The bridge (AAA) | [53:27](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=3207s) |
+| Third-party example (the foil) | [55:24](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=3324s) |
+| Booking the next meeting on the call (BAMFAM) | [1:10:33](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=4233s) |
+| Three matches plus one year (three Ps plus one) | [1:16:27](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=4587s) |
+| Role-play and cooperative partners (NPC) | [2:00:53](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=7253s) |
+| Qualification rule (BANT) | [2:49:46](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=10186s) |
+| Off-call and on-call modes (hunt mode, kill mode) | [2:51:41](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=10301s) |
+
+
+# 13. Rollout checklist
+
+This chapter applies the playbook to a new project. It lists the steps in four phases, says what done looks like for each, and names the chapter and template to use. The order is this playbook's suggestion: the source prescribes no timetable. At the end the reader has a checklist that uses every template and worksheet in chapters 00 to 11, and a procedure for replacing the source team's figures with their own.
+
+Template names in the third column are the section headings in the chapter named.
+
+## Before hiring
+
+| Step | What done looks like | Chapter and template to use | Done |
+| --- | --- | --- | --- |
+| Sell the offer yourself | The offer closes repeatably with the script and the asset, sold by the leader | 01, "Prove the process yourself first" | |
+| Define the buyer | Who they are, their problems and their vocabulary are written down | 09, "Buyer profile sheet"; 04, "Buyer vocabulary" | |
+| Fill in the core placeholders | Every core placeholder has a value for this project | 00, "Placeholders"; chapter 12 | |
+| Write the qualification tests and deal breakers | Four tests with a question each; one worksheet row per condition of the offer | 01, "The qualification rule" and "Deal-breaker worksheet" | |
+| Write the closer's script | All four stages filled in, marked for pauses, read aloud and cut | 04, the "Script" section of each stage, "Discovery worksheet", "Pitch builder", "Analogy bank", "Pause marks key", "One-page call checklist" | |
+| Write the objection responses | First loop, bridge and five universal responses in the team's wording | 05, "The first loop: confirm value", "The bridge: acknowledge, associate, ask", "Universal response library" | |
+| Write the end-of-call scripts | A referral ask for a yes; a booking routine for anything else | 04, "After a yes: the referral ask on the call" and "The escalation ladder" | |
+| Lock the script | One version, dated, that nobody edits without the leader | 04, "Lock the script" | |
+| Write the setter's script and messages | Setter script, booking wordings, first-contact messages and cadence decided | 03, "Setter script skeleton", "Booking wordings" and the responses to a request for next week, "First-contact message templates", "The cadence table" | |
+| Write the handover | Setter's message and closer's reply ready to send | 03, "Setter's handover message" and "Closer's reply" | |
+| Produce the pre-education asset | At least the version shown after booking exists and is placed | 02, "Outline template", "Script skeleton", "Placement map", "Enforcement wording" | |
+| Set up the CRM, priority list and call note | Four outcome tags; the list sorts by tag; the note format is in the CRM | 06, "The six-line note", "The priority list", "End-of-day checklist" | |
+| Load the follow-up messages | Every sequence written with the project's placeholders | 06, "Wordings for the ask", "Templates" (confirmation sequence), "Messages" (no-show sequence), "Morning proof message", "Nurture templates", "Re-engagement templates", "Referral follow-up" | |
+| Lay out the closer's day | Three hard blocks and a cap on scheduled calls in the calendar | 06, "Sample day" | |
+| Set a target for each funnel stage | Every stage has a `[TARGET]` from the leader's own selling period | 01, "Funnel targets worksheet"; 03, "Setter daily targets"; 11, "Formulas" | |
+
+## Hiring
+
+| Step | What done looks like | Chapter and template to use | Done |
+| --- | --- | --- | --- |
+| Decide the first role and group size | Setter or closer chosen from where demand comes from; number of hires fixed | 07, "Order of hiring" and "Hire in groups" | |
+| Write the hiring profile | The three matches and three traits stated for this sale | 07, "Three matches plus one year" and "Three traits, observed during recruitment" | |
+| Set pay | On-target earnings and a flat rate per sale, on one page | 08, "The pay calculator" and "Pay plan on one page" | |
+| Design the ladder | Every step has a title, a perk and a volume threshold | 08, "Ladder design worksheet" | |
+| Set the hiring budget | A ceiling on spend per hire, from your own gross profit | 07, "Formulas" under "Hiring budget" | |
+| Build the application page | Page live, with the 60-second video request | 07, "Page outline" | |
+| Prepare the three interview calls | Group call script, skills call message and scorecard, culture call questions | 07, "Facilitator script skeleton", "Preparation message", "Scorecard", "The six questions" | |
+| Write the handbook | Standards, scripts, ladder and ramp gates in one document | 10, "Handbook contents template" | |
+| Open at least two candidate sources | Candidates arriving at the application page from two sources | 07, "Candidate sources" and "Direct outreach message" | |
+| Make offers | Offer checklist complete; pre-work sent | 07, "Stage 6: offer" | |
+
+## First 60 days with the team
+
+| Step | What done looks like | Chapter and template to use | Done |
+| --- | --- | --- | --- |
+| State the frame on day one | Every new hire has heard the standard, the gates and the deadline | 09, "The frame, stated on day one" | |
+| Run the bootcamp for the first group | Each day run as planned; reps working live at the end | 09, "The 14-day bootcamp, day by day", "Days 8 to 14", "A typical bootcamp day" | |
+| Drill and test the script | Daily reading logged; each rep passed or failed on the test | 09, "Script graduation test"; 05, "Objection drill sheet" | |
+| Survey the cohort | Private answers collected and acted on | 09, "Day-8 cohort survey" | |
+| Apply the ramp gates | Lead access capped until each gate is cleared; tracker current | 09, "Ramp gate tracker" | |
+| Start the daily huddle | Held at the slowest calling hour, on the weekday themes | 10, "Huddle run sheet" and "Weekday themes" | |
+| Start weekly one-to-ones | One metric and one behaviour agreed with each rep each week | 10, "One-to-one template" and "Call review scorecard by script stage"; 11, "Weekly review procedure" | |
+| Start the daily reports and checklists | Every rep submits the form; manager and reps work their checklists | 10, "End-of-day report form", "The rep's daily checklist", "Manager daily checklist" | |
+| Build the dashboard | Forms, CRM tags and dialler feed the tiles; inbound and outbound separate | 11, "KPI dashboard specification" | |
+| Put up the leaderboard | Visible, accurate, real time, with a real outcome for first place | 10, "The leaderboard" | |
+| Review each hire against the standard | A decision for each rep: on track, coaching plan or separation | 09, "Timelines", "Decision table", "Two-week coaching plan" | |
+
+## Ongoing
+
+| Step | What done looks like | Chapter and template to use | Done |
+| --- | --- | --- | --- |
+| Add each new objection to the asset | Objections heard twice are answered in the asset and logged | 02, "The sales-to-asset loop"; 05, "Your own top objections" | |
+| Diagnose the weak stage weekly | One stage named, one cause chosen, one fix assigned | 11, "Setter diagnosis in one table" and "Diagnosis by script stage" | |
+| Hold the monthly meeting | Results, top three, award and direction covered, tied to behaviours | 10, "The monthly meeting" | |
+| Keep recruiting | Candidates in the funnel whether or not a seat is open | 07, "Always be hiring" and "When hiring falls behind: inspect the funnel" | |
+| Promote on the criteria | Criteria held for a full quarter before eligibility; lead tiers reviewed monthly | 09, "Promotion checklist"; 08, "Three lead tiers, rotated monthly" | |
+| Move setters into closer seats | Candidate keeps setter targets while passing the closer stages | 09, "Closer bootcamp" and "Closer ramp stages" | |
+| Add tiers when numbers are stable | Tier boundaries set from known volume | 08, "The tier calculator" | |
+| Select a manager when the seat is needed | Chosen on evidence, not on being the top closer | 07, "Interview questions" | |
+| Keep the handbook current | New lessons and stories added | 10, "Add a lesson when a good rep leaves" | |
+| Replace the reference benchmarks | Own figure recorded beside each source figure | 11, "Master benchmark table"; next section | |
+
+## Replace the source's figures
+
+Constructed, not from the source.
+
+The source's figures come from high-volume phone sales with a one-call or two-call close. This procedure applies the rule in chapters 00 and 11 that each one is replaced once the reader has data.
+
+1. Before the team starts, enter a `[TARGET]` for every stage in the "Funnel targets worksheet" (chapter 01), taken from the period when the leader sold personally.
+2. Collect data from the CRM outcome tags, the dialler and the end-of-day form (chapter 11). Keep inbound and outbound separate and remove test bookings.
+3. Decide in advance how much data counts: `[TARGET]` weeks and `[TARGET]` attended calls per rep. The source gives no rule for this.
+4. When the first group has completed its ramp, write the team's own figure beside each row of the "Master benchmark table" (chapter 11).
+5. Where the source gives no benchmark, take the team average as the first `[TARGET]`, as chapter 11 suggests.
+6. Where the team's figure differs from the source team's, manage to the team's figure. Keep the source's only as a reference.
+7. Update every place the figure appears: funnel targets, ramp gates, promotion criteria, pay calculator, dashboard alerts and handbook.
+8. Repeat at a fixed interval of `[TARGET]` months, and whenever the offer, price or lead source changes.
+
+## Scenario notes
+
+| Scenario | What changes |
+| --- | --- |
+| Small team | The source describes a large team's design and says to work backwards from it: take the parts that apply now and add the rest as the team grows. Where one person does both the setter's and the closer's job, the funnel stages still apply (chapter 00). |
+| First hire | A small business with little inbound demand, where the owner sells, hires setters first; one with steady inbound demand hires closers first. Hire several at once where cash allows, because one hire's poor result is inconclusive. The source promises advice for the cash-constrained case and gives none beyond the order of hiring (chapter 07). |
+| Phone | The source does not address this. |
+| In person | The source does not address this. |
+| Short cycle | The source does not address this. |
+| Long cycle | The source does not address this. |
+
+## Source timestamps
+
+| Topic | Timestamp link |
+| --- | --- |
+| The two prerequisites before recruiting | [10:47](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=647s) |
+| Never two new things | [1:15:30](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=4530s) |
+| Order of hiring | [1:21:51](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=4911s) |
+| Recruiting funnel overview | [1:36:25](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=5785s) |
+| The seven training decisions | [1:55:35](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=6935s) |
+| Setter ramp gates | [2:05:35](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=7535s) |
+| Huddle timing and weekday themes | [2:36:46](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=9406s) |
+| Monthly meeting | [3:16:45](https://www.youtube.com/watch?v=oVPXgRs0IdI&t=11805s) |

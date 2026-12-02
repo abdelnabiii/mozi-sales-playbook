@@ -8,7 +8,7 @@ This chapter covers one job: handling anything the buyer says other than yes, an
 
 **An objection signals interest.** A buyer who has no interest ends the conversation. A buyer who raises a concern is still weighing the purchase, which is a far better position than indifference. The rep is on the path to a sale and only needs to keep looping.
 
-**Questions only.** During objection handling the rep makes as few statements as possible and works through questions. A statement can be disputed. A question, in practice, gets answered: a buyer could reject its premise, but almost nobody does. The aim is that the buyer says the things the rep would otherwise have to assert, and reaches the decision in their own words.
+**Questions only.** During objection handling the source's rule is that the rep makes no statements and works only through questions. A statement can be disputed. A question, in practice, gets answered: a buyer could reject its premise, but almost nobody does. The aim is that the buyer says the things the rep would otherwise have to assert, and reaches the decision in their own words.
 
 The source supports this with a trust claim: buyers discount what the rep says because they know the rep is paid to sell, and they believe what they say themselves. Source team's figure: buyers disbelieve about 90% of what the rep says. In the next sentence the speaker says buyers believe none of it. The two statements are inconsistent and neither is a measurement. Treat the direction of the claim as the rule and ignore the number.
 
@@ -75,7 +75,7 @@ Go back to discovery or the pitch (chapter 04). Value has not landed,
 and no objection response will fix that.
 ```
 
-The instruction for a no is constructed from the rule that this step confirms value. The source scripts only the yes branch.
+Constructed, not from the source. This applies to the instruction for a no, which is built from the rule that this step confirms value. The source scripts only the yes branch.
 
 **Example wordings.**
 
@@ -550,8 +550,11 @@ cheap. (.) Which two matter most to you for [GOAL]? (...)"
 "If you chose cheap, which of the other two would you give up? (...)"
 ```
 
+The source has the rep position the company as the good and fast option. Use wording C only if that is true of your offer.
+
 - **A.** "Something done well and quickly is rarely the cheapest. If you had to drop one of the three for [GOAL], which would it be? (...)"
 - **B.** "The money tends to get spent either way: once now to have it done properly, or later to put right a job that was not. Which would you rather pay for? (...)"
+- **C.** "We set out to be the good and fast choice, which means we are not the cheapest. For [GOAL], is that the right pair for you? (...)"
 
 ### Spent either way
 
@@ -609,7 +612,7 @@ In the source the pitch is that the company then helps the buyer generate the mo
 
 ## Decision maker
 
-**Core argument.** Move the buyer from asking for permission to asking for support. The source rates this among the worst of the five, because the rep is talking to someone who does not hold the power to decide.
+**Core purpose.** Get off the decision-maker track and onto an objection the rep can solve, or get the decision. The source states no single core argument for this objection; "support, not permission" is step 4 only. The source rates this among the worst of the five, because the rep is talking to someone who does not hold the power to decide.
 
 **Caution and limits. Read before using.** The source states that the four-step sequence walks an ethical line. It is reserved for one-call sales where the rep will not see the buyer again and has no other route. In a very expensive sale, pushing hard past the decision maker is sometimes unwise. Where a second meeting is possible, the right move is to book it with the decision maker present (chapter 04). This playbook adds one condition: never use the sequence to separate a buyer from a partner whose agreement they have said they need for a significant sum.
 
@@ -845,7 +848,7 @@ The source reports that this usually produces a sober moment, after which the bu
 
 A small tool for a buyer who deflects, for example by saying they will handle the problem themselves or by citing timing. The rep asks permission to be frank, then says that it looks more like a question of priorities than a real timing problem.
 
-This is one of the few places where the rep makes a statement. The permission is what makes it acceptable. The source gives only those two moves; ending with a question, as below, applies the loop rule.
+Here the rep does make a statement, which sits outside the questions-only rule in the ground rules; the source does not comment on the difference. The permission is what makes it acceptable. The source gives only those two moves; ending with a question, as below, applies the loop rule.
 
 ```
 "May I be frank with you? (...)"

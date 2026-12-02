@@ -43,7 +43,7 @@ All figures below are the source team's figures. Replace them once you have your
 
 ### Why seven attempts and not fourteen
 
-The source team used to make 14 attempts per lead, on the assumption that more is better. Their data showed that attempts 8 to 14 produced only 10% of sales (source team's figure). Halving the cadence gave up that 10% and roughly doubled the number of leads each rep could work (source team's figure).
+The source team used to make 14 attempts per lead, on the assumption that more is better. Their data showed that attempts 8 to 14 produced only 10% of sales (source team's figure). Halving the cadence gave up that 10% and roughly doubled team utilisation, which the source also describes as doubling throughput (source team's figure).
 
 The rule to carry over is the method, not the number: measure what each additional attempt returns, and stop where the return no longer justifies the rep's time. Your cut-off may be different.
 
@@ -416,7 +416,7 @@ The figures below are the source team's, for high-volume phone selling. The sour
 | Sets while show rate is below 60% | Capped at 3 | Per day | `[TARGET]` |
 | Show rate | 60% to clear the gate; 70% or higher as the target | Ongoing | `[TARGET]` |
 | Calling time once both gates are cleared | 6 hours or more | Per day | `[TARGET]` |
-| Follow-up calls to existing leads | 50 | Per day | `[TARGET]` |
+| "Pipeline dials" (the source's term, which it does not define; probably follow-up calls to existing leads) | 50 | Per day | `[TARGET]` |
 | Sets, fully ramped | More than 12 | Per week | `[TARGET]` |
 | Sales from the setter's appointments, fully ramped | More than 3 | Per week | `[TARGET]` |
 | Sets | 50 | Per month | `[TARGET]` |

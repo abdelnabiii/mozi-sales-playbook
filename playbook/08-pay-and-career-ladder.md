@@ -65,7 +65,7 @@ The source does not start from a commission percentage. It starts from the skill
 
 **Why half fixed and half variable.** The fixed half covers basic living costs, so the rep is not desperate on calls and buyers do not sense it. Anything beyond the basics has to be earned through the variable half. The source attributes the even split to a large private-equity study of inbound closers; the playbook has not verified that study.
 
-The source recommends this flat rate per sale as the first pay structure for any team, because it is the simplest.
+The source recommends this flat rate per sale as a first pay structure, because it is the simplest. It makes that recommendation in its inbound worked example; self-sourced teams are priced differently (previous section).
 
 ### Closer: inputs
 
@@ -81,7 +81,7 @@ Enter the inputs in column B of a spreadsheet. The example values are the source
 | B7 | Close rate on attended calls | 2 of 6 (enter `=2/6`) |
 | B8 | Working days per week | 6 |
 
-The six-day week in B8 is the source team's practice. Enter the working week that applies under your contracts and local labour law.
+The 6 in B8 is the source's illustrative input (chapter 10 records the source team's working week). Enter the working week that applies under your contracts and local labour law.
 
 ### Closer: formulas
 
@@ -149,7 +149,7 @@ Tiers replace the flat rate with a schedule in which later sales in the pay peri
 
 ### What tiers are for
 
-A flat rate lets a rep who has earned enough for the month ease off before the month ends. Tiers place the highest rates at the end of the period, so a rep pushes hardest as the period closes. After each payout the count resets and the rep works through the lowest tier again.
+A flat rate lets a rep who has earned enough for the month ease off before the month ends. Tiers place the highest rates at the end of the period, so a rep pushes hardest as the period closes. After each payout the count resets and the rep works through the lowest tier again. In the source's illustration, the last deals of the period pay up to about double the first ones.
 
 ### Design constraint
 
@@ -182,7 +182,7 @@ The totals, the blended average and the difference are this playbook's arithmeti
 
 ### When to introduce tiers
 
-Tiers are an advanced step. Start with the flat rate and add tiers only when the team's numbers are already good and stable, because the tier boundaries depend on knowing the expected volume.
+Tiers are an advanced step. Start with the flat rate and add tiers only when the team's numbers are already good. The source gives the rule without a reason.
 
 ### Setter tiers in the source team
 
@@ -192,6 +192,9 @@ The source team runs tiers for setters as well. Its figures are given here as an
 | --- | --- |
 | Threshold for the highest setter tier | More than 13 closed sales in a month |
 | Setter earnings at that tier | About 10,000 to 12,000 a month, described as roughly 120,000 to 140,000 a year |
+| Top setter earnings, as stated in another passage | About 130,000 to 140,000 a year, which the source says matches what many closers earn |
+
+The source gives these two slightly different ranges for top setter earnings and does not reconcile them. Both are the source team's figures. The currency is not stated for the annual range; the monthly figure appears in the captions in dollars.
 
 The source also says a 60% show rate is the level at which a setter "ungates". The term is not defined at that point. It appears to refer to a threshold defined elsewhere, most likely the ramp gate in chapter 09.
 
@@ -366,7 +369,7 @@ The reason is that people tend to believe they will be the exception, whether or
 When a setter meets the promotion criteria, the source team grants four things.
 
 1. **Eligibility for the next promotion.** This is not a guarantee.
-2. **The right to book appointments for themselves** and to start closing some of them. The source team limits this to one self-booked appointment a day (source team's figure).
+2. **The right to book appointments for themselves** and to start closing some of them. The source team limits this to one self-set appointment a day (source team's figure).
 3. **First consideration** when a closer seat opens.
 4. **Team merchandise.**
 

@@ -24,8 +24,8 @@ The profile has two layers: a measurable match between the candidate's past sell
 | Match | Question to answer from the CV and first conversation | Weight |
 | --- | --- | --- |
 | Buyer | Has the candidate sold to `[BUYER]`, or to the same type of buyer? | Highest. If forced to choose one match, choose this one. |
-| Process | Has the candidate run a sales process like this one? Check volume and lead temperature (below). | Second |
-| Product | Has the candidate sold something similar to `[PRODUCT]`? | Third |
+| Process | Has the candidate run a sales process like this one? Check volume and lead temperature (below). | Not ranked by the source |
+| Product | Has the candidate sold something similar to `[PRODUCT]`? | Not ranked by the source |
 | Plus one | Does the candidate have at least one year of selling experience? (Source team's figure.) | Required |
 
 Require at least two of the three matches, plus the year. Two of three reached through process and product, without the buyer, still counts, but it is a weaker position than a candidate who has sold to this buyer before.
@@ -70,7 +70,7 @@ When two candidates both pass the profile, choose the one who will cost least to
 
 | Version | Rule | Reasoning |
 | --- | --- | --- |
-| 1 | Hire for attitude, not ability | The common saying. Sound for roles where the technical part can be taught in under an hour and a pleasant manner cannot. |
+| 1 | Hire for attitude, not ability | The common saying. Sound for roles where the technical part can be taught in about 30 to 60 minutes (the source's figure) and a pleasant manner cannot. |
 | 2 | Hire the smallest total gap, counting attitude as a skill | Attitude and technical skill are both gaps to close. Compare which is cheaper to close. For people with many years of accumulated technical skill, the technical gap is the expensive one, so hire the skill. |
 | 3 | Hire whoever consumes the fewest resources to reach the standard and returns the most afterwards | Distance from the standard is misleading on its own. It ignores how fast the candidate learns and how good the training is. |
 
@@ -95,7 +95,7 @@ Which role to hire first depends on where demand comes from today.
 | --- | --- | --- |
 | Small business, little inbound demand, owner does the selling | Setters | The need is more appointments. The setter takes over the prospecting time and the owner keeps closing. |
 | Steady inbound demand (audience, organic traffic, strong word of mouth), owner is closing | Closers | Appointments already exist. The constraint is selling time. |
-| Team at scale | Setters only; promote every closer from among them | Someone who cannot set cannot close. Setting is a far cheaper test than letting an unproven closer work leads that cost time and money to produce. |
+| The source team's current practice (the "team at scale" label is this playbook's) | Setters only; promote every closer from among them | Someone who cannot set cannot close. Setting is a far cheaper test than letting an unproven closer work leads that cost time and money to produce. |
 | Remote team, second hire onwards | The same role in a different time zone or shift | Two people covering the same hours add less than two people covering more hours. The gain is largest for inbound leads. |
 | Larger, experienced business with heavy demand, building a team from nothing | A sales leader, who then recruits from their own network | The fastest route, because the whole build is delegated. See the risk below. |
 | Manager seat | Someone grown inside the team where possible | See the next section. |
@@ -120,7 +120,7 @@ The route also demands the most judgement from the owner. An owner who has never
 
 ## Selecting a sales manager
 
-The manager seat is the one hire in this chapter where the obvious choice is usually wrong.
+The manager seat is the one hire in this chapter where the obvious choice is usually wrong. The source calls the leader the most important hire, because the leader holds the standard (chapter 10, Culture principles).
 
 ### Do not promote the top closer by default
 
@@ -185,10 +185,10 @@ The source says the funnel has seven steps, but the steps were shown on a slide 
 | Stage | Purpose | Who runs it | Pass signal |
 | --- | --- | --- | --- |
 | 1. Traffic | Bring candidates to the application page | Not stated in the source | Candidate reaches the page |
-| 2. Application page | Sell the job truthfully; collect the application and a 60-second video | Written by the sales side, not HR. Videos are screened before any invitation. | Video submitted and the three matches checked |
+| 2. Application page | Sell the job truthfully; collect the application and a 60-second video | Not written by HR. Videos are screened before any invitation. | Video submitted and the three matches checked |
 | 3. Group call | Set hard expectations; give every reason to drop out now; first look at quick thinking | The sales organisation (the manager), not HR | Stays to the end; links their experience to the role under interruption |
 | 4. Skills call | Role-play the script with live correction, as if it were a first coaching session | The manager or owner | Applies corrections quickly; ego does not flare; arrived on time and prepared |
-| 5. Culture call | Independent check on the hiring manager; try to talk the candidate out of the job | Someone other than the hiring manager (the source does not say who) | Takes candid feedback well; large goals; well-researched questions |
+| 5. Culture call | Independent check on the hiring manager; try to talk the candidate out of the job | Not specified by the source. This playbook recommends someone other than the hiring manager | Takes candid feedback well; large goals; well-researched questions |
 | 6. Offer | Present and sell the offer; hand over handbook, script and pre-work | Not stated in the source | Acceptance; pre-work done by day one |
 
 ## Stage 2: application page
@@ -230,7 +230,7 @@ The first interview is a group call. One-to-one first interviews do not process 
 
 ### Why a group, and who runs it
 
-The sales organisation runs the call, not HR. The reasons for the group format are throughput and realism: the manager sees many candidates in one sitting, and every candidate hears the same hard description of the job at once.
+The sales organisation runs the call, not HR. The source's reason for the group format is throughput: the manager sees many candidates in one sitting.
 
 Some candidates will object to being interviewed in a group. The source's position is that a candidate whose ego objects to a group call is unlikely to fit a team that runs on a fixed process.
 
@@ -248,7 +248,7 @@ Some candidates will object to being interviewed in a group. The source's positi
 
 State the working hours and days, and describe the job as demanding professional work. The purpose of the whole call is to give candidates every reason to opt out now, because they will learn the reality either way and it costs both sides more if they learn it after starting.
 
-The source team states its own expectation at this point as six days a week and twelve hours a day. That is the source team's practice, not a requirement of this playbook. Set and state hours that sit within local labour law.
+State your own figures, written in the script below as `[DAYS]` and `[HOURS]`. The source team's own working week is recorded in chapter 10 (Working hours) as its practice, not as a requirement. Set and state hours that sit within local labour law.
 
 Frame the opt-out as a saving. It is far cheaper for the candidate and the business if someone leaves the call now than if they complete the process, start, and resign within two weeks.
 
@@ -409,13 +409,11 @@ The source is unconcerned about candidates knowing these criteria in advance. A 
 
 ## Stage 5: culture call
 
-The culture call is the last interview before an offer and is run by someone other than the hiring manager.
+The culture call is the last interview before an offer. The source describes it as a check on the hiring manager.
 
 ### Purpose and who runs it
 
-The culture call is a quality check on the hiring manager. When demand is high, a manager under pressure to fill seats will pass people they should not. A second person with no seat to fill removes that pressure.
-
-The source says only that the call is run by someone other than the hiring manager. It does not say what role that person holds.
+The culture call is a quality check on the hiring manager. When demand is high, a manager under pressure to fill seats will pass people they should not. The source does not specify who runs the call. This playbook's recommendation is that it be someone other than the hiring manager, because a second person with no seat to fill does not feel that pressure.
 
 The interviewer's responsibility is to talk the candidate out of the job until the candidate talks themselves into it. The quality being looked for is intense, sustained drive.
 
@@ -583,7 +581,7 @@ The source presents this as the owner's duty to everyone else in the company: st
 
 When sales capacity is the constraint on the business, look at the throughput of each recruiting stage before looking anywhere else.
 
-The source describes a team that missed its hiring goal for three quarters. HR was running the first interviews one-to-one, and the numbers showed the blockage.
+The source describes a team that missed its sales target three quarters running because of a recruiting bottleneck; its hiring goal had been missed for about three quarters. HR was running the first interviews one-to-one, and the numbers showed the blockage.
 
 | Stage | Source team's figure |
 | --- | --- |

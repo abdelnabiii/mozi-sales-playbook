@@ -237,13 +237,7 @@ Checked against chapters 00 to 11. Most items sit in 07 (hiring kit), 08 (pay an
 
 ## Gaps
 
-None. Every item that carries a rule, number, step or technique was found in chapters 00 to 11.
-
-Three items are close to the line and were checked twice. They are not gaps, but the editor may want to know.
-
-- **P3-045.** The source's internal abbreviations for setter and closer appear in no chapter from 00 to 11. This is a vocabulary note with no rule attached, and the writer brief assigns terms to chapter 12 (glossary), which is being written separately. Confirm that chapter 12 carries it.
-- **P3-106.** Chapter 08 (What tiers are for) gives the mechanism (highest rates at the end, count resets after payout) but does not say that late deals pay up to about double the early ones. The tier table shows it implicitly (75 against 125 to 150).
-- **P3-150.** Chapter 07 says to show a top performer's real calendar and gives the 18 months. It leaves out that this person took almost no days off and that the source does not recommend that. This is a lifestyle detail, so leaving it out is consistent with the writer brief.
+None after the editing pass.
 
 ## Discrepancies
 
@@ -263,3 +257,5 @@ Three items are close to the line and were checked twice. They are not gaps, but
 Checks that found no problem: every Part 3 figure in chapters 07 and 08 matches the coverage list (one year; 12 months; 60 days; 12 to 18 months; 2 weeks, 3 months, 12 months, 24 months; 30 to 40 interruptions; 20, 4, 1 and 6 weeks; 100,000, 50%, 50 weeks, 9, 6, 2, 6 days, 12 a week, 83.33, 600; tiers 75, 95, 105, 125, 130 to 150 with the 4,250 total and 85 blend; 250,000, 50%, 125,000, 41,667 and about 40,000; 500 to 25,000; day 90; 100 salespeople in two weeks; four to ten recruiters; 5,000 to 10,000; 80 hired and 50 kept in 90 days). Each is labelled as the source's or the source team's figure, and derived figures are labelled as the playbook's arithmetic. All timestamp links for Part 3 topics in chapters 01, 07 and 08 convert correctly to seconds. No source example (shop cashier, sports names, film references) and no careers URL appears in the chapters.
 
 One observation outside the discrepancy definition: the source team's six-day, twelve-hour practice is stated in 07 (expectation-setting segment), 08 (closer inputs, B8), 09 (line 186) and 10 (line 727). The writer brief asked for each lifestyle practice to appear once.
+
+All items above were corrected in the editing pass.
