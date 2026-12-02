@@ -5,3 +5,7 @@ __pycache__/
 _f*
 _fbody.md
 _b*
+node_modules/
+.next/
+.env.local
+.env*.local
