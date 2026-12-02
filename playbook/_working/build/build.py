@@ -255,7 +255,7 @@ def build_pdf(html_path):
     return pdf
 
 
-def build_docx(body_md):
+def build_docx(body_md, out=None, title=None, subtitle=None):
     from docx import Document
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
@@ -263,10 +263,10 @@ def build_docx(body_md):
 
     md = HERE / "_docx.md"
     front = (
-        f"---\ntitle: \"{TITLE}\"\nsubtitle: \"{SUBTITLE}\"\n---\n\n"
+        f"---\ntitle: \"{title or TITLE}\"\nsubtitle: \"{subtitle or SUBTITLE}\"\n---\n\n"
     )
     md.write_text(front + body_md, encoding="utf-8")
-    out = PB / "sales-playbook-full.docx"
+    out = out or PB / "sales-playbook-full.docx"
     subprocess.run(
         ["pandoc", str(md), "-f", "gfm+yaml_metadata_block", "-o", str(out), "--toc", "--toc-depth=2"],
         check=True,

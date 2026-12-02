@@ -95,6 +95,8 @@ table.wide th, table.wide td { padding-right: 6pt; }
 .dg-flow { display: grid; grid-template-columns: repeat(var(--per), 1fr auto); align-items: stretch; row-gap: 8pt; }
 .dg-flow > .dg-arrow { display: flex; align-items: center; justify-content: center; padding: 0 3pt; color: var(--accent); font-size: 10pt; }
 .dg-vert { display: flex; flex-direction: column; }
+.dg-vert .dg-label { display: inline; margin-right: 3pt; }
+.dg-vert .dg-box { padding: 4pt 6pt; }
 .dg-vrow { display: flex; gap: 6pt; align-items: stretch; }
 .dg-vrow .dg-box { flex: 1; }
 .dg-rank { width: 18pt; flex: none; display: flex; align-items: center; justify-content: center; border: 0.6pt solid var(--accent); color: var(--accent); font-weight: 700; font-size: 9pt; }

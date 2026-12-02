@@ -78,7 +78,9 @@ def ink(img):
     return highest, lowest, left_spill, right_spill, below
 
 
-def main():
+def main(final=None, debug=None):
+    global FINAL, DEBUG
+    FINAL, DEBUG = final or FINAL, debug or DEBUG
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         (d / "f").mkdir(); (d / "g").mkdir()
@@ -133,6 +135,7 @@ def main():
           f"median fill {np.median(fills):.0%}; pages under 50% full {sum(f < 0.5 for f in fills)}")
     if "--fills" in sys.argv:
         print(" ".join(f"{i + 1}:{p['fill']:.0%}" for i, p in enumerate(pages)))
+    return issues
 
 
 if __name__ == "__main__":

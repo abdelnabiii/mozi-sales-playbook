@@ -33,9 +33,12 @@ except ImportError:
     pass
 
 
+CFG = {"title": base.TITLE, "subtitle": base.SUBTITLE, "body": None, "note": None, "out": None, "tag": "_f"}
+
+
 def make_html():
-    _, body = base.combine()
-    md = HERE / "_fbody.md"
+    body = CFG["body"] or base.combine()[1]
+    md = HERE / (CFG["tag"] + "body.md")
     md.write_text(body, encoding="utf-8")
     frag = subprocess.run(
         ["pandoc", str(md), "-f", "gfm", "-t", "html5", "--toc", "--toc-depth=2",
@@ -93,19 +96,21 @@ def make_html():
         pg.string = "000"
         row.append(pg)
 
-    css = (HERE / "formatted.css").read_text(encoding="utf-8")
-    html = (
-        "<!doctype html><html lang='en-GB'><head><meta charset='utf-8'>"
-        f"<title>{base.TITLE}</title><style>{css}</style></head><body>"
-        f"<section class='cover'><h1 class='cover-title'>{base.TITLE}</h1>"
-        f"<p class='cover-sub'>{base.SUBTITLE}</p>"
-        "<p class='cover-note'>A product-neutral system for building and running a sales function. "
+    css = (HERE / "formatted.css").read_text(encoding="utf-8").replace('content: "Sales Playbook"', 'content: "' + CFG["title"] + '"')
+    note = CFG["note"] or (
+        "A product-neutral system for building and running a sales function. "
         "Synthesised from Alex Hormozi's training "
         f"<a href='{base.VIDEO}'>The Most Valuable Sales Training You'll Ever Watch - $100M Sales Team</a>. "
-        "Benchmarks are the source team's figures, to be replaced with your own data.</p></section>"
+        "Benchmarks are the source team's figures, to be replaced with your own data.")
+    html = (
+        "<!doctype html><html lang='en-GB'><head><meta charset='utf-8'>"
+        f"<title>{CFG['title']}</title><style>{css}</style></head><body>"
+        f"<section class='cover'><h1 class='cover-title'>{CFG['title']}</h1>"
+        f"<p class='cover-sub'>{CFG['subtitle']}</p>"
+        f"<p class='cover-note'>{note}</p></section>"
         f"{soup}</body></html>"
     )
-    raw = HERE / "_f_raw.html"
+    raw = HERE / (CFG["tag"] + "_raw.html")
     raw.write_text(html, encoding="utf-8")
     return raw
 
@@ -181,20 +186,24 @@ def page_numbers(pdf, html_path):
 
 
 def main():
+    out = CFG["out"] or OUT
+    tag = CFG["tag"]
     raw = make_html()
-    prepped = HERE / "_f.html"
+    prepped = HERE / (tag + ".html")
     node("prep", raw, prepped)
     apply_overrides(prepped)
-    tmp = HERE / "_f_pass1.pdf"
+    tmp = HERE / (tag + "_pass1.pdf")
     node("pdf", prepped, tmp)
     pages1, missing = page_numbers(tmp, prepped)
-    node("pdf", prepped, OUT)
-    pages2, missing = page_numbers(OUT, prepped)  # confirm the numbers did not move
-    node("pdf", prepped, OUT)
-    node("pdf", prepped, HERE / "_f_debug.pdf", "debug")
+    node("pdf", prepped, out)
+    pages2, missing = page_numbers(out, prepped)  # confirm the numbers did not move
+    node("pdf", prepped, out)
+    node("pdf", prepped, HERE / (tag + "_debug.pdf"), "debug")
     from pypdf import PdfReader
-    print(f"  pages: pass 1 {pages1}, final {len(PdfReader(str(OUT)).pages)}; contents entries without a page: {missing}")
-    print("  written:", OUT)
+    n = len(PdfReader(str(out)).pages)
+    print(f"  pages: pass 1 {pages1}, final {n}; contents entries without a page: {missing}")
+    print("  written:", out)
+    return n
 
 
 if __name__ == "__main__":

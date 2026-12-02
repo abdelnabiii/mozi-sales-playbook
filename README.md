@@ -11,6 +11,7 @@ An expanded, product-neutral sales playbook: preparation, scripts, objection han
 | `playbook/sales-playbook-full.docx` | Combined version for Word |
 | `playbook/sales-playbook-full.md` | Combined version with a contents list |
 | `playbook/00-how-to-use.md` to `playbook/13-rollout-checklist.md` | One chapter per file |
+| `playbook/booklets/` | The playbook split into five role booklets (Markdown, Word, typeset PDF): owner's setup guide, setter handbook, closer handbook, hiring and pay kit, manager's handbook |
 | `playbook/coverage-check.md` | Every item from the transcript mapped to a chapter, or listed as omitted with the reason |
 
 ## Working files
@@ -35,6 +36,12 @@ python3 playbook/_working/build/build_formatted.py
 
 ```bash
 python3 playbook/_working/build/check_formatted.py
+```
+
+To rebuild the five booklets (all, or by number):
+
+```bash
+python3 playbook/_working/build/booklets.py
 ```
 
 The build needs pandoc, python-docx, beautifulsoup4 and Node with Playwright.
