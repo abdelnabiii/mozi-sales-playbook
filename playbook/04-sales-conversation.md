@@ -494,7 +494,7 @@ The referral figures appear in two places in the source.
 | Referral process as a whole | 20% to 30% of sales |
 | Share of referrals generated on the sales call itself | Half |
 
-The other half come from sales where the call ran to the end with no time to ask. Those customers go to the top of the priority list and are asked after the sale (chapter 06).
+The other half come from sales where the call ran to the end with no time to ask. The source says those customers go to the top of the leads list and are asked after the sale. In this playbook that is the first priority of the daily outbound block (chapter 06).
 
 Many reps are afraid to ask after closing. The source's position is that once payment has been processed there is nothing left to lose, and the ask costs one question.
 
@@ -503,9 +503,9 @@ Many reps are afraid to ask after closing. The source's position is that once pa
 1. Close the sale and process payment.
 2. Compliment the customer: they are the kind of customer you would work with exclusively if you could.
 3. Ask who else they know who is like them. Use "business owners like you" for business buyers and "people like you" for consumers.
-4. Prompt with categories if they hesitate: friends, family, colleagues. The source adds a light joke here to keep the tone easy.
+4. Prompt with categories if they hesitate: friends, family. The source adds a light joke here to keep the tone easy.
 5. Give the reason, where it applies (see below).
-6. Ask for a quick group introduction and supply the wording.
+6. Ask for a quick group introduction, phrased so that "no" is the agreeable answer, and supply the wording.
 7. When you have one name, ask for another. Collect one to three.
 8. Book the people introduced.
 
@@ -519,23 +519,26 @@ If I could choose, I would work only with [business owners / people] like you. (
 Who else do you know who is like you and would want [RESULT]? (...)
 
 [If they hesitate]
-Think of a friend, someone in the family, or someone you work with. (...)
+Think of a friend, or someone in the family. (...)
 
 [Buyer names someone]
 
 [Programme offers only]
 If [NAME] starts alongside you, the two of you can go through it together. (.)
 
-Could you put the three of us in a group message now? (.)
-I will give you the words so that it takes ten seconds. (..)
+Would you mind if the three of us went into one group message now? (...)
+I will give you the words, so there is nothing for you to write. (..)
 
-    "[NAME], this is [CLOSER NAME] from [COMPANY]. I have just signed up
-    with them for [RESULT] and thought of you. [CLOSER NAME], meet [NAME]."
+    "[NAME], I have just signed up for [PRODUCT] with [COMPANY] and thought
+    you might want to as well. This is [CLOSER NAME], who has looked after
+    me well. I will leave the two of you to talk."
+
+Does that work for you? (...)
 
 Thank you. (.) Who else comes to mind? (...)
 ```
 
-The wording inside the group message is newly written; the source asks for a three-way introduction and does not dictate its text.
+The request is phrased so that "no" is the agreeable answer. The wording inside the group message is newly written and follows the gist the source gives: what the customer is doing, that the other person might want to do the same, who the rep is, that the rep has been good to deal with, and that the customer will leave the two of them to talk. Chapter 06 uses the same pattern for the follow-up ask.
 
 ### Alternative wordings
 
@@ -547,8 +550,8 @@ The compliment and the question:
 
 The introduction request:
 
-- A. "Could you put the three of us in a group message now?"
-- B. "Would you introduce us by message while we are both here? I will send you the wording."
+- A. "Would you mind if the three of us went into one group message now?"
+- B. "Any objection to introducing us by message while we are both here? I will send you the wording."
 
 ### When the "do it together" reason applies
 
@@ -558,18 +561,19 @@ The source also says that people who do things together get the best results, bu
 
 ### The refusal branch
 
-Constructed, not from the source.
-
-The source does not say what to do when the customer declines. The branch below follows its general rules: agree first, make it easy, and do not put a completed sale at risk.
+The source gives the logic for a refusal: accept it lightly, remark in good humour that the rep would be in trouble for not asking, try once more with a humorously lower bar, and if the answer is still no, move on. The wording below is newly written to follow that logic.
 
 ```
 [Buyer: I cannot think of anyone / I would rather not]
 
-That is fine. (.)
-If someone comes to mind once you have started, may I ask you again then? (..)
+That is fine. (.) I would never hear the end of it here if I had not asked. (.)
+What about someone who is nearly as good a fit as you, but not quite? (...)
+
+[Still no]
+No problem at all. (.) Let us get you started.
 ```
 
-Record the answer in the call notes so that the customer is asked again from the priority list (chapter 06). Do not ask a third time on the call.
+Chapter 06 gives alternative wordings for the same branch. Do not ask a third time on the call.
 
 ## After anything else: booking the next meeting on the call
 
@@ -589,7 +593,7 @@ The reasoning is that a buyer who says they will come back to you is far more li
 | Another decision maker needs to take part | A call that the other person joins |
 | Financing is delayed | A call just after the date on which the money or deposit will be available |
 
-A request for a second call that fits none of these is usually an objection, and belongs to chapter 05 before any booking is attempted. Where the cycle is genuinely long, see the scenario notes.
+This playbook's addition: a request for a second call that fits none of these is usually an objection, and belongs to chapter 05 before any booking is attempted. Where the cycle is genuinely long, see the scenario notes.
 
 ### The three reasons to book now
 
@@ -657,7 +661,7 @@ A rep who cannot close the appointment will not close the sale. Reps must be com
 
 ## Lock the script
 
-Once the script exists, lock it. The source's reasoning is a chain: without a script there is no definition of good; without a definition of good the reps are being asked to guess; and where reps guess there is no standard to measure against or to improve. Training is organised around the four stages of the script (chapter 09). The transcript is unclear on whether each training day covers one stage or all stages are drilled daily; chapter 09 deals with that.
+Once the script exists, lock it. The source's reasoning is a chain: without a script there is no definition of good; without a definition of good the reps are being asked to guess; and where reps guess there is no standard to measure against or to improve. Training is organised around the four stages of the script (chapter 09). In the passage where the source says this, it is unclear whether each training day covers one stage or all stages are drilled daily; chapter 10 (weekday themes) settles it: one stage per weekday, so every stage is covered every week.
 
 ## One-page call checklist
 
