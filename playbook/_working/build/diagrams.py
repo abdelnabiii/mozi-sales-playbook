@@ -1,0 +1,23 @@
+# id -> (kind, renderer arguments, keep the table underneath, caption)
+DIAGRAMS = {
+    "funnel": ("funnel", dict(cols=(3,), owner_col=2), True,
+               "The seven funnel stages. The setter owns stages 1 to 4, the closer stages 5 to 7. Each stage has one conversion to track."),
+    "placement-map": ("vertical", dict(cols=(2, 3)), True,
+                      "Where each version of the pre-education asset sits, in the order the buyer meets it."),
+    "call-structure": ("flow", dict(cols=(1, 3), per_row=4, numbered=True), True,
+                       "The four stages of the call, in order."),
+    "objection-loop": ("flow", dict(cols=(2,), per_row=4, numbered=True), True,
+                       "The sequence after any answer other than yes. Every step ends by asking again."),
+    "priority-list": ("vertical", dict(cols=(1, 2), rank=False, title_fn=lambda t: ("Priority " + t) if t[:1].isdigit() else t), True,
+                      "The order in which a closer works the list when off a call."),
+    "recruiting-funnel": ("flow", dict(cols=(3,), per_row=3, numbered=True), True,
+                          "The recruiting funnel, with the signal that passes a candidate to the next stage."),
+    "career-ladder": ("ladder", dict(cols=(2,), title_col=1), True,
+                      "The career ladder, lowest step at the bottom."),
+    "bootcamp-timeline": ("flow", dict(cols=(1,), per_row=4, prefix="Day ", strip_num=False), True,
+                          "Bootcamp days 0 to 7."),
+    "ramp-gates": ("flow", dict(cols=(4,), per_row=3, title_col=1), True,
+                   "Setter ramp gates. A rep moves right only after holding the numbers in the current box."),
+    "weekly-rhythm": ("flow", dict(cols=(1,), per_row=6), True,
+                      "The weekly huddle themes."),
+}
