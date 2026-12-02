@@ -713,3 +713,14 @@ th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .small-input { max-width: 9rem; }
 .table-form td { vertical-align: middle; }
 .review-form { padding: 0.5rem 0 0.25rem; }
+
+/* ---------- stage 3: hiring, training, pay ---------- */
+.form-errors { margin: 0; padding: 0 0 0 1.1rem; color: var(--bad); font-size: 0.9rem; }
+.form-errors li { margin: 0.15rem 0; }
+/* The public form's honeypot: off screen for people, still in the markup for bots. */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.pay-plan { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; overflow-x: auto; font-size: 0.9rem; line-height: 1.5; background: #fff; }
+.table-form input:not([type='checkbox']):not([type='radio']), .table-form select { width: 100%; min-width: 4.5rem; }
+.fieldset .check .field-hint { display: block; margin-left: 1.6rem; }
+.facts > div { min-width: 0; }
+.facts dd { overflow-wrap: anywhere; }

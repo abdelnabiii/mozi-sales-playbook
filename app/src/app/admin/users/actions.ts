@@ -6,6 +6,7 @@ import type { ActionState } from '@/lib/action-state';
 import { fail, invalid } from '@/lib/action-state';
 import { hashToken, INVITE_DAYS, newToken, normaliseEmail, requireRole, RESET_HOURS } from '@/lib/auth';
 import { query, queryOne, withTransaction } from '@/lib/db';
+import { createInvite, isValidManager } from '@/lib/invites';
 import { getOrigin } from '@/lib/request';
 import { ROLES } from '@/lib/roles';
 
@@ -16,15 +17,6 @@ const OptionalId = z
   .regex(/^\d{0,15}$/)
   .transform((value) => (value === '' ? null : Number(value)));
 const Id = z.coerce.number().int().positive();
-
-/** A manager must be an active user who is a manager or top management. */
-async function isValidManager(managerId: number): Promise<boolean> {
-  const row = await queryOne(
-    `select 1 from users where id = $1 and active and roles && array['manager', 'exec']::text[]`,
-    [managerId],
-  );
-  return row !== null;
-}
 
 // ---------- invites ----------
 
@@ -51,23 +43,9 @@ export async function createInviteAction(
   if (!parsed.success) return invalid(parsed.error);
   const { email, name, roles, managerId } = parsed.data;
 
-  if (await queryOne('select 1 from users where email = $1', [email])) {
-    return fail('Check the highlighted fields.', { email: 'Someone with this email already has an account.' });
-  }
-  if (managerId !== null && !(await isValidManager(managerId))) {
-    return fail('Check the highlighted fields.', { managerId: 'Choose an active manager.' });
-  }
-
-  const token = newToken();
-  await withTransaction(async (client) => {
-    // A new invite replaces any earlier unused one for the same email.
-    await client.query('delete from invites where email = $1 and accepted_at is null', [email]);
-    await client.query(
-      `insert into invites (email, name, roles, manager_id, token_hash, expires_at, created_by)
-       values ($1, $2, $3, $4, $5, now() + make_interval(days => $6), $7)`,
-      [email, name, roles, managerId, hashToken(token), INVITE_DAYS, exec.id],
-    );
-  });
+  const created = await createInvite({ email, name, roles, managerId, createdBy: exec.id });
+  if (!created.ok) return fail('Check the highlighted fields.', { [created.field]: created.message });
+  const { token } = created;
 
   revalidatePath('/admin/users');
   // The raw token exists only in this link; only its hash is stored.

@@ -118,6 +118,8 @@ export default async function RepPage({ params, searchParams }: { params: Promis
         actions={
           <>
             <LinkButton href="/team/one-to-ones">One-to-ones</LinkButton>
+            <LinkButton href="/team/coaching">Coaching plans</LinkButton>
+            {canManage && rep.roles.includes('setter') ? <LinkButton href={`/team/promotions/${rep.id}`}>Promotion checklist</LinkButton> : null}
             <LinkButton href="/leaderboard">Leaderboard</LinkButton>
           </>
         }
@@ -233,6 +235,14 @@ export default async function RepPage({ params, searchParams }: { params: Promis
       <section aria-labelledby="ramp-title" id="ramp">
         <h2 id="ramp-title" className="section-title">Ramp gates</h2>
         <p className="muted">Figures are from the last completed week (closer gate 1 looks at consecutive weeks). A gate is cleared only when the manager marks it.</p>
+        {(ramps.get(rep.id) ?? []).some((ramp) => ramp.behind) ? (
+          <p className="notice notice-warn" data-testid="behind-gate">
+            Behind the current gate on the last completed week. The playbook&apos;s next step is a two-week coaching plan with clear targets.{' '}
+            {canManage ? <Link href={`/team/coaching/new?rep=${rep.id}`}>Start a two-week coaching plan</Link> : <Link href="/team/coaching">See your coaching plans</Link>}
+          </p>
+        ) : canManage ? (
+          <p className="muted"><Link href={`/team/coaching/new?rep=${rep.id}`}>Start a two-week coaching plan</Link> if this rep falls a week behind a gate or a target.</p>
+        ) : null}
         {(ramps.get(rep.id) ?? []).map((ramp) => (
           <div key={ramp.track}>
             <h3>{ramp.track === 'setter' ? 'Setter' : 'Closer'} ramp</h3>

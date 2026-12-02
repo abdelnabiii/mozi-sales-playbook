@@ -98,3 +98,94 @@ test('ramp gate rows line up with the gate keys', () => {
   assert.equal(closer.length, 4);
   assert.match(closer[3].gate, /Inbound rotation/);
 });
+
+// ---------- stage 3: hiring and training ----------
+
+test('the three matches and their weighting come from chapter 07', async () => {
+  const { matchRows } = await import('./content-tables.ts');
+  const rows = matchRows(chapter('07'));
+  assert.deepEqual(rows.map((row) => row.match), ['Buyer', 'Process', 'Product', 'Plus one']);
+  assert.match(rows[0].weight, /^Highest/);
+});
+
+test('the skills scorecard has seven criteria, without the total row, and three fail criteria', async () => {
+  const { skillsScorecard, skillsFailCriteria } = await import('./content-tables.ts');
+  const criteria = skillsScorecard(chapter('07'));
+  assert.deepEqual(criteria.map((c) => c.criterion), ['Punctuality', 'Preparation', 'Script knowledge', 'Speed of applying corrections', 'Reaction to correction', 'Follow-up before and after', 'Closing question']);
+  assert.equal(new Set(criteria.map((c) => c.key)).size, 7);
+  assert.ok(criteria.every((c) => c.observe.length > 10));
+  const fails = skillsFailCriteria(chapter('07'));
+  assert.deepEqual(fails.map((f) => f.title), ['Slow to learn', 'Ego flares when corrected', 'Late or unprepared']);
+  assert.ok(fails.every((f) => f.text.length > 5));
+});
+
+test('the six culture questions and the offer checklist come from chapter 07', async () => {
+  const { cultureQuestions, offerChecklist } = await import('./content-tables.ts');
+  const questions = cultureQuestions(chapter('07'));
+  assert.equal(questions.length, 6);
+  assert.equal(questions[0].question, 'Why this company?');
+  assert.deepEqual(questions.map((q) => q.no), ['1', '2', '3', '4', '5', '6']);
+  const items = offerChecklist(chapter('07'));
+  assert.deepEqual(items.map((i) => i.item), ['Offer terms', 'Company video', 'Start date', 'Relocation', 'Handbook', 'Script', 'Pre-work', 'Next step', 'Day-one check']);
+  assert.equal(new Set(items.map((i) => i.key)).size, 9);
+});
+
+test('candidate sources, the page outline and the group-call benchmark come from chapter 07', async () => {
+  const { applicationPageOutline, candidateSources, groupCallBenchmark } = await import('./content-tables.ts');
+  const { SOURCE_KEYS } = await import('./hiring.ts');
+  const sources = candidateSources(chapter('07'));
+  assert.equal(sources.length, SOURCE_KEYS.length);
+  assert.equal(sources[0].source, 'Employee referrals');
+  assert.equal(sources[7].source, 'Direct outreach');
+  const outline = applicationPageOutline(chapter('07'));
+  assert.equal(outline.length, 12);
+  for (const name of ['Sales team vision', 'Who this is for', 'What we expect from you', 'Location', 'Pay and commission structure']) assert.ok(outline.some((row) => row.section === name), name);
+  assert.match(groupCallBenchmark(chapter('07')) ?? '', /^\*\*Benchmark\.\*\* One or two people should leave the call/);
+});
+
+test('the bootcamp agenda: days 0 to 7 from the source, days 8 to 14 marked constructed', async () => {
+  const { bootcampAgenda, bootcampOneToOnes, closerBootcampPeriods, sourceDailyReadings } = await import('./content-tables.ts');
+  assert.equal(sourceDailyReadings(chapter('09')), 25);
+  const days = bootcampAgenda(chapter('09'));
+  assert.deepEqual(days.map((d) => d.day), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.ok(days.filter((d) => d.day <= 7).every((d) => !d.constructed));
+  assert.ok(days.filter((d) => d.day >= 8).every((d) => d.constructed));
+  assert.equal(days[7].focus, 'Script test');
+  assert.match(days[8].focus, /^Survey/);
+  assert.deepEqual(bootcampOneToOnes(chapter('09')).map((m) => m.meeting), ['Start of day', 'Middle of day', 'End of day']);
+  assert.equal(closerBootcampPeriods(chapter('09')).length, 3);
+});
+
+test('the graduation test has four criteria and eight lines to mark', async () => {
+  const { graduationTest } = await import('./content-tables.ts');
+  const test_ = graduationTest(chapter('09'));
+  assert.deepEqual(test_.criteria.map((c) => c.title), ['Script adherence', 'Tone', 'Recap', 'Five most common objections']);
+  assert.deepEqual(test_.criteria.map((c) => c.lines.length), [1, 1, 1, 5]);
+  assert.deepEqual(test_.lineKeys, ['c1', 'c2', 'c3', 'c4-1', 'c4-2', 'c4-3', 'c4-4', 'c4-5']);
+  assert.equal(test_.criteria[3].lines[0].label, 'Objection 1');
+  assert.match(test_.criteria[0].detail, /^Every section delivered in order/);
+  assert.match(test_.rule, /^PASS only if every line above is marked PASS/);
+});
+
+test('the survey questions and the three groups come from chapter 09', async () => {
+  const { surveyBucketRows, surveyQuestions } = await import('./content-tables.ts');
+  const questions = surveyQuestions(chapter('09'));
+  assert.deepEqual(questions.map((q) => q.group), ['Start', 'Start', 'Stop', 'Continue', 'Continue']);
+  assert.deepEqual(surveyBucketRows(chapter('09')).map((b) => b.group), ['Pattern', 'Single case', 'Praise']);
+});
+
+test('promotion criteria and the coaching plan template come from chapter 09', async () => {
+  const { coachingTemplate, promotionCriteria } = await import('./content-tables.ts');
+  const criteria = promotionCriteria(chapter('09'));
+  assert.equal(criteria.length, 6);
+  assert.deepEqual(criteria.map((c) => c.needsThreshold), [true, true, true, true, false, false]);
+  assert.equal(criteria[0].criterion, 'Dial time per day');
+  const plan = coachingTemplate(chapter('09'));
+  assert.deepEqual(plan.targetRows.map((r) => r.label), ['Connects', 'Conversations', 'Sets', 'Show rate', 'Closes from sets']);
+  assert.equal(plan.outcomes.length, 3);
+  assert.match(plan.outcomes[0], /^Targets met: plan closed/);
+  assert.match(plan.outcomes[1], /extended to$/);
+  assert.match(plan.behaviourLabel, /^THE ONE BEHAVIOUR TO CHANGE/);
+  assert.match(plan.repCommitment, /^script readings per day/);
+  assert.match(plan.managerCommitment, /written feedback the same day$/);
+});

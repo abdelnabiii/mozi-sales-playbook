@@ -11,6 +11,7 @@ A web app that runs the sales playbook in `../playbook/`. Generic: no company or
 - Calls and bookings are logged by hand. Call recordings are stored as links.
 - English, desktop first, usable on a phone.
 - Pay: calculators only, exec only. Reps never see pay rates or calculators (playbook chapters 07 and 08 are exec and manager only; chapter 08 exec only).
+- Hiring and training tracking are for managers and top management. A new starter sees only their own bootcamp page. The hiring budget, the pay calculators and the ladder editor are top management only.
 - Hosting: Vercel (Next.js) and Neon (Postgres). Local development uses the local Postgres.
 
 ## Stack
@@ -75,7 +76,48 @@ All ids are `bigint generated always as identity`. All timestamps `timestamptz`.
 - `daily_checklists(user_id, day, study, role_play, call_review, exercise, dial_block, primary key (user_id, day))`
 - `eod_reports(id, user_id, day, calls_scheduled, calls_held, sets_made, shows, closes, referrals_asked, referrals_received, notes_updated, messages_cleared, hardest_call_url, blockers, submitted_at, unique (user_id, day))`
 
-Later stages add tables with new migrations (scorecards, one-to-ones, applicants, bootcamp, targets). Never edit an applied migration; add a new one.
+Never edit an applied migration; add a new one.
+
+## Data model (stage 2, migration 005)
+
+- `targets(metric, scope, period, value, updated_by, updated_at)`: the team's own target for a funnel metric; nothing is seeded.
+- `benchmarks_own(row_key, value)`: "your figure" beside a row of chapter 11's benchmark table.
+- `scorecards(appointment_id, recording_url, rep_id, reviewer_id, scores jsonb, weakest_stage, behaviour, notes)`: a call review by script stage.
+- `one_to_ones(rep_id, manager_id, meeting_date, the rep's preparation, the manager's notes, action_items jsonb, status)`.
+- `huddles(day, team, manager_id, theme, shout_outs jsonb, customer_result, training_focus, role_play_notes, attendance jsonb)`.
+- `ramp_status(user_id, track, gate, status, cleared_at, cleared_by, note)`: gates a manager has marked cleared.
+- `pipeline_reviews(lead_id, reviewer_id, what_happened, last_contact, next_step, owner_id, due_date)`.
+- `manager_checklists(user_id, day, ticked jsonb)`.
+
+## Data model (stage 3, migration 006)
+
+Hiring (chapter 07; manager and top management only, since these hold applicants' personal data):
+
+- `applicants(name, email, phone, source, referred_by_user, role_applied, video_url, cv_url, match_buyer / match_process / match_product (the applicant's answers), buyer_met / process_met / product_met (what the reviewer found: yes, no, unknown), years_experience, stage, a date per stage, closed_from, closed_reason, ready_to_hire_at / _by, invite_id, user_id, owner_id, notes, via_public_form)`
+  - `stage`: `applied`, `group_call`, `skills_call`, `culture_call`, `offer`, `hired`, `rejected`, `withdrawn`
+  - `source`: the playbook's eight candidate sources in its order, or `other`
+- `applicant_events(applicant_id, kind, from_stage, to_stage, note, user_id, at)`: stage changes and notes.
+- `applicant_scorecards(applicant_id, kind skills | culture, scores jsonb, total, recommendation, reviewer_id, notes)`: one of each kind per applicant.
+- `offers(applicant_id, items jsonb, start_date, status)`.
+- `public_form_attempts(kind apply | survey, ip_hash, email, accepted, at)`: the limits on the two public forms.
+
+Training (chapter 09):
+
+- `cohorts(name, start_date, track setter | closer, manager_id, survey_buckets jsonb)`; `cohort_members(cohort_id, user_id, status, survey_token_hash)`.
+- `bootcamp_days(member_id, day_number, attended, script_readings, one_to_one_start / _middle / _end, exit_check_passed, notes)`.
+- `graduation_tests(member_id, attempt, results jsonb, passed, assessor_id, test_date, practise_item, retest_date)`.
+- `cohort_surveys(member_id, answer_1 .. answer_5, submitted_at)`: private to the cohort's manager.
+- `coaching_plans(rep_id, manager_id, start_date, end_date, missed, required, actual_last_week, behaviour, evidence, targets jsonb, commitments jsonb, check_ins jsonb, outcome, extended_to)`.
+- `promotion_reviews(rep_id, quarter, results jsonb, eligible, reviewer_id, review_date, missed, restart_from, told_on)`: one per rep per quarter.
+
+Pay and ladder (chapter 08; top management only):
+
+- `pay_plans(name, inputs jsonb, results jsonb, created_by, updated_at)`: a saved calculator run. No rate is seeded.
+- `ladder_steps(position, title, track, how_reached, threshold, perk, pay_change_note)`: nothing is inserted by the migration. Everyone reads the ladder at `/ladder` without `pay_change_note`.
+
+## Public routes
+
+Three routes work without a session: `/apply` (only while `hiring.public_form_enabled` is true), `/training/survey/[token]` (the token is the credential; only its hash is stored) and the existing `/api/intake`. Each validates its input with zod, limits attempts in the database, and shows nothing about applicants, users or the playbook.
 
 ## Playbook content in the app
 

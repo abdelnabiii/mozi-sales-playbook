@@ -7,6 +7,8 @@ import { loadTeamBoard } from '@/lib/dashboard';
 import { query } from '@/lib/db';
 import type { MetricKey } from '@/lib/funnel';
 import { formatMetric, METRICS, metricValue } from '@/lib/funnel';
+import { PIPELINE, STAGE_LABELS } from '@/lib/hiring';
+import { stageCounts } from '@/lib/hiring-data';
 import { isPeriod, lastMonths, PERIOD_LABELS, periodRange } from '@/lib/periods';
 import { getTimezone } from '@/lib/settings';
 import { getTargets, listReps, loadRamp } from '@/lib/team-data';
@@ -25,7 +27,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
   const [zone, reps, targets] = await Promise.all([getTimezone(), listReps(user), getTargets()]);
   const ids = reps.map((rep) => rep.id);
   const months = lastMonths(now, zone, 6);
-  const [board, monthCube, ramps, starters, invites] = await Promise.all([
+  const [board, monthCube, ramps, starters, invites, applicants, training] = await Promise.all([
     loadTeamBoard(ids, null, periodRange(periodKey, now, zone), targets),
     bucketedCounts(ids, months),
     loadRamp(reps, zone, now),
@@ -35,6 +37,10 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
       [zone, months[0].start],
     ),
     query<{ n: number }>(`select count(*)::int as n from invites where accepted_at is null and expires_at > now()`),
+    stageCounts(),
+    query<{ cohorts: number; members: number }>(
+      `select count(distinct cohort_id)::int as cohorts, count(*)::int as members from cohort_members where status in ('active', 'extended')`,
+    ),
   ]);
   const startersBy = new Map(starters.rows.map((row) => [row.month, row.n]));
   const all = reps.flatMap((rep) => ramps.get(rep.id) ?? []);
@@ -80,7 +86,17 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
         <div className="tile"><dt>Through every gate</dt><dd className="tile-value">{all.filter((ramp) => ramp.current === null).length}</dd></div>
         <div className="tile"><dt>Behind the current gate</dt><dd className="tile-value">{all.filter((ramp) => ramp.behind).length}</dd></div>
       </dl>
-      <p className="muted">Applicants and interview stages are not recorded in the app yet, so no hiring funnel is shown here.</p>
+
+      <h2 className="section-title">Hiring and training</h2>
+      <dl className="tiles" aria-label="Hiring and training">
+        {PIPELINE.filter((stage) => stage !== 'hired').map((stage) => (
+          <div className="tile" key={stage} data-applicants={stage}><dt>Applicants: {STAGE_LABELS[stage].toLowerCase()}</dt><dd className="tile-value">{applicants.get(stage) ?? 0}</dd></div>
+        ))}
+        <div className="tile" data-applicants="hired"><dt>Hired from the pipeline</dt><dd className="tile-value">{applicants.get('hired') ?? 0}</dd><dd className="tile-line"><a href="/hiring/funnel">Open the hiring funnel</a></dd></div>
+        <div className="tile" data-cohorts="running"><dt>Cohorts in bootcamp</dt><dd className="tile-value">{training.rows[0]?.cohorts ?? 0}</dd><dd className="tile-line"><a href="/training">Open training</a></dd></div>
+        <div className="tile" data-cohorts="members"><dt>People in bootcamp</dt><dd className="tile-value">{training.rows[0]?.members ?? 0}</dd></div>
+      </dl>
+      <p className="muted">Applicants are counted at the stage they are at now. A cohort counts as in bootcamp while it has a member whose status is in bootcamp or extended.</p>
     </>
   );
 }

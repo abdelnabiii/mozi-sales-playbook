@@ -14,7 +14,12 @@ export type NavItem = {
   roles: readonly Role[];
   /** False until the module's route exists. */
   enabled: boolean;
+  /** Shown only while this is true of the person, whatever their role: 'bootcamp' is membership of a running cohort. */
+  when?: 'bootcamp';
 };
+
+/** Facts about the person that a role does not tell: looked up by the caller (Nav and the home page). */
+export type NavFacts = { bootcamp?: boolean };
 
 const EVERYONE: readonly Role[] = ['setter', 'closer', 'manager', 'exec'];
 
@@ -69,6 +74,31 @@ export const NAV_ITEMS: readonly NavItem[] = [
     enabled: true,
   },
   {
+    key: 'hiring',
+    href: '/hiring',
+    label: 'Hiring',
+    description: 'Applicants by stage, the calls of the recruiting funnel, offers and the funnel numbers.',
+    roles: ['manager', 'exec'],
+    enabled: true,
+  },
+  {
+    key: 'training',
+    href: '/training',
+    label: 'Training',
+    description: 'Bootcamp cohorts day by day, the script graduation test and the day-8 survey.',
+    roles: ['manager', 'exec'],
+    enabled: true,
+  },
+  {
+    key: 'bootcamp',
+    href: '/bootcamp',
+    label: 'Bootcamp',
+    description: "Today's bootcamp agenda, your script readings and your checks.",
+    roles: EVERYONE,
+    enabled: true,
+    when: 'bootcamp',
+  },
+  {
     key: 'leaderboard',
     href: '/leaderboard',
     label: 'Leaderboard',
@@ -77,10 +107,18 @@ export const NAV_ITEMS: readonly NavItem[] = [
     enabled: true,
   },
   {
+    key: 'ladder',
+    href: '/ladder',
+    label: 'Ladder',
+    description: 'The career ladder step by step, and where your own lifetime sales stand against it.',
+    roles: EVERYONE,
+    enabled: true,
+  },
+  {
     key: 'company',
     href: '/company',
     label: 'Company',
-    description: 'The whole funnel by month, targets and your own benchmarks.',
+    description: 'The whole funnel by month, targets, your own benchmarks, pay calculators, the hiring budget and the career ladder.',
     roles: ['exec'],
     enabled: true,
   },
@@ -95,9 +133,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 /** The enabled items this user's roles allow, in order. */
-export function navFor(user: WithRoles | null | undefined): NavItem[] {
+export function navFor(user: WithRoles | null | undefined, facts: NavFacts = {}): NavItem[] {
   if (!user) return [];
-  return NAV_ITEMS.filter((item) => item.enabled && hasRole(user, ...item.roles));
+  return NAV_ITEMS.filter((item) => item.enabled && hasRole(user, ...item.roles) && (item.when === undefined || facts[item.when] === true));
 }
 
 /** Is this item the current section? `/` matches only itself; others match their sub-paths too. */

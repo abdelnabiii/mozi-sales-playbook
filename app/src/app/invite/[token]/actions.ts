@@ -57,6 +57,14 @@ export async function acceptInviteAction(_prev: ActionState, formData: FormData)
     );
     if (!created.rows[0]) return null;
     await client.query('update invites set accepted_at = now() where id = $1', [invite.id]);
+    // A hire made from the hiring pipeline: link the applicant to the account just created.
+    const linked = await client.query<{ id: number }>(
+      `update applicants set user_id = $1 where user_id is null and stage = 'hired' and (invite_id = $2 or lower(email) = $3) returning id`,
+      [created.rows[0].id, invite.id, invite.email],
+    );
+    for (const row of linked.rows) {
+      await client.query(`insert into applicant_events (applicant_id, kind, note, user_id) values ($1, 'linked', 'Invite accepted: account created.', $2)`, [row.id, created.rows[0].id]);
+    }
     return created.rows[0].id;
   });
 

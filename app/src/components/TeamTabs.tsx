@@ -8,6 +8,8 @@ const TABS = [
   { key: 'one-to-ones', href: '/team/one-to-ones', label: 'One-to-ones' },
   { key: 'huddles', href: '/team/huddles', label: 'Huddles' },
   { key: 'ramp', href: '/team/ramp', label: 'Ramp' },
+  { key: 'coaching', href: '/team/coaching', label: 'Coaching plans' },
+  { key: 'promotions', href: '/team/promotions', label: 'Promotions' },
 ] as const;
 
 /** The tabs across the top of the manager tools. Shown to managers and top management only. */

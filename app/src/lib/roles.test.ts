@@ -83,3 +83,17 @@ test('isActive matches a section and its sub-paths, and / only exactly', () => {
   assert.ok(isActive({ href: '/admin' }, '/admin/users'));
   assert.equal(isActive({ href: '/admin' }, '/administrator'), false);
 });
+
+test('stage 3 navigation: hiring and training for leaders, ladder for everyone, bootcamp only for cohort members', () => {
+  const keys = (roles: string[], bootcamp = false) => navFor({ roles }, { bootcamp }).map((item) => item.key);
+  for (const key of ['hiring', 'training']) {
+    assert.ok(keys(['manager']).includes(key));
+    assert.ok(keys(['exec']).includes(key));
+    assert.equal(keys(['setter']).includes(key), false);
+    assert.equal(keys(['closer']).includes(key), false);
+  }
+  for (const roles of [['setter'], ['closer'], ['manager'], ['exec']]) assert.ok(keys(roles).includes('ladder'));
+  assert.equal(keys(['setter']).includes('bootcamp'), false);
+  assert.ok(keys(['setter'], true).includes('bootcamp'));
+  assert.equal(keys(['manager']).includes('company'), false);
+});
