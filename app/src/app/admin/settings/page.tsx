@@ -1,7 +1,10 @@
 import { Button } from '@/components/Button';
 import { CopyField } from '@/components/CopyField';
 import { PageHeader } from '@/components/PageHeader';
+import { ActionForm } from '@/components/ActionForm';
 import { requireRole } from '@/lib/auth';
+import { emailConfigured } from '@/lib/email';
+import { INTAKE_LIMIT_DEFAULTS, parseIntakeLimits } from '@/lib/rate-limits';
 import { getOrigin } from '@/lib/request';
 import {
   getAllSettings,
@@ -14,7 +17,7 @@ import {
 import { AdminTabs } from '../AdminTabs';
 import type { CloserRuleField, RulesValues } from './SettingsForms';
 import { CloserRulesForm, PlaceholdersForm, RulesForm } from './SettingsForms';
-import { regenerateIntakeTokenAction } from './actions';
+import { regenerateIntakeTokenAction, saveIntakeLimitsAction } from './actions';
 
 export const metadata = { title: 'Settings' };
 
@@ -45,6 +48,7 @@ export default async function SettingsPage() {
     timezone: SETTING_DEFAULTS.timezone.value,
   };
   const token = raw.intake_token ?? '';
+  const limits = parseIntakeLimits(raw);
 
   const closerField = (key: keyof typeof SETTING_DEFAULTS, label: string, max: number, note?: string): CloserRuleField => ({
     key,
@@ -125,6 +129,40 @@ export default async function SettingsPage() {
           <Button variant="danger">Regenerate token</Button>
         </form>
       </div>
+
+      <h3>Intake limit</h3>
+      <p className="muted" data-testid="intake-limits">
+        Calls are limited for each token and client address together. Over the limit the endpoint answers 429 with a Retry-After header. In force now:{' '}
+        {limits.perMinute} a minute and {limits.perHour} an hour.
+      </p>
+      <ActionForm action={saveIntakeLimitsAction} submitLabel="Save intake limits" name="intake-limits">
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="intake_limit_per_minute">Intake calls allowed in one minute</label>
+            <input id="intake_limit_per_minute" name="intake_limit_per_minute" className="small-input" inputMode="numeric" maxLength={6} defaultValue={raw['intake.limit_per_minute'] ?? ''} />
+            <p className="field-hint">
+              Empty means {INTAKE_LIMIT_DEFAULTS.perMinute}. <span className="app-figure">{"this app's own default, not the source's"}</span>
+            </p>
+          </div>
+          <div className="field">
+            <label htmlFor="intake_limit_per_hour">Intake calls allowed in one hour</label>
+            <input id="intake_limit_per_hour" name="intake_limit_per_hour" className="small-input" inputMode="numeric" maxLength={6} defaultValue={raw['intake.limit_per_hour'] ?? ''} />
+            <p className="field-hint">
+              Empty means {INTAKE_LIMIT_DEFAULTS.perHour}. <span className="app-figure">{"this app's own default, not the source's"}</span>
+            </p>
+          </div>
+        </div>
+      </ActionForm>
+
+      <h2 className="section-title">Email</h2>
+      <p data-testid="email-configured">
+        Email sending configured: <strong>{emailConfigured() ? 'yes' : 'no'}</strong>
+      </p>
+      <p className="muted">
+        Email is optional. It is switched on by setting the RESEND_API_KEY and EMAIL_FROM environment variables on the server; neither is shown or stored
+        here. When it is on, invite links, password reset links and bootcamp survey links are emailed as well as shown to copy. When it is off, or a
+        message cannot be sent, the link is still shown to copy.
+      </p>
     </>
   );
 }

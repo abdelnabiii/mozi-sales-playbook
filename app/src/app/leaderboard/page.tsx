@@ -4,8 +4,8 @@ import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
 import { Table } from '@/components/Table';
 import { requireUser } from '@/lib/auth';
-import { query } from '@/lib/db';
-import type { Range } from '@/lib/periods';
+import type { LeaderboardRow } from '@/lib/leaderboard';
+import { leaderboard } from '@/lib/leaderboard';
 import { periodRange } from '@/lib/periods';
 import { isRep } from '@/lib/roles';
 import { getTimezone } from '@/lib/settings';
@@ -15,28 +15,7 @@ export const metadata = { title: 'Leaderboard' };
 // Read on every load, so a sale shows as soon as it is tagged.
 export const dynamic = 'force-dynamic';
 
-type Row = { id: number; name: string; week: number; month: number };
-
-/** Counts only. Sale amounts and pay are never selected here, so they cannot reach a rep's screen. */
-async function board(kind: 'closer' | 'setter', week: Range, month: Range): Promise<Row[]> {
-  const column = kind === 'closer' ? 's.closer_id' : 's.setter_id';
-  const extra = kind === 'closer' ? '' : 'and not s.self_generated';
-  // The week can start in the month before, so the join reads from whichever starts first.
-  const from = new Date(Math.min(week.start.getTime(), month.start.getTime()));
-  const to = new Date(Math.max(week.end.getTime(), month.end.getTime()));
-  const { rows } = await query<Row>(
-    `select u.id, u.name,
-            count(s.id) filter (where s.closed_at >= $2 and s.closed_at < $3)::int as week,
-            count(s.id) filter (where s.closed_at >= $4 and s.closed_at < $5)::int as month
-       from users u
-       left join sales s on ${column} = u.id and s.closed_at >= $6 and s.closed_at < $7 ${extra}
-      where u.active and u.roles && array[$1]::text[]
-      group by u.id, u.name
-      order by month desc, week desc, lower(u.name)`,
-    [kind, week.start, week.end, month.start, month.end, from, to],
-  );
-  return rows;
-}
+type Row = LeaderboardRow;
 
 function Board({ title, unit, rows, me }: { title: string; unit: string; rows: Row[]; me: number }) {
   return (
@@ -66,13 +45,13 @@ export default async function LeaderboardPage() {
   const zone = await getTimezone();
   const week = periodRange('this_week', now, zone);
   const month = periodRange('this_month', now, zone);
-  const [closerRows, setterRows] = await Promise.all([board('closer', week, month), board('setter', week, month)]);
+  const [closerRows, setterRows] = await Promise.all([leaderboard('closer', week, month), leaderboard('setter', week, month)]);
 
   return (
     <>
       <PageHeader
         title="Leaderboard"
-        description={`Closes by closer, and sets that closed by setter. Counted from the sales records at ${formatTime(now, zone)} (${zone}).`}
+        description={`Closes by closer, and sets that closed by setter. Counted from the sales records at ${formatTime(now, zone)} (${zone}). Test leads are left out.`}
         actions={isRep(user) ? <LinkButton href={`/team/${user.id}`}>My results</LinkButton> : null}
       />
       <AutoRefresh seconds={60} />

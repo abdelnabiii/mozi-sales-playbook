@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { ActionState } from '@/lib/action-state';
 import { fail, invalid } from '@/lib/action-state';
-import { requireUser } from '@/lib/auth';
+import { writeAudit } from '@/lib/audit';
+import { requireRole, requireUser } from '@/lib/auth';
 import { TEST_VALUES, validateBooking } from '@/lib/booking';
 import { cadenceMessageKeys } from '@/lib/cadence';
 import { query, queryOne, withTransaction } from '@/lib/db';
@@ -20,7 +21,9 @@ import {
   resolveOutcome,
   TIERS,
 } from '@/lib/leads';
-import { optOut } from '@/lib/opt-out';
+import { optOut, reverseOptOut } from '@/lib/opt-out';
+import { blockingCap } from '@/lib/ramp';
+import { loadCapState } from '@/lib/ramp-caps';
 import { hasRole, isLeader } from '@/lib/roles';
 import { getCadence, getNumber, getTimezone } from '@/lib/settings';
 import { HANDOVER_KEY } from '@/lib/templates';
@@ -163,6 +166,14 @@ export async function logAttemptAction(_prev: ActionState, formData: FormData): 
   const optedOut = outcome === 'opted_out';
   const takeAsSetter = lead.setter_id === null && hasRole(user, 'setter');
 
+  // A rep in ramp at setter gate 1 has a cap on connects a day. Once it is reached, a call that
+  // connected cannot be logged for the rest of the day unless a manager lifts the cap. Dials that
+  // did not connect, messages and opt-outs are still recorded.
+  if (channel === 'call' && (outcome === 'connected' || outcome === 'conversation')) {
+    const cap = blockingCap((await loadCapState(user.id, await getTimezone())).lines, 'connects');
+    if (cap) return fail(cap.message, { outcome: 'The connect cap for today is reached.' });
+  }
+
   await withTransaction(async (client) => {
     await client.query(
       `insert into contact_attempts (lead_id, user_id, channel, outcome, duration_seconds, note)
@@ -287,6 +298,18 @@ export async function bookAppointmentAction(_prev: ActionState, formData: FormDa
     return fail('Check the highlighted fields.', { closerId: 'Choose an active closer.' });
   }
 
+  // Ramp caps: the set counts for the setter it is credited to (setter gate 2), and a closer's
+  // own booking counts as a self-set (closer gate 1). An appointment the buyer booked is not capped.
+  const creditedSetter = lead.setter_id ?? (hasRole(user, 'setter') ? user.id : null);
+  if (input.bookedBy === 'setter' && creditedSetter !== null) {
+    const cap = blockingCap((await loadCapState(creditedSetter, zone)).lines, 'sets');
+    if (cap) return fail(`Not booked. ${cap.message}`, { bookedBy: 'The set cap for today is reached.' });
+  }
+  if (input.bookedBy === 'closer') {
+    const cap = blockingCap((await loadCapState(input.closerId, zone)).lines, 'self_sets');
+    if (cap) return fail(`Not booked. ${cap.message}`, { bookedBy: 'The self-set cap for today is reached.' });
+  }
+
   const result = await withTransaction(async (client) => {
     // Lock the lead so two people cannot book it at once.
     await client.query('select 1 from leads where id = $1 for update', [lead.id]);
@@ -377,4 +400,64 @@ export async function optOutAction(_prev: ActionState, formData: FormData): Prom
   await withTransaction((client) => optOut(client, lead.id));
   refresh(lead.id);
   return { ok: true, message: 'Marked opted out and do not contact. The lead has left every queue.' };
+}
+
+// ---------- reversing an opt-out ----------
+
+const ReverseInput = z.object({
+  leadId: Id,
+  reason: z.string().trim().min(1, 'Give the reason.').max(1000, 'Keep the reason under 1,000 characters.'),
+  confirm: z.literal('on', { message: 'Tick the box to confirm the buyer asked to be contacted again.' }),
+});
+
+/**
+ * Reverse an opt-out. A manager or top management only, with a reason and a confirmation that the
+ * buyer asked to be contacted again. The lead returns to the status it had when it opted out;
+ * appointments the opt-out cancelled stay cancelled. Written to the audit log.
+ */
+export async function reverseOptOutAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireRole('manager', 'exec');
+  const parsed = ReverseInput.safeParse({ leadId: formData.get('leadId'), reason: text(formData, 'reason'), confirm: formData.get('confirm') ?? '' });
+  if (!parsed.success) return invalid(parsed.error);
+  const lead = await getLeadIfAllowed(user, parsed.data.leadId);
+  if (!lead) return fail(NO_ACCESS);
+  if (!lead.do_not_contact && lead.status !== 'opted_out') return fail('This lead is not opted out.');
+  const result = await withTransaction(async (client) => {
+    const change = await reverseOptOut(client, lead.id);
+    if (!change) return null;
+    await writeAudit(
+      { actorId: user.id, entity: 'lead', entityId: lead.id, action: 'reverse_opt_out', before: { status: change.before, do_not_contact: true }, after: { status: change.after, do_not_contact: false }, reason: parsed.data.reason },
+      client,
+    );
+    return change;
+  });
+  if (!result) return fail('The lead no longer exists.');
+  refresh(lead.id);
+  return { ok: true, message: 'The opt-out is reversed. The lead can be contacted again; anything the opt-out cancelled stays cancelled.' };
+}
+
+// ---------- test leads ----------
+
+const TestInput = z.object({ leadId: Id, isTest: z.enum(['true', 'false']) });
+
+/**
+ * Mark or unmark a lead as a test. A manager or top management only. A test lead, with its
+ * attempts, appointments and sales, is left out of every metric. Written to the audit log.
+ */
+export async function setTestLeadAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireRole('manager', 'exec');
+  const parsed = TestInput.safeParse({ leadId: formData.get('leadId'), isTest: formData.get('isTest') });
+  if (!parsed.success) return fail('That lead was not found.');
+  const lead = await getLeadIfAllowed(user, parsed.data.leadId);
+  if (!lead) return fail(NO_ACCESS);
+  const isTest = parsed.data.isTest === 'true';
+  if (lead.is_test === isTest) return { ok: true, message: isTest ? 'Already marked as a test lead.' : 'This lead is not marked as a test.' };
+  await withTransaction(async (client) => {
+    await client.query(`update leads set is_test = $2, updated_at = now() where id = $1`, [lead.id, isTest]);
+    await writeAudit({ actorId: user.id, entity: 'lead', entityId: lead.id, action: isTest ? 'mark_test' : 'unmark_test', before: { is_test: lead.is_test }, after: { is_test: isTest }, reason: null }, client);
+  });
+  refresh(lead.id);
+  revalidatePath('/leaderboard');
+  revalidatePath('/team');
+  return { ok: true, message: isTest ? 'Marked as a test lead. Its activity no longer counts in any metric.' : 'Test mark removed. Its activity counts again.' };
 }

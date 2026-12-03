@@ -31,7 +31,20 @@ const title = (text: string) => text.charAt(0) + text.slice(1).toLowerCase();
  * headings, target rows, commitments and outcomes are read from the template. `readOnly` is the
  * rep's own view.
  */
-export function CoachingFields({ template, plan, defaults, readOnly = false }: { template: CoachingTemplate; plan?: CoachingPlan; defaults?: { start: string; end: string; missed?: string }; readOnly?: boolean }) {
+export function CoachingFields({
+  template,
+  plan,
+  defaults,
+  readOnly = false,
+  counted,
+}: {
+  template: CoachingTemplate;
+  plan?: CoachingPlan;
+  defaults?: { start: string; end: string; missed?: string };
+  readOnly?: boolean;
+  /** Actuals counted from the records for the plan's weeks: row key, then cell. Offered where nothing is saved; a typed value always wins. */
+  counted?: Record<string, Partial<Record<(typeof TARGET_CELLS)[number], string>>>;
+}) {
   const ro = readOnly ? { disabled: true } : {};
   const checks = plan?.check_ins ?? {};
   return (
@@ -66,14 +79,27 @@ export function CoachingFields({ template, plan, defaults, readOnly = false }: {
             {template.targetRows.map((row) => (
               <tr key={row.key} data-target-row={row.key}>
                 <th scope="row">{row.label}</th>
-                {TARGET_CELLS.map((cell) => (
-                  <td key={cell}><input name={`${cell}_${row.key}`} className="small-input" maxLength={40} defaultValue={plan?.targets?.[row.key]?.[cell] ?? ''} aria-label={`${row.label}: ${CELL_LABELS[cell].toLowerCase()}`} {...ro} /></td>
-                ))}
+                {TARGET_CELLS.map((cell) => {
+                  const saved = plan?.targets?.[row.key]?.[cell] ?? '';
+                  const prefill = saved === '' ? (counted?.[row.key]?.[cell] ?? '') : '';
+                  return (
+                    <td key={cell}>
+                      <input name={`${cell}_${row.key}`} className="small-input" maxLength={40} defaultValue={saved || prefill} aria-label={`${row.label}: ${CELL_LABELS[cell].toLowerCase()}`} data-prefilled={prefill !== '' ? 'yes' : 'no'} {...ro} />
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {counted ? (
+        <p className="muted" data-testid="coaching-actuals-note">
+          Week 1 and week 2 actuals are filled in from the records for the rows the app counts (connects, conversations, sets, show rate, closes from
+          sets), once the week has started, and are saved with the plan. A figure you type is kept.
+        </p>
+      ) : null}
 
       <h3>Daily commitments</h3>
       <p className="muted">Rep: <Md text={template.repCommitment} /></p>

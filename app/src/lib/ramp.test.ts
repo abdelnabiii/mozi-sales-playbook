@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RampThresholds, RampWeek } from './ramp.ts';
-import { currentGate, evaluateCloserRamp, evaluateSetterRamp, GATES, isBehind, isGate, parseRampThresholds, RAMP_SETTING_KEYS, RAMP_SETTINGS } from './ramp.ts';
+import { blockingCap, capLines, currentGate, deadlineStatus, evaluateCloserRamp, evaluateSetterRamp, GATES, hasActiveRecord, isBehind, isGate, nextGate, parseRampThresholds, RAMP_SETTING_KEYS, RAMP_SETTINGS, rampCapsEnforced } from './ramp.ts';
 import { cleanScores, stageScores, weakestStage } from './scorecard.ts';
 
 // The source team's figures: the defaults in RAMP_SETTINGS, which migration 005 also inserts.
@@ -132,4 +132,88 @@ test('the defaults in code are the ones migration 005 inserts', async () => {
   const sql = readFileSync(new URL('../../db/migrations/005_manager_tools.sql', import.meta.url), 'utf8');
   const seeded = Object.fromEntries([...sql.matchAll(/\('(ramp\.[a-z0-9_]+)', '(\d*)'\)/g)].map((m) => [m[1], m[2]]));
   assert.deepEqual(seeded, SOURCE);
+});
+
+// ---------- caps ----------
+
+const zero = { connects: 0, sets: 0, self_sets: 0 };
+const inProgress = (track: string, gate: string) => ({ track, gate, status: 'in_progress' });
+
+test('a person with no ramp record is never capped', () => {
+  assert.deepEqual(capLines({ records: [], thresholds: t, counts: { connects: 500, sets: 50, self_sets: 9 }, enforce: true, overridden: false }), []);
+});
+
+test('a cleared gate carries no cap', () => {
+  const records = [{ track: 'setter', gate: 'gate1', status: 'cleared' }, { track: 'setter', gate: 'gate2', status: 'cleared' }];
+  assert.deepEqual(capLines({ records, thresholds: t, counts: { connects: 500, sets: 50, self_sets: 9 }, enforce: true, overridden: false }), []);
+  assert.equal(hasActiveRecord(records, 'setter', 'gate1'), false);
+});
+
+test('setter gate 1 caps connects a day; under the cap nothing is blocked', () => {
+  const lines = capLines({ records: [inProgress('setter', 'gate1')], thresholds: t, counts: { ...zero, connects: 29 }, enforce: true, overridden: false });
+  assert.equal(lines.length, 1);
+  assert.deepEqual({ kind: lines[0].kind, cap: lines[0].cap, count: lines[0].count, reached: lines[0].reached, blocked: lines[0].blocked }, { kind: 'connects', cap: 30, count: 29, reached: false, blocked: false });
+  assert.equal(blockingCap(lines, 'connects'), null);
+});
+
+test('when the count reaches the cap, further connects are blocked for the day', () => {
+  const lines = capLines({ records: [inProgress('setter', 'gate1')], thresholds: t, counts: { ...zero, connects: 30 }, enforce: true, overridden: false });
+  assert.equal(lines[0].reached, true);
+  assert.equal(lines[0].blocked, true);
+  assert.match(lines[0].message, /30 of 30 connects today\. The cap is reached\. No further connect can be logged today\./);
+  assert.equal(blockingCap(lines, 'connects')?.cap, 30);
+  // Gate 1 says nothing about bookings.
+  assert.equal(blockingCap(lines, 'sets'), null);
+});
+
+test('setter gate 2 caps sets a day, and closer gate 1 caps self-set appointments a day', () => {
+  const setter = capLines({ records: [inProgress('setter', 'gate2')], thresholds: t, counts: { ...zero, connects: 90, sets: 3 }, enforce: true, overridden: false });
+  assert.deepEqual(setter.map((line) => [line.kind, line.cap, line.blocked]), [['sets', 3, true]]);
+  const closer = capLines({ records: [inProgress('closer', 'self_sets')], thresholds: t, counts: { ...zero, self_sets: 1 }, enforce: true, overridden: false });
+  assert.deepEqual(closer.map((line) => [line.kind, line.cap, line.blocked]), [['self_sets', 1, true]]);
+  assert.match(closer[0].message, /closer gate 1: 1 of 1 self-set appointments today/);
+});
+
+test("a manager's override for the day lifts the block but still shows the cap as reached", () => {
+  const lines = capLines({ records: [inProgress('setter', 'gate1')], thresholds: t, counts: { ...zero, connects: 31 }, enforce: true, overridden: true });
+  assert.equal(lines[0].reached, true);
+  assert.equal(lines[0].blocked, false);
+  assert.equal(lines[0].overridden, true);
+  assert.match(lines[0].message, /lifted for today/);
+});
+
+test('with enforcement switched off nothing is blocked', () => {
+  const lines = capLines({ records: [inProgress('setter', 'gate1')], thresholds: t, counts: { ...zero, connects: 40 }, enforce: false, overridden: false });
+  assert.equal(lines[0].reached, true);
+  assert.equal(lines[0].blocked, false);
+  assert.match(lines[0].message, /Enforcement is switched off/);
+  assert.equal(rampCapsEnforced({}), true);
+  assert.equal(rampCapsEnforced({ 'ramp.enforce_caps': 'true' }), true);
+  assert.equal(rampCapsEnforced({ 'ramp.enforce_caps': 'false' }), false);
+});
+
+test('a cap with no figure set does not apply', () => {
+  const none = parseRampThresholds({ ...SOURCE, 'ramp.setter_gate1_connect_cap': '' });
+  assert.deepEqual(capLines({ records: [inProgress('setter', 'gate1')], thresholds: none, counts: { ...zero, connects: 99 }, enforce: true, overridden: false }), []);
+});
+
+test('the next gate follows the order of the track', () => {
+  assert.equal(nextGate('setter', 'gate1'), 'gate2');
+  assert.equal(nextGate('setter', 'fully_ramped'), null);
+  assert.equal(nextGate('closer', 'self_sets'), 'outbound_low');
+  assert.equal(nextGate('setter', 'nonsense'), null);
+});
+
+// ---------- the fully ramped deadline ----------
+
+test('days since the start are shown against the deadline, and a rep past it who is not fully ramped is flagged', () => {
+  const now = new Date('2026-03-31T12:00:00Z');
+  const started = (daysAgo: number) => new Date(now.getTime() - daysAgo * 86_400_000);
+  assert.deepEqual(deadlineStatus({ startedAt: started(45), now, zone: 'UTC', deadlineDays: 60, fullyRamped: false }), { days: 45, deadline: 60, overdue: false });
+  assert.deepEqual(deadlineStatus({ startedAt: started(60), now, zone: 'UTC', deadlineDays: 60, fullyRamped: false }), { days: 60, deadline: 60, overdue: false });
+  assert.deepEqual(deadlineStatus({ startedAt: started(61), now, zone: 'UTC', deadlineDays: 60, fullyRamped: false }), { days: 61, deadline: 60, overdue: true });
+  // Fully ramped, or no deadline set: never flagged.
+  assert.equal(deadlineStatus({ startedAt: started(200), now, zone: 'UTC', deadlineDays: 60, fullyRamped: true }).overdue, false);
+  assert.deepEqual(deadlineStatus({ startedAt: started(200), now, zone: 'UTC', deadlineDays: null, fullyRamped: false }), { days: 200, deadline: null, overdue: false });
+  assert.equal(t['ramp.setter_full_deadline_days'], 60);
 });

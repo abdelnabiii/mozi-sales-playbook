@@ -8,12 +8,13 @@ import { fail, invalid } from '@/lib/action-state';
 import { normaliseEmail, requireRole } from '@/lib/auth';
 import { cultureQuestions, offerChecklist, skillsFailCriteria, skillsScorecard } from '@/lib/content-tables';
 import { query, queryOne, withTransaction } from '@/lib/db';
+import { emailOutcomeText, inviteEmail, sendEmail } from '@/lib/email';
 import { canHire, canMarkReady, canMove, canReissueInvite, cleanSkillScores, isHttpUrl, isSource, nextStage, ROLES_APPLIED, skillsResult, STAGE_DATE_COLUMN } from '@/lib/hiring';
 import type { Stage } from '@/lib/hiring';
 import { chapter07, getApplicant, getHiringSettings, insertApplicant, PAGE_TEXT_FIELDS } from '@/lib/hiring-data';
 import { createInvite } from '@/lib/invites';
 import { getOrigin } from '@/lib/request';
-import { setSettings } from '@/lib/settings';
+import { placeholders, setSettings } from '@/lib/settings';
 
 type LinkState = ActionState<{ link?: string; linkLabel?: string } | undefined>;
 
@@ -249,7 +250,7 @@ const HireInput = z.object({
 /**
  * Complete the hire: create an invite for the applicant with the chosen role and manager, and move
  * the applicant to "hired". Top management only. The applicant is linked to the account when the
- * invite is accepted. No email is sent: the link is shown once to copy.
+ * invite is accepted. The link is emailed when email sending is configured, and shown once to copy either way.
  */
 export async function hireAction(_prev: LinkState, formData: FormData): Promise<LinkState> {
   const exec = await requireRole('exec');
@@ -279,10 +280,13 @@ export async function hireAction(_prev: LinkState, formData: FormData): Promise<
   revalidatePath(`/hiring/${applicant.id}`);
   revalidatePath('/hiring');
   revalidatePath('/admin/users');
+  const link = `${await getOrigin()}/invite/${created.token}`;
+  const to = normaliseEmail(applicant.email);
+  const sent = await sendEmail({ to, ...inviteEmail({ name: applicant.name, link, days: created.expiresInDays, company: (await placeholders()).COMPANY }) });
   return {
     ok: true,
-    message: `${reissue ? 'A new invite' : 'Hired. An invite'} was created for ${applicant.email}. Copy the link and send it yourself; it is shown only once.`,
-    data: { link: `${await getOrigin()}/invite/${created.token}`, linkLabel: `Invite link for ${applicant.name} (valid for ${created.expiresInDays} days)` },
+    message: `${reissue ? 'A new invite' : 'Hired. An invite'} was created for ${applicant.email}. ${emailOutcomeText(sent, to)} The link is shown only once.`,
+    data: { link, linkLabel: `Invite link for ${applicant.name} (valid for ${created.expiresInDays} days)` },
   };
 }
 

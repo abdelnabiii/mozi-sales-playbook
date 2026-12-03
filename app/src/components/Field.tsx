@@ -44,6 +44,7 @@ export function Field({ label, name, error, hint, children, ...input }: FieldPro
 export function CheckField({
   label,
   name,
+  id: givenId,
   value,
   defaultChecked,
   disabled,
@@ -51,12 +52,14 @@ export function CheckField({
 }: {
   label: string;
   name: string;
+  /** Only when two forms on one page use the same field name. */
+  id?: string;
   value?: string;
   defaultChecked?: boolean;
   disabled?: boolean;
   hint?: ReactNode;
 }) {
-  const id = value ? `${name}-${value}` : name;
+  const id = givenId ?? (value ? `${name}-${value}` : name);
   return (
     <div className="check">
       <input type="checkbox" id={id} name={name} value={value} defaultChecked={defaultChecked} disabled={disabled} />

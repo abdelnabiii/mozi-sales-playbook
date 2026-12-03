@@ -3,6 +3,7 @@
 // Later stages add their own script beside this one.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { cleanupE2E } from '../scripts/lib/e2e-cleanup.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -195,5 +196,7 @@ try {
   console.error(error);
 } finally {
   await browser.close();
+  // The users, leads and applicants this script created are removed, so repeated runs leave nothing behind.
+  await cleanupE2E();
 }
 process.exit(failed ? 1 : 0);

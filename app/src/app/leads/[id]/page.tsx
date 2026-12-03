@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Badge } from '@/components/Badge';
+import { AuditHistory } from '@/components/AuditHistory';
+import { Badge, TestBadge } from '@/components/Badge';
 import { LinkButton } from '@/components/Button';
 import { CallNoteForm } from '@/components/CallNoteForm';
 import { DueMessages } from '@/components/DueMessages';
@@ -7,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
 import { ReferralAskForm, ReferredLeadForm } from '@/components/ReferralForms';
 import { ScriptPanel } from '@/components/ScriptPanel';
+import { listAudit } from '@/lib/audit';
 import { requireUser } from '@/lib/auth';
 import { TEST_LABELS, QUALIFICATION_TESTS } from '@/lib/booking';
 import { cadenceStatus } from '@/lib/cadence';
@@ -15,12 +17,14 @@ import { loadLeadSequence } from '@/lib/closer-data';
 import { query } from '@/lib/db';
 import { getQualification, listAppointments, listCallNotes, listPeople, requireLead, testsOf } from '@/lib/lead-data';
 import type { AttemptChannel, AttemptOutcome, LeadSource, LeadStatus } from '@/lib/leads';
-import { CHANNEL_LABELS, MANUAL_STATUSES, OUTCOME_LABELS, SOURCE_LABELS, STATUS_LABELS, STATUS_TONES } from '@/lib/leads';
-import { canSee, hasRole, isLeader } from '@/lib/roles';
+import { CHANNEL_LABELS, MANUAL_STATUSES, OUTCOME_LABELS, SOURCE_LABELS, STATUS_LABELS, STATUS_TONES, TIER_FIELD_LABEL, tierLabel } from '@/lib/leads';
+import { blockingCap } from '@/lib/ramp';
+import { loadCapState } from '@/lib/ramp-caps';
+import { canSee, hasRole, isLeader, isRep } from '@/lib/roles';
 import { getCadence, getNumber, getTimezone } from '@/lib/settings';
 import { getMessageTemplate, HANDOVER_KEY, templateTitle } from '@/lib/templates';
 import { formatDate, formatDateTime, formatTime } from '@/lib/time';
-import { AttemptForm, BookingForm, DetailsForm, MarkSentForm, OptOutForm, QualificationForm } from './LeadForms';
+import { AttemptForm, BookingForm, DetailsForm, MarkSentForm, OptOutForm, QualificationForm, ReverseOptOutForm, TestLeadForm } from './LeadForms';
 
 export const metadata = { title: 'Lead' };
 
@@ -84,6 +88,17 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
 
   const now = new Date();
   const optedOut = lead.do_not_contact || lead.status === 'opted_out';
+
+  // Ramp caps: the signed-in rep's own, and the cap of the setter a booking here is credited to.
+  const creditedSetter = lead.setter_id ?? (hasRole(user, 'setter') ? user.id : null);
+  const [ownCaps, setterCaps, history] = await Promise.all([
+    isRep(user) ? loadCapState(user.id, zone, now) : Promise.resolve(null),
+    creditedSetter !== null && creditedSetter !== user.id ? loadCapState(creditedSetter, zone, now) : Promise.resolve(null),
+    listAudit('lead', lead.id),
+  ]);
+  const connectCap = ownCaps ? blockingCap(ownCaps.lines, 'connects') : null;
+  const setCap = blockingCap((creditedSetter === user.id ? ownCaps : setterCaps)?.lines ?? [], 'sets');
+  const selfSetCap = ownCaps && hasRole(user, 'closer') ? blockingCap(ownCaps.lines, 'self_sets') : null;
   const status = cadenceStatus({
     lead,
     attempts: attempts.rows,
@@ -195,6 +210,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           <dd>
             <Badge tone={STATUS_TONES[lead.status as LeadStatus] ?? 'neutral'}>{STATUS_LABELS[lead.status as LeadStatus] ?? lead.status}</Badge>
             {lead.do_not_contact ? <Badge tone="bad">Do not contact</Badge> : null}
+            {lead.is_test ? <TestBadge /> : null}
           </dd>
         </div>
         <div>
@@ -205,8 +221,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           </dd>
         </div>
         <div>
-          <dt>Tier</dt>
-          <dd>{lead.tier ? `Tier ${lead.tier}` : <span className="muted">Not graded</span>}</dd>
+          <dt>{TIER_FIELD_LABEL}</dt>
+          <dd>{lead.tier ? tierLabel(lead.tier) : <span className="muted">{tierLabel(null)}</span>}</dd>
         </div>
         <div>
           <dt>Setter</dt>
@@ -234,6 +250,13 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           This lead has opted out and must not be contacted. It is in no queue, and attempts, messages and bookings are switched off.
         </p>
       ) : null}
+      {lead.is_test ? (
+        <p className="notice notice-warn" role="status" data-testid="test-notice">
+          This is a test lead. Its attempts, appointments and sales are test records: they are left out of the leaderboard and of every metric,
+          dashboard, ramp gate and report.
+        </p>
+      ) : null}
+      {leader ? <TestLeadForm leadId={lead.id} isTest={lead.is_test} /> : null}
 
       <div className="split">
         <div className="split-main">
@@ -381,7 +404,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
               <h2 id="log-title" className="section-title">
                 Log attempt
               </h2>
-              <AttemptForm leadId={lead.id} conversationMinSeconds={minSeconds} />
+              <AttemptForm leadId={lead.id} conversationMinSeconds={minSeconds} connectCap={connectCap?.message ?? null} />
             </section>
           )}
 
@@ -457,6 +480,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
                   maxDays={maxDays}
                   tests={tests}
                   canOverride={leader}
+                  caps={{ setter: setCap?.message ?? null, closer: selfSetCap?.message ?? null }}
                 />
               )}
             </section>
@@ -493,15 +517,43 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             <CallNoteForm leadId={lead.id} />
           </section>
 
-          {optedOut ? null : (
+          {optedOut ? (
+            leader ? (
+              <section id="opt-out" aria-labelledby="opt-out-title">
+                <h2 id="opt-out-title" className="section-title">
+                  Reverse the opt-out
+                </h2>
+                <p className="muted">
+                  Only when the buyer has asked to be contacted again. A manager or top management does this; the reason is kept in the history below.
+                </p>
+                <ReverseOptOutForm leadId={lead.id} />
+              </section>
+            ) : (
+              <section id="opt-out" aria-labelledby="opt-out-title">
+                <h2 id="opt-out-title" className="section-title">
+                  Opted out
+                </h2>
+                <p className="muted">If the buyer asks to be contacted again, a manager or top management can reverse the opt-out here.</p>
+              </section>
+            )
+          ) : (
             <section id="opt-out" aria-labelledby="opt-out-title">
               <h2 id="opt-out-title" className="section-title">
                 Opted out or do not contact
               </h2>
-              <p className="muted">Record an opt-out the same day the buyer asks. This cannot be undone here.</p>
+              <p className="muted">Record an opt-out the same day the buyer asks. Only a manager or top management can reverse it, and only when the buyer asks to be contacted again.</p>
               <OptOutForm leadId={lead.id} />
             </section>
           )}
+
+          {history.length > 0 ? (
+            <section id="history" aria-labelledby="history-title">
+              <h2 id="history-title" className="section-title">
+                Corrections to this lead
+              </h2>
+              <AuditHistory rows={history} zone={zone} />
+            </section>
+          ) : null}
         </div>
 
         <aside className="split-side" aria-label="Playbook scripts">

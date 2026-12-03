@@ -6,7 +6,8 @@ import { renderMarkdown } from '@/lib/content';
 import type { ChecklistValues } from '@/lib/daily';
 import { checklistItems, checklistProgress, EMPTY_CHECKLIST } from '@/lib/daily';
 import { queryOne } from '@/lib/db';
-import { userDayMetrics } from '@/lib/metrics';
+import { dialSuggestionMinutes } from '@/lib/dial-time';
+import { dayRange, userDayExtras, userDayMetrics } from '@/lib/metrics';
 import { isLeader, isRep } from '@/lib/roles';
 import { getTimezone, placeholders } from '@/lib/settings';
 import { dayKey, formatDate, formatDateTime } from '@/lib/time';
@@ -27,17 +28,22 @@ export default async function DailyPage() {
   const zone = await getTimezone();
   const day = dayKey(now, zone);
 
-  const [checklist, report, counted, team] = await Promise.all([
+  const today = dayRange(day, zone);
+  const [checklist, report, counted, team, extras] = await Promise.all([
     queryOne<ChecklistValues>(`select study, role_play, call_review, exercise, dial_block from daily_checklists where user_id = $1 and day = $2`, [user.id, day]),
     queryOne<ReportRow>(
       `select calls_scheduled, calls_held, sets_made, shows, closes, referrals_asked, referrals_received,
-              notes_updated, messages_cleared, hardest_call_url, blockers, submitted_at
+              notes_updated, messages_cleared, hardest_call_url, blockers, submitted_at,
+              dial_minutes, outcome_closed, outcome_next_meeting, outcome_pipeline, outcome_opted_out
          from eod_reports where user_id = $1 and day = $2`,
       [user.id, day],
     ),
     userDayMetrics(user.id, zone, now),
     placeholders(),
+    userDayExtras(user.id, today.start, today.end),
   ]);
+  // A suggestion only: the summed length of the calls logged today. The time between calls is not logged.
+  const dialSuggestion = dialSuggestionMinutes(extras.callSeconds);
   const ticks = checklist ?? EMPTY_CHECKLIST;
   const progress = checklistProgress(ticks);
   const items = checklistItems().map((item) => ({
@@ -48,7 +54,16 @@ export default async function DailyPage() {
     optional: item.optional,
     checked: ticks[item.column],
   }));
-  const values: ReportValues = report ?? {
+  const values: ReportValues = report
+    ? {
+        ...report,
+        // A report saved before the outcome tags were on the form has none: offer the counted ones.
+        outcome_closed: report.outcome_closed ?? extras.outcomes.closed,
+        outcome_next_meeting: report.outcome_next_meeting ?? extras.outcomes.next_meeting,
+        outcome_pipeline: report.outcome_pipeline ?? extras.outcomes.pipeline,
+        outcome_opted_out: report.outcome_opted_out ?? extras.outcomes.opted_out,
+      }
+    : {
     calls_scheduled: counted.calls_scheduled,
     calls_held: counted.calls_held,
     sets_made: counted.sets_made,
@@ -60,6 +75,11 @@ export default async function DailyPage() {
     messages_cleared: null,
     hardest_call_url: null,
     blockers: null,
+    dial_minutes: dialSuggestion > 0 ? dialSuggestion : null,
+    outcome_closed: extras.outcomes.closed,
+    outcome_next_meeting: extras.outcomes.next_meeting,
+    outcome_pipeline: extras.outcomes.pipeline,
+    outcome_opted_out: extras.outcomes.opted_out,
   };
 
   return (
@@ -102,10 +122,10 @@ export default async function DailyPage() {
               </p>
             ) : (
               <p className="muted" data-testid="report-state">
-                Not submitted yet. The numbers are counted from what you logged today; correct any that are wrong.
+                Not submitted yet. The numbers are counted from what you logged today, test leads left out; correct any that are wrong.
               </p>
             )}
-            <ReportForm day={day} values={values} submitted={Boolean(report)} />
+            <ReportForm day={day} values={values} submitted={Boolean(report)} dialSuggestion={dialSuggestion} />
           </section>
         </div>
         <aside className="split-side" aria-label="Playbook">

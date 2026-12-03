@@ -20,7 +20,7 @@ function NumberCell({ row, error, decimal }: { row: { name: string; value: strin
 }
 
 /** Every target and threshold in one form. An empty target means none is set: nothing is invented. */
-export function TargetsForm({ worksheet, other, thresholds, stalled }: { worksheet: TargetRow[]; other: TargetRow[]; thresholds: ThresholdRow[]; stalled: { value: string; appDefault: number } }) {
+export function TargetsForm({ worksheet, other, thresholds, stalled, enforceCaps }: { worksheet: TargetRow[]; other: TargetRow[]; thresholds: ThresholdRow[]; stalled: { value: string; appDefault: number }; enforceCaps: boolean }) {
   const { state, onSubmit, pending } = useKeptForm(saveTargetsAction);
   const errors = state.errors ?? {};
   const targetTable = (rows: TargetRow[], caption: string, withSource: boolean) => (
@@ -86,6 +86,15 @@ export function TargetsForm({ worksheet, other, thresholds, stalled }: { workshe
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="check" data-setting="ramp.enforce_caps">
+        <input type="checkbox" id="ramp_enforce_caps" name="ramp_enforce_caps" defaultChecked={enforceCaps} />
+        <label htmlFor="ramp_enforce_caps">Enforce the ramp gate caps</label>
+        <span className="field-hint">
+          When on, a rep with an active ramp record at a gate is stopped at that gate&apos;s cap for the day: connects a day (setter gate 1), sets a day (setter
+          gate 2) and self-set appointments a day (closer gate 1). A manager or top management can lift the cap for one rep for one day. A rep with no ramp
+          record is never capped.
+        </span>
       </div>
       <h2 className="section-title">Pipeline inspection</h2>
       <div className={errors.pipeline_stalled_days ? 'field field-invalid' : 'field'}>

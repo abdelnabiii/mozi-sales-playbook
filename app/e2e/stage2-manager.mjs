@@ -6,6 +6,7 @@
 // It clears a gate, saves reviews and sets a target, so run `npm run db:seed` again before any other smoke script.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { cleanupE2E } from '../scripts/lib/e2e-cleanup.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -49,14 +50,14 @@ try {
   let oneToOneUrl = '';
   const shoutOut = `Asked for the reason behind a later slot (${stamp})`;
 
-  await step('the manager opens the team dashboard from the navigation and sees the six tiles', async () => {
+  await step('the manager opens the team dashboard from the navigation and sees the seven tiles', async () => {
     const nav = manager.getByRole('navigation', { name: 'Main' });
     await nav.getByRole('link', { name: 'Leaderboard', exact: true }).waitFor();
     assert.equal(await nav.getByRole('link', { name: 'Company', exact: true }).count(), 0);
     await nav.getByRole('link', { name: 'Team', exact: true }).click();
     await manager.waitForURL(`${BASE_URL}/team`);
     const tiles = await manager.locator('[data-tile]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-tile')));
-    assert.deepEqual(tiles, ['sets', 'show_rate', 'close_rate', 'sets_per_close', 'speed_to_lead', 'referral_share']);
+    assert.deepEqual(tiles, ['sets', 'booking_window', 'show_rate', 'close_rate', 'sets_per_close', 'speed_to_lead', 'referral_share']);
     // No target is seeded, so nothing is in the alert style yet.
     assert.equal(await manager.locator('[data-tile][data-standing="alert"]').count(), 0);
     assert.equal(await manager.locator('[data-tile-target]').first().innerText(), 'No target set');
@@ -101,10 +102,11 @@ try {
     assert.ok((await manager.locator('tr[data-report-day] td[data-differs="no"]').count()) > 0);
   });
 
-  await step('the manager marks a ramp gate cleared, and the cap is shown as guidance only', async () => {
+  await step('the manager marks a ramp gate cleared, and the cap is shown as not enforced without a ramp record', async () => {
     const gate1 = manager.locator('[data-track="setter"] [data-gate="gate1"]');
     assert.equal(await gate1.getAttribute('data-cleared'), 'no');
-    await gate1.getByTestId('cap-guidance').getByText('the lead queue does not enforce it').waitFor();
+    // The seed setter has no active ramp record, so the cap is shown and not enforced.
+    await gate1.getByTestId('cap-guidance').getByText('Not enforced for this rep: there is no active ramp record at this gate').waitFor();
     await gate1.getByLabel('Note (optional)').fill('Announced in the huddle.');
     await gate1.getByRole('button', { name: 'Mark gate cleared' }).click();
     await manager.locator('[data-track="setter"] [data-gate="gate1"][data-cleared="yes"]').waitFor();
@@ -114,7 +116,8 @@ try {
     await manager.goto(`${BASE_URL}/team/ramp`);
     const row = manager.locator(`tr[data-rep-id="${ids['Sam Setter']}"][data-track="setter"]`);
     assert.equal(await row.getAttribute('data-gate'), 'gate2');
-    await manager.getByText('The setter queue and the closer list do not limit leads by gate').waitFor();
+    await manager.getByTestId('ramp-caps-note').getByText('A rep with no ramp record is never capped').waitFor();
+    assert.match(await row.locator('[data-cell="cap"]').innerText(), /3 sets a day\s+Not enforced: no active ramp record/);
   });
 
   await step('pipeline inspection lists stalled deals and saves a review with owner and due date', async () => {
@@ -138,6 +141,28 @@ try {
     const saved = manager.locator('[data-category="no_referral_ask"] tr[data-lead-id]').filter({ hasText: 'Devon Shaw' });
     assert.equal(await saved.getAttribute('data-needs-review'), 'no');
     assert.match(await saved.getByTestId('latest-review').innerText(), new RegExp(`Next step: Call to ask for a referral \\(${stamp}\\)\\. Owner: Casey Closer\\. Due `));
+  });
+
+  await step('a follow-up whose time passed with nothing recorded is listed as missed, and leaves the list once it is recorded', async () => {
+    await manager.goto(`${BASE_URL}/team/pipeline`);
+    const missed = manager.locator('[data-category="missed_follow_up"]');
+    // The grace period is the app's own and says so.
+    await missed.getByText("The 30 minutes are this app's own allowance for a call still running.").waitFor();
+    // Seed data: Blair Henley's follow-up was due three hours ago and is still marked scheduled.
+    const row = missed.locator('tr[data-lead-id]').filter({ hasText: 'Blair Henley' });
+    assert.equal(await row.getAttribute('data-needs-review'), 'yes');
+    assert.match(await row.innerText(), /Follow-up was due /);
+    // Calls still to come are not missed, and nor is a call that was held or marked a no-show.
+    for (const name of ['Alex Winter', 'Tatum Hughes', 'Vesper Doyle', 'Devon Shaw']) assert.equal(await missed.getByText(name).count(), 0, name);
+    await row.getByRole('link', { name: 'Open the call screen' }).click();
+    await manager.waitForURL(/\/appointments\/\d+$/);
+    await manager.getByRole('heading', { name: 'Call with Blair Henley' }).waitFor();
+    await manager.getByRole('button', { name: 'Mark no-show' }).click();
+    await manager.getByTestId('appointment-facts').getByText('No-show', { exact: true }).waitFor();
+    await manager.goto(`${BASE_URL}/team/pipeline`);
+    assert.equal(await manager.locator('[data-category="missed_follow_up"] tr[data-lead-id]').filter({ hasText: 'Blair Henley' }).count(), 0);
+    // It is now a no-show with nothing logged since, which is the next thing the inspection looks for.
+    await manager.locator('[data-category="no_show"] tr[data-lead-id]').filter({ hasText: 'Blair Henley' }).waitFor();
   });
 
   await step('a scorecard is filled in by script stage and the weakest stage is worked out', async () => {
@@ -339,7 +364,8 @@ try {
 
   await step('the company dashboard shows the funnel by month for six months, and the target is cleared again', async () => {
     await expectStatus(exec, '/company', 200);
-    assert.equal(await exec.locator('[data-tile]').count(), 6);
+    // Seven tiles since the booking window tile was added.
+    assert.equal(await exec.locator('[data-tile]').count(), 7);
     assert.equal(await exec.locator('tr[data-month-metric="sets"] td').count(), 7);
     assert.ok((await exec.locator('tr[data-month-metric]').count()) >= 12);
     await exec.locator('[data-ramp-count="in-ramp"]').waitFor();
@@ -359,5 +385,7 @@ try {
   console.error(error);
 } finally {
   await browser.close();
+  // The users, leads and applicants this script created are removed, so repeated runs leave nothing behind.
+  await cleanupE2E();
 }
 process.exit(failed ? 1 : 0);

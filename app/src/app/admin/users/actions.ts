@@ -6,9 +6,11 @@ import type { ActionState } from '@/lib/action-state';
 import { fail, invalid } from '@/lib/action-state';
 import { hashToken, INVITE_DAYS, newToken, normaliseEmail, requireRole, RESET_HOURS } from '@/lib/auth';
 import { query, queryOne, withTransaction } from '@/lib/db';
+import { emailOutcomeText, inviteEmail, resetEmail, sendEmail } from '@/lib/email';
 import { createInvite, isValidManager } from '@/lib/invites';
 import { getOrigin } from '@/lib/request';
 import { ROLES } from '@/lib/roles';
+import { placeholders } from '@/lib/settings';
 
 const Roles = z.array(z.enum(ROLES)).min(1, 'Choose at least one role.');
 const OptionalId = z
@@ -27,7 +29,7 @@ const InviteInput = z.object({
   managerId: OptionalId,
 });
 
-export type InviteCreated = { link: string; email: string; expiresInDays: number };
+export type InviteCreated = { link: string; email: string; expiresInDays: number; emailStatus: 'sent' | 'not_configured' | 'failed'; emailNote: string };
 
 export async function createInviteAction(
   _prev: ActionState<InviteCreated>,
@@ -48,11 +50,14 @@ export async function createInviteAction(
   const { token } = created;
 
   revalidatePath('/admin/users');
-  // The raw token exists only in this link; only its hash is stored.
+  // The raw token exists only in this link; only its hash is stored. The link is emailed when
+  // email sending is configured; whatever happens there, it is shown once here to copy.
+  const link = `${await getOrigin()}/invite/${token}`;
+  const sent = await sendEmail({ to: email, ...inviteEmail({ name, link, days: INVITE_DAYS, company: (await placeholders()).COMPANY }) });
   return {
     ok: true,
-    message: `Invite created for ${email}. Copy the link and send it yourself; it is shown only once.`,
-    data: { link: `${await getOrigin()}/invite/${token}`, email, expiresInDays: INVITE_DAYS },
+    message: `Invite created for ${email}. The link is shown only once.`,
+    data: { link, email, expiresInDays: INVITE_DAYS, emailStatus: sent.status, emailNote: emailOutcomeText(sent, email) },
   };
 }
 
@@ -124,12 +129,12 @@ export async function setActiveAction(formData: FormData): Promise<void> {
 
 // ---------- password reset links ----------
 
-export type ResetLinkCreated = { link: string; hours: number };
+export type ResetLinkCreated = { link: string; hours: number; emailStatus: 'sent' | 'not_configured' | 'failed'; emailNote: string };
 
 /**
- * Generate a one-time link with which the person sets a new password. The app sends no
- * email: top management copies the link and passes it on. Only the token's keyed hash is
- * stored. The account is not locked: the current password works until the link is used.
+ * Generate a one-time link with which the person sets a new password. The link is emailed to
+ * the person when email sending is configured; either way it is shown once for top management to
+ * copy and pass on. Only the token's keyed hash is stored. The account is not locked: the current password works until the link is used.
  */
 export async function createResetLinkAction(
   _prev: ActionState<ResetLinkCreated>,
@@ -138,7 +143,7 @@ export async function createResetLinkAction(
   const exec = await requireRole('exec');
   const parsed = Id.safeParse(formData.get('id'));
   if (!parsed.success) return fail('That person was not found.');
-  const target = await queryOne<{ id: number; name: string; active: boolean }>('select id, name, active from users where id = $1', [parsed.data]);
+  const target = await queryOne<{ id: number; name: string; email: string; active: boolean }>('select id, name, email, active from users where id = $1', [parsed.data]);
   if (!target) return fail('That person was not found.');
   if (!target.active) return fail('This person is deactivated. Reactivate them before sending a reset link.');
 
@@ -152,9 +157,11 @@ export async function createResetLinkAction(
       [target.id, hashToken(token), RESET_HOURS, exec.id],
     );
   });
+  const link = `${await getOrigin()}/reset/${token}`;
+  const sent = await sendEmail({ to: target.email, ...resetEmail({ name: target.name, link, hours: RESET_HOURS, company: (await placeholders()).COMPANY }) });
   return {
     ok: true,
-    message: `Reset link created for ${target.name}. Copy it and pass it on yourself; it is shown only once and works once.`,
-    data: { link: `${await getOrigin()}/reset/${token}`, hours: RESET_HOURS },
+    message: `Reset link created for ${target.name}. It is shown only once and works once.`,
+    data: { link, hours: RESET_HOURS, emailStatus: sent.status, emailNote: emailOutcomeText(sent, target.email) },
   };
 }

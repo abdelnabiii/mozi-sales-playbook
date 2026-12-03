@@ -1,7 +1,8 @@
 // Ramp gates (playbook chapter 09): evaluate a rep's weekly figures against the threshold
 // settings. Pure. The thresholds default to the source team's figures (migration 005) and
 // are edited at /company/targets; an empty threshold is "not set" and can never be met.
-import { parseOptionalCount } from './settings.ts';
+import { parseBool, parseOptionalCount } from './settings.ts';
+import { dayDiff } from './time.ts';
 
 export type RampTrack = 'setter' | 'closer';
 
@@ -70,7 +71,7 @@ export type GateResult = {
   checks: GateCheck[];
   /** What is still needed, in plain words. Empty when met. */
   missing: string[];
-  /** The cap that applies while the rep is at this gate. Guidance only: nothing in the queue enforces it. */
+  /** The cap that goes with this gate. It is enforced only while the rep has an active ramp record at the gate (see capLines). */
   cap: string | null;
   /** True when the source gives no numeric test and the manager decides. */
   manual: boolean;
@@ -199,4 +200,100 @@ export function isBehind(results: readonly GateResult[], cleared: readonly strin
   if (results.length === 0) return false;
   const gate = currentGate(results[0].track, cleared);
   return results.find((result) => result.gate === gate)?.status === 'not_met';
+}
+
+// ---------- caps while in ramp ----------
+
+/** A row of `ramp_status`: `in_progress` is an active ramp record at that gate; `cleared` is a gate passed. */
+export type RampRecord = { track: string; gate: string; status: string };
+
+export const CAP_KINDS = ['connects', 'sets', 'self_sets'] as const;
+export type CapKind = (typeof CAP_KINDS)[number];
+
+/** The three caps the playbook puts on a rep in ramp, each with the gate it belongs to and the setting that holds its figure. */
+export const CAPS: Record<CapKind, { track: RampTrack; gate: GateKey; setting: RampSettingKey; what: string; gateName: string; blocks: string }> = {
+  connects: { track: 'setter', gate: 'gate1', setting: 'ramp.setter_gate1_connect_cap', what: 'connects', gateName: 'setter gate 1', blocks: 'No further connect can be logged today.' },
+  sets: { track: 'setter', gate: 'gate2', setting: 'ramp.setter_gate2_set_cap', what: 'sets', gateName: 'setter gate 2', blocks: 'No further appointment can be booked today.' },
+  self_sets: { track: 'closer', gate: 'self_sets', setting: 'ramp.closer_gate1_self_set_cap', what: 'self-set appointments', gateName: 'closer gate 1', blocks: 'No further self-set appointment can be booked today.' },
+};
+
+/** Setting `ramp.enforce_caps`: on unless it is switched off. */
+export const rampCapsEnforced = (raw: Record<string, string | undefined>): boolean => parseBool(raw['ramp.enforce_caps'], true);
+
+/** Does the person have an active ramp record at this gate: a row that is in progress, not cleared? */
+export const hasActiveRecord = (records: readonly RampRecord[], track: RampTrack, gate: string): boolean =>
+  records.some((record) => record.track === track && record.gate === gate && record.status === 'in_progress');
+
+export type CapLine = {
+  kind: CapKind;
+  cap: number;
+  /** Today's count against the cap. */
+  count: number;
+  reached: boolean;
+  /** Reached, enforcement on, and no manager override for today. */
+  blocked: boolean;
+  /** Reached, but a manager or top management has lifted the cap for today. */
+  overridden: boolean;
+  message: string;
+};
+
+/**
+ * The caps that apply to one person today. A cap applies only while the person has an active
+ * ramp record at its gate and the cap has a figure; someone with no ramp record is never capped.
+ * A cap that is reached blocks unless enforcement is switched off or a manager has lifted it for the day.
+ */
+export function capLines(input: {
+  records: readonly RampRecord[];
+  thresholds: RampThresholds;
+  counts: Record<CapKind, number>;
+  enforce: boolean;
+  overridden: boolean;
+}): CapLine[] {
+  const lines: CapLine[] = [];
+  for (const kind of CAP_KINDS) {
+    const def = CAPS[kind];
+    const cap = input.thresholds[def.setting];
+    if (cap === null || !hasActiveRecord(input.records, def.track, def.gate)) continue;
+    const count = input.counts[kind];
+    const reached = count >= cap;
+    const blocked = reached && input.enforce && !input.overridden;
+    const lifted = reached && input.enforce && input.overridden;
+    const base = `Ramp cap, ${def.gateName}: ${count} of ${cap} ${def.what} today.`;
+    const message = !reached
+      ? base
+      : blocked
+        ? `${base} The cap is reached. ${def.blocks} A manager or top management can lift the cap for today.`
+        : lifted
+          ? `${base} The cap is reached, and has been lifted for today by a manager.`
+          : `${base} The cap is reached. Enforcement is switched off, so nothing is blocked.`;
+    lines.push({ kind, cap, count, reached, blocked, overridden: lifted, message });
+  }
+  return lines;
+}
+
+/** The line that blocks this kind of action today, or null. */
+export const blockingCap = (lines: readonly CapLine[], kind: CapKind): CapLine | null => lines.find((line) => line.kind === kind && line.blocked) ?? null;
+
+// ---------- the fully ramped deadline ----------
+
+export type DeadlineStatus = {
+  /** Calendar days since the rep started, in the team's zone. */
+  days: number;
+  /** Setting `ramp.setter_full_deadline_days`; null when it is not set. */
+  deadline: number | null;
+  /** Past the deadline and not fully ramped. */
+  overdue: boolean;
+};
+
+/** Days since the start against the deadline for being fully ramped. Never overdue without a deadline or once fully ramped. */
+export function deadlineStatus(input: { startedAt: Date | string; now: Date; zone: string; deadlineDays: number | null; fullyRamped: boolean }): DeadlineStatus {
+  const days = Math.max(0, dayDiff(input.startedAt, input.now, input.zone));
+  return { days, deadline: input.deadlineDays, overdue: input.deadlineDays !== null && !input.fullyRamped && days > input.deadlineDays };
+}
+
+/** The gate after this one on its track, or null at the end. */
+export function nextGate(track: RampTrack, gate: string): GateKey | null {
+  const gates = GATES[track] as readonly GateKey[];
+  const index = gates.indexOf(gate as GateKey);
+  return index === -1 || index === gates.length - 1 ? null : gates[index + 1];
 }

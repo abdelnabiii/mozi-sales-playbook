@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
 import { Table } from '@/components/Table';
 import { requireRole } from '@/lib/auth';
+import { emailConfigured } from '@/lib/email';
 import { query } from '@/lib/db';
 import { normaliseRoles, ROLE_LABELS, roleLabels } from '@/lib/roles';
 import { getTimezone } from '@/lib/settings';
@@ -47,7 +48,7 @@ export default async function UsersPage() {
     <>
       <PageHeader
         title="People"
-        description="Invite people, set their roles and manager, and deactivate anyone who has left. The app sends no email: copy each invite link and send it yourself."
+        description={`Invite people, set their roles and manager, and deactivate anyone who has left. ${emailConfigured() ? 'Each invite link is emailed to the person, and shown once for you to copy.' : 'Email sending is not configured, so no email is sent: copy each invite link and send it yourself.'}`}
       />
       <AdminTabs current="users" />
 

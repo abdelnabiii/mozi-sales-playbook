@@ -5,6 +5,8 @@ import { z } from 'zod';
 import type { ActionState } from '@/lib/action-state';
 import { fail } from '@/lib/action-state';
 import { destroySession, login } from '@/lib/auth';
+import { callerHash } from '@/lib/public-limit';
+import { LOGIN_LIMITS } from '@/lib/rate-limits';
 
 const LoginInput = z.object({
   email: z.string().trim().min(1).max(254),
@@ -18,9 +20,9 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
   const parsed = LoginInput.safeParse({ email: formData.get('email'), password: formData.get('password') });
   if (!parsed.success) return fail(INVALID);
 
-  const result = await login(parsed.data.email, parsed.data.password);
+  const result = await login(parsed.data.email, parsed.data.password, await callerHash());
   if (!result.ok) {
-    return fail(result.reason === 'rate_limited' ? 'Too many attempts. Wait 15 minutes and try again.' : INVALID);
+    return fail(result.reason === 'rate_limited' ? `Too many attempts. Wait ${LOGIN_LIMITS.windowMinutes} minutes and try again.` : INVALID);
   }
   redirect('/');
 }

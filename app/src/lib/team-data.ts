@@ -104,6 +104,8 @@ export type RepRamp = {
   /** The first gate not yet cleared; null when the rep is through every gate of the track. */
   current: GateKey | null;
   behind: boolean;
+  /** Gates with an active ramp record (in progress, not cleared): the caps of these gates are enforced. */
+  active: string[];
 };
 
 const rampWeek = (c: FunnelCounts): RampWeek => ({
@@ -123,10 +125,10 @@ export async function loadRamp(reps: readonly Rep[], zone: string, now: Date = n
   const [cube, thresholds, cleared] = await Promise.all([
     bucketedCounts(ids, weeks),
     getRampThresholds(),
-    query<ClearedGate & { user_id: number; track: RampTrack }>(
-      `select r.user_id, r.track, r.gate, r.cleared_at, r.note, u.name as cleared_by_name
+    query<ClearedGate & { user_id: number; track: RampTrack; status: string }>(
+      `select r.user_id, r.track, r.gate, r.status, r.cleared_at, r.note, u.name as cleared_by_name
          from ramp_status r left join users u on u.id = r.cleared_by
-        where r.status = 'cleared' and r.user_id = any($1)`,
+        where r.user_id = any($1)`,
       [ids],
     ),
   ]);
@@ -137,9 +139,11 @@ export async function loadRamp(reps: readonly Rep[], zone: string, now: Date = n
       rep.id,
       tracksOf(rep).map((track) => {
         const results = track === 'setter' ? evaluateSetterRamp(figures, thresholds) : evaluateCloserRamp(figures, thresholds);
-        const mine = cleared.rows.filter((row) => row.user_id === rep.id && row.track === track);
+        const rows = cleared.rows.filter((row) => row.user_id === rep.id && row.track === track);
+        const mine = rows.filter((row) => row.status === 'cleared');
         const gates = mine.map((row) => row.gate);
-        return { track, results, cleared: mine, current: currentGate(track, gates), behind: isBehind(results, gates) };
+        const active = rows.filter((row) => row.status === 'in_progress').map((row) => row.gate);
+        return { track, results, cleared: mine, current: currentGate(track, gates), behind: isBehind(results, gates), active };
       }),
     );
   }
@@ -155,6 +159,12 @@ export async function getStalledDays(): Promise<{ days: number; isAppDefault: bo
   const set = parseOptionalCount((await getAllSettings()).pipeline_stalled_days);
   return set === null || set === 0 ? { days: STALLED_DAYS_APP_DEFAULT, isAppDefault: true } : { days: set, isAppDefault: false };
 }
+
+/**
+ * How long after its time a call with nothing recorded counts as missed. The app's own figure, not
+ * the source's: it keeps a call that is running, or has only just ended, off the list.
+ */
+export const MISSED_GRACE_MINUTES_APP_DEFAULT = 30;
 
 export const STALL_CATEGORIES = ['forgotten', 'missed_follow_up', 'no_referral_ask', 'no_show', 'handover'] as const;
 export type StallCategory = (typeof STALL_CATEGORIES)[number];
@@ -183,8 +193,10 @@ export type StalledDeal = {
 /**
  * Stalled deals for the reps given (null for everyone), by the five things chapter 10's pipeline
  * inspection looks for. Each row carries the latest review saved for the lead. One query.
+ * A missed follow-up is a call, first or follow-up, still marked scheduled more than `graceMinutes`
+ * after its time: nothing was recorded for it. Opted-out and test leads are never listed.
  */
-export async function stalledDeals(repIds: readonly number[] | null, stalledDays: number, now: Date = new Date()): Promise<StalledDeal[]> {
+export async function stalledDeals(repIds: readonly number[] | null, stalledDays: number, now: Date = new Date(), graceMinutes: number = MISSED_GRACE_MINUTES_APP_DEFAULT): Promise<StalledDeal[]> {
   const cutoff = new Date(now.getTime() - stalledDays * 24 * 60 * 60 * 1000);
   const { rows } = await query<StalledDeal>(
     `with scope as (
@@ -194,7 +206,7 @@ export async function stalledDeals(repIds: readonly number[] | null, stalledDays
                  union all select max(m.sent_at) from message_log m where m.lead_id = l.id
                  union all select max(a.held_at) from appointments a where a.lead_id = l.id) t) as last_contact_at
          from leads l
-        where not l.do_not_contact and ($1::boolean or l.setter_id = any($2) or l.closer_id = any($2))
+        where not l.do_not_contact and not l.is_test and ($1::boolean or l.setter_id = any($2) or l.closer_id = any($2))
      ),
      found as (
        select 'forgotten' as category, s.id as lead_id, null::bigint as appointment_id, coalesce(s.last_contact_at, s.created_at) as at, null::text as detail
@@ -203,7 +215,7 @@ export async function stalledDeals(repIds: readonly number[] | null, stalledDays
        union all
        select 'missed_follow_up', a.lead_id, a.id, a.scheduled_at, a.kind
          from appointments a join scope s on s.id = a.lead_id
-        where a.status = 'scheduled' and a.scheduled_at < $4
+        where a.status = 'scheduled' and a.scheduled_at < $5
        union all
        select 'no_referral_ask', s.id, null, (select max(x.closed_at) from sales x where x.lead_id = s.id), null
          from scope s
@@ -236,7 +248,7 @@ export async function stalledDeals(repIds: readonly number[] | null, stalledDays
        left join users ou on ou.id = pr.owner_id
       order by f.category, f.at nulls last
       limit 400`,
-    [repIds === null, repIds ?? [], cutoff, now],
+    [repIds === null, repIds ?? [], cutoff, now, new Date(now.getTime() - graceMinutes * 60_000)],
   );
   return rows;
 }
@@ -267,7 +279,7 @@ export async function reviewQueue(repIds: readonly number[] | null): Promise<Rev
      union all
      select 'appointment', a.closer_id, u.name, a.recording_url, a.id, l.name, coalesce(a.held_at, a.scheduled_at)::date::text
        from appointments a join users u on u.id = a.closer_id join leads l on l.id = a.lead_id
-      where a.recording_url is not null and ($1::boolean or a.closer_id = any($2))
+      where a.recording_url is not null and not l.is_test and ($1::boolean or a.closer_id = any($2))
         and not exists (select 1 from scorecards s where s.appointment_id = a.id)
       order by day desc
       limit 200`,

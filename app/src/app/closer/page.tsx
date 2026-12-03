@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Badge } from '@/components/Badge';
+import { ActionForm } from '@/components/ActionForm';
+import { Badge, TestBadge } from '@/components/Badge';
 import { LinkButton } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
@@ -9,13 +10,18 @@ import { KIND_LABELS } from '@/lib/appointments';
 import { requireRole } from '@/lib/auth';
 import type { BoardRow } from '@/lib/closer-data';
 import { loadCloserBoard } from '@/lib/closer-data';
+import { CLOSER_POOL_IDLE_HOURS_APP_DEFAULT, parseCloserPool } from '@/lib/closer-pool';
+import { countCloserPool } from '@/lib/closer-pool-data';
 import { query } from '@/lib/db';
 import { userDayMetrics } from '@/lib/metrics';
 import type { PriorityGroup } from '@/lib/priority';
 import { GROUP_LABELS, PRIORITY_GROUPS } from '@/lib/priority';
 import { hasRole, isExec, isLeader } from '@/lib/roles';
-import { getNumber, getTimezone } from '@/lib/settings';
+import { loadCapState } from '@/lib/ramp-caps';
+import { getAllSettings, getNumber, getTimezone } from '@/lib/settings';
 import { dayDiff, formatDateTime } from '@/lib/time';
+import { saveCloserPoolAction } from './actions';
+import { TakeFromPool } from './TakeFromPool';
 
 export const metadata = { title: 'Closer list' };
 
@@ -75,11 +81,17 @@ export default async function CloserPage({
     );
   }
 
-  const [board, counters, cap] = await Promise.all([
+  const [board, counters, cap, settings, caps] = await Promise.all([
     loadCloserBoard(viewing.id, zone, now),
     userDayMetrics(viewing.id, zone, now),
     getNumber('closer_max_scheduled_per_day'),
+    getAllSettings(),
+    loadCapState(viewing.id, zone, now),
   ]);
+  const pool = parseCloserPool(settings);
+  const poolWaiting = pool.enabled ? await countCloserPool(pool.idleHours, now) : 0;
+  const selfSetCaps = caps.lines.filter((line) => line.kind === 'self_sets');
+  const idleNote = pool.idleIsAppDefault ? `${pool.idleHours} hours, this app's own default: the source gives no figure` : `${pool.idleHours} hours, the team's own setting`;
   const overCap = counters.calls_scheduled > cap;
 
   const lastContact = (row: BoardRow) => {
@@ -100,7 +112,7 @@ export default async function CloserPage({
       return (
         <tr key={`${group}-${row.lead.id}`} data-lead-id={row.lead.id} data-appointment-id={a?.id}>
           <td>
-            <Link href={`/leads/${row.lead.id}`}>{row.lead.name}</Link>
+            <Link href={`/leads/${row.lead.id}`}>{row.lead.name}</Link> {row.lead.is_test ? <TestBadge /> : null}
             {row.lead.company ? <div className="muted">{row.lead.company}</div> : null}
           </td>
           <td data-cell="due">
@@ -176,6 +188,12 @@ export default async function CloserPage({
         </p>
       ) : null}
 
+      {selfSetCaps.map((line) => (
+        <p key={line.kind} className={line.blocked ? 'notice notice-bad' : line.reached ? 'notice notice-warn' : 'muted counter-note'} role={line.reached ? 'status' : undefined} data-testid={`cap-${line.kind}`} data-cap-blocked={line.blocked ? 'yes' : 'no'}>
+          {line.message}
+        </p>
+      ))}
+
       <div className="split">
         <div className="split-main">
           {PRIORITY_GROUPS.map((group) => {
@@ -192,6 +210,42 @@ export default async function CloserPage({
                     {rows(group, entries)}
                   </Table>
                 )}
+                {group === 'block_unbooked' ? (
+                  <div data-testid="closer-pool">
+                    <h3>Closer lead pool</h3>
+                    {pool.enabled ? (
+                      <>
+                        <p className="muted">
+                          Opted-in leads with no closer and no appointment, ever, that no setter has worked in the last {idleNote}. Taking one makes you
+                          its closer and adds it to this list.
+                        </p>
+                        {own && isCloser ? <TakeFromPool waiting={poolWaiting} /> : <p className="muted" data-testid="closer-pool-count">{poolWaiting} {poolWaiting === 1 ? 'lead is' : 'leads are'} waiting in the pool.</p>}
+                      </>
+                    ) : (
+                      <p className="muted" data-testid="closer-pool-off">The closer lead pool is switched off. A manager or top management can switch it on below.</p>
+                    )}
+                    {leader ? (
+                      <details className="panel">
+                        <summary>Closer lead pool settings</summary>
+                        <div className="panel-body">
+                          <ActionForm action={saveCloserPoolAction} submitLabel="Save pool settings" name="closer-pool-settings" className="form">
+                            <div className="check">
+                              <input type="checkbox" id="closer_pool_enabled" name="closer_pool_enabled" defaultChecked={pool.enabled} />
+                              <label htmlFor="closer_pool_enabled">Closers can take leads from the pool</label>
+                            </div>
+                            <div className="field">
+                              <label htmlFor="closer_pool_idle_hours">Hours without setter activity before a closer may take a lead</label>
+                              <input id="closer_pool_idle_hours" name="closer_pool_idle_hours" className="small-input" inputMode="numeric" maxLength={4} defaultValue={settings.closer_pool_idle_hours ?? ''} />
+                              <p className="field-hint">
+                                Empty means {CLOSER_POOL_IDLE_HOURS_APP_DEFAULT} hours. <span className="app-figure">{"this app's own default, not the source's"}</span>
+                              </p>
+                            </div>
+                          </ActionForm>
+                        </div>
+                      </details>
+                    ) : null}
+                  </div>
+                ) : null}
                 {group === 'p1_buyer' ? (
                   <ScriptPanel chapter="06" heading="Wordings for the ask" title="Pull forward: wordings for the ask" values={{ 'CLOSER NAME': viewing.name }} />
                 ) : null}

@@ -1,12 +1,15 @@
 // Lead intake: a web form or an advertising tool posts a new opt-in here.
 //   POST /api/intake?token=...   (JSON, form-encoded or multipart fields)
 // No session: the token in the address is the credential (Admin, Settings shows it).
+// Calls are limited per token and client address; over the limit the answer is 429 with Retry-After.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { withTransaction } from '@/lib/db';
 import { findDuplicateLead, insertLead, lockLeadInserts } from '@/lib/lead-data';
 import { cleanEmail, isValidEmail, isValidPhone } from '@/lib/leads';
-import { getIntakeToken } from '@/lib/settings';
+import { intakeCallerHash, intakeWindows, recordAttempt } from '@/lib/public-limit';
+import { clientAddress, intakeDecision, parseIntakeLimits } from '@/lib/rate-limits';
+import { getAllSettings, getIntakeToken } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,6 +99,19 @@ const IntakeInput = z.object({
 export async function POST(request: Request): Promise<Response> {
   const token = new URL(request.url).searchParams.get('token') ?? '';
   if (!tokenMatches(token, await getIntakeToken())) return json(401, { error: 'Invalid token.' });
+
+  // The limit is per token and client address, counted in the database so it holds across server
+  // instances. Every call with a valid token counts, whatever its body. Only a keyed hash is stored.
+  const callerKey = intakeCallerHash(token, clientAddress(request.headers.get('x-forwarded-for')));
+  const [windows, settings] = await Promise.all([intakeWindows(callerKey), getAllSettings()]);
+  const decision = intakeDecision({ ...windows, limits: parseIntakeLimits(settings), now: new Date() });
+  if (!decision.allowed) {
+    return Response.json(
+      { error: 'Too many requests. Try again later.', retry_after_seconds: decision.retryAfterSeconds },
+      { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(decision.retryAfterSeconds) } },
+    );
+  }
+  await recordAttempt('intake', callerKey, null, true);
 
   const body = await readBody(request);
   if (body === null) return json(413, { error: 'The request body is too large.' });

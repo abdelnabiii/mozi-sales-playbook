@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AuditHistory } from '@/components/AuditHistory';
 import { Badge } from '@/components/Badge';
 import { LinkButton } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
@@ -9,22 +10,25 @@ import { PeriodSwitch } from '@/components/PeriodSwitch';
 import { Sparkline } from '@/components/Sparkline';
 import { Table } from '@/components/Table';
 import { TeamTabs } from '@/components/TeamTabs';
+import { listAudit } from '@/lib/audit';
 import { requireUser } from '@/lib/auth';
 import { rampGateRows } from '@/lib/content-tables';
 import type { ChecklistValues } from '@/lib/daily';
 import { CHECKLIST_COLUMNS, checklistProgress } from '@/lib/daily';
 import { query } from '@/lib/db';
+import { averageDialMinutes, formatDialTime } from '@/lib/dial-time';
 import { diagnose } from '@/lib/diagnosis';
 import type { FunnelCounts, MetricKey } from '@/lib/funnel';
 import { CLOSER_FUNNEL, formatMetric, METRICS, metricValue, reportDifference, SETTER_FUNNEL, teamAverage } from '@/lib/funnel';
-import { isPeriod, lastDays, lastWeeks, PERIOD_LABELS, periodRange } from '@/lib/periods';
+import { addMonthsToKey, isPeriod, lastDays, lastMonths, lastWeeks, PERIOD_LABELS, periodRange } from '@/lib/periods';
+import { getCapOverride, loadCapState } from '@/lib/ramp-caps';
 import { canSee, isLeader, roleLabels } from '@/lib/roles';
 import { getTimezone, placeholders } from '@/lib/settings';
 import { chapterMarkdown, getTargets, loadRamp, repTargets, requireRep, tracksOf } from '@/lib/team-data';
-import { bucketedCounts } from '@/lib/team-metrics';
-import { formatDate } from '@/lib/time';
-import { reopenGateAction } from '../actions';
-import { ClearGateForm } from '../TeamForms';
+import { bucketedCounts, reportedDialMinutes } from '@/lib/team-metrics';
+import { dayKey, formatDate, formatTime } from '@/lib/time';
+import { reopenGateAction, startGateAction } from '../actions';
+import { CapOverrideForm, ClearGateForm } from '../TeamForms';
 
 export const metadata = { title: 'Rep' };
 
@@ -42,7 +46,7 @@ const REPORT_FIELDS = [
   ['referrals_received', 'referrals_received', 'Referrals received'],
 ] as const;
 
-type ReportRow = { day: string; hardest_call_url: string | null; blockers: string | null } & Record<(typeof REPORT_FIELDS)[number][0], number>;
+type ReportRow = { day: string; hardest_call_url: string | null; blockers: string | null; dial_minutes: number | null } & Record<(typeof REPORT_FIELDS)[number][0], number>;
 type ChecklistRow = ChecklistValues & { day: string };
 
 export default async function RepPage({ params, searchParams }: { params: Promise<{ userId: string }>; searchParams: Promise<{ period?: string }> }) {
@@ -63,7 +67,9 @@ export default async function RepPage({ params, searchParams }: { params: Promis
     [rep.manager_id],
   );
   const peerIds = [...new Set([rep.id, ...peers.rows.map((row) => row.id)])];
-  const [periodCube, weekCube, dayCube, targets, ramps, team, scorecards, meetings, reports, checklists] = await Promise.all([
+  const dialMonths = lastMonths(now, zone, 2);
+  const today = dayKey(now, zone);
+  const [periodCube, weekCube, dayCube, targets, ramps, team, scorecards, meetings, reports, checklists, dial, caps, override, capHistory] = await Promise.all([
     bucketedCounts(peerIds, [period]),
     bucketedCounts([rep.id], weeks),
     bucketedCounts([rep.id], days),
@@ -80,7 +86,7 @@ export default async function RepPage({ params, searchParams }: { params: Promis
       [rep.id],
     ),
     query<ReportRow>(
-      `select day::text as day, calls_scheduled, calls_held, sets_made, shows, closes, referrals_asked, referrals_received, hardest_call_url, blockers
+      `select day::text as day, calls_scheduled, calls_held, sets_made, shows, closes, referrals_asked, referrals_received, hardest_call_url, blockers, dial_minutes
          from eod_reports where user_id = $1 and day >= $2 order by day desc`,
       [rep.id, days[0].key],
     ),
@@ -88,7 +94,13 @@ export default async function RepPage({ params, searchParams }: { params: Promis
       `select day::text as day, study, role_play, call_review, exercise, dial_block from daily_checklists where user_id = $1 and day >= $2`,
       [rep.id, days[0].key],
     ),
+    reportedDialMinutes(rep.id, dialMonths.map((month) => ({ fromDay: `${month.key}-01`, toDay: addMonthsToKey(`${month.key}-01`, 1) }))),
+    loadCapState(rep.id, zone, now),
+    getCapOverride(rep.id, today),
+    listAudit('user', rep.id, 10),
   ]);
+  // Dial time is what the rep typed on their end-of-day reports, averaged over the days that carry a figure.
+  const dialAverages = dial.map(averageDialMinutes);
   const counts = periodCube.get(rep.id, 0);
   const chapter11 = chapterMarkdown('11');
   const chapter09 = chapterMarkdown('09');
@@ -234,7 +246,7 @@ export default async function RepPage({ params, searchParams }: { params: Promis
 
       <section aria-labelledby="ramp-title" id="ramp">
         <h2 id="ramp-title" className="section-title">Ramp gates</h2>
-        <p className="muted">Figures are from the last completed week (closer gate 1 looks at consecutive weeks). A gate is cleared only when the manager marks it.</p>
+        <p className="muted">Figures are from the last completed week (closer gate 1 looks at consecutive weeks). A gate is cleared only when the manager marks it. A cap is enforced only while the rep has an active ramp record at its gate; a rep with no ramp record is never capped.</p>
         {(ramps.get(rep.id) ?? []).some((ramp) => ramp.behind) ? (
           <p className="notice notice-warn" data-testid="behind-gate">
             Behind the current gate on the last completed week. The playbook&apos;s next step is a two-week coaching plan with clear targets.{' '}
@@ -243,6 +255,29 @@ export default async function RepPage({ params, searchParams }: { params: Promis
         ) : canManage ? (
           <p className="muted"><Link href={`/team/coaching/new?rep=${rep.id}`}>Start a two-week coaching plan</Link> if this rep falls a week behind a gate or a target.</p>
         ) : null}
+        {caps.lines.length > 0 ? (
+          <div className="panel" data-testid="ramp-caps">
+            <div className="panel-body">
+              <h3>Caps today</h3>
+              <ul>
+                {caps.lines.map((line) => (
+                  <li key={line.kind} data-cap={line.kind} data-cap-blocked={line.blocked ? 'yes' : 'no'}>
+                    {line.message}
+                  </li>
+                ))}
+              </ul>
+              {!caps.enforce ? <p className="muted">Enforcement is switched off for the whole team (Company, Targets).</p> : null}
+              {override ? (
+                <p className="notice notice-warn" data-testid="cap-override">
+                  The caps are lifted for today{override.granted_by_name ? ` by ${override.granted_by_name}` : ''} at {formatTime(override.created_at, zone)}
+                  {override.reason ? `: ${override.reason}` : '.'}
+                </p>
+              ) : canManage && caps.enforce ? (
+                <CapOverrideForm repId={rep.id} />
+              ) : null}
+            </div>
+          </div>
+        ) : null}
         {(ramps.get(rep.id) ?? []).map((ramp) => (
           <div key={ramp.track}>
             <h3>{ramp.track === 'setter' ? 'Setter' : 'Closer'} ramp</h3>
@@ -250,7 +285,7 @@ export default async function RepPage({ params, searchParams }: { params: Promis
               ramp={ramp}
               rows={rampGateRows(chapter09, ramp.track)}
               zone={zone}
-              action={(gate, cleared) =>
+              action={(gate, cleared, record) =>
                 !canManage ? null : cleared ? (
                   <form action={reopenGateAction}>
                     <input type="hidden" name="rep_id" value={rep.id} />
@@ -259,12 +294,30 @@ export default async function RepPage({ params, searchParams }: { params: Promis
                     <button type="submit" className="link-button">Undo: mark not cleared</button>
                   </form>
                 ) : (
-                  <ClearGateForm repId={rep.id} track={ramp.track} gate={gate} />
+                  <>
+                    {record.capped ? (
+                      <form action={record.active ? reopenGateAction : startGateAction} data-form={`${record.active ? 'end' : 'start'}-${ramp.track}-${gate}`}>
+                        <input type="hidden" name="rep_id" value={rep.id} />
+                        <input type="hidden" name="track" value={ramp.track} />
+                        <input type="hidden" name="gate" value={gate} />
+                        <button type="submit" className="link-button">
+                          {record.active ? 'End the ramp record at this gate (the cap stops)' : 'Start the ramp record at this gate (the cap is enforced)'}
+                        </button>
+                      </form>
+                    ) : null}
+                    <ClearGateForm repId={rep.id} track={ramp.track} gate={gate} />
+                  </>
                 )
               }
             />
           </div>
         ))}
+        {capHistory.length > 0 ? (
+          <>
+            <h3>Cap overrides</h3>
+            <AuditHistory rows={capHistory} zone={zone} />
+          </>
+        ) : null}
       </section>
 
       <section aria-labelledby="scorecards-title">
@@ -307,11 +360,26 @@ export default async function RepPage({ params, searchParams }: { params: Promis
 
       <section aria-labelledby="reports-title">
         <h2 id="reports-title" className="section-title">End-of-day reports, last 14 days</h2>
+        <dl className="tiles" aria-label="Reported dial time" data-testid="dial-time">
+          {dialMonths.map((month, i) => (
+            <div className="tile" key={month.key} data-dial-month={month.key}>
+              <dt>Dial time a day, {i === dialMonths.length - 1 ? 'this month' : 'last month'}</dt>
+              <dd className="tile-value">{formatDialTime(dialAverages[i].minutes)}</dd>
+              <dd className="tile-line">
+                {dialAverages[i].days === 0 ? 'No report carries a dial-time figure.' : `Average over ${dialAverages[i].days} reported ${dialAverages[i].days === 1 ? 'day' : 'days'}.`}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="muted">
+          Dial time is the figure the rep types on the end-of-day report. The app cannot measure it, because the time between calls is not logged; it is
+          averaged over the working days that reported one.
+        </p>
         <p className="muted">Each cell shows the number the rep reported, then the number counted from the records. A highlighted cell is one where the two differ.</p>
         {reports.rows.length === 0 ? (
           <EmptyState title="No reports in the last 14 days" />
         ) : (
-          <Table head={['Day', ...REPORT_FIELDS.map(([, , label]) => label), 'Hardest call', 'Blockers']}>
+          <Table head={['Day', ...REPORT_FIELDS.map(([, , label]) => label), 'Dial minutes (reported)', 'Hardest call', 'Blockers']}>
             {reports.rows.map((row) => {
               const counted = dayCube.get(rep.id, dayIndex.get(row.day) ?? -1);
               return (
@@ -325,6 +393,7 @@ export default async function RepPage({ params, searchParams }: { params: Promis
                       </td>
                     );
                   })}
+                  <td className="num" data-dial-minutes>{row.dial_minutes ?? ''}</td>
                   <td>{row.hardest_call_url ? <a href={row.hardest_call_url} rel="noreferrer noopener" target="_blank">Open</a> : null}</td>
                   <td>{row.blockers}</td>
                 </tr>

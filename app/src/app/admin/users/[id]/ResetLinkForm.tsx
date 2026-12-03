@@ -15,6 +15,11 @@ export function ResetLinkForm({ userId, disabled }: { userId: number; disabled: 
   return (
     <form action={action} className="form form-wide">
       <FormMessage state={state} />
+      {state.ok && state.data ? (
+        <p className={state.data.emailStatus === 'failed' ? 'notice notice-warn' : 'muted'} role="status" data-testid="email-status" data-email-status={state.data.emailStatus}>
+          {state.data.emailNote}
+        </p>
+      ) : null}
       {state.ok && state.data ? <CopyField id="reset-link" label={`Reset link (valid for ${state.data.hours} hours, works once)`} value={state.data.link} /> : null}
       <input type="hidden" name="id" value={userId} />
       <div>

@@ -31,6 +31,10 @@ export type AppointmentFull = AppointmentOwnership & {
   confirmed_at: Date | null;
   held_at: Date | null;
   outcome_at: Date | null;
+  /** When the status was first recorded (migration 007); null for calls recorded before it. */
+  status_at: Date | null;
+  /** For a follow-up: the held call whose "next meeting" outcome booked it. */
+  created_from_id: number | null;
   decision_makers_confirmed: boolean;
   status: string;
   outcome: string | null;
@@ -44,7 +48,7 @@ export type AppointmentFull = AppointmentOwnership & {
 
 const APPOINTMENT_SELECT = `
   select a.id, a.lead_id, a.setter_id, a.closer_id, a.kind, a.booked_by, a.scheduled_at, a.booked_at, a.confirmed_at,
-         a.held_at, a.outcome_at, a.decision_makers_confirmed, a.status, a.outcome, a.offer_made, a.recording_url,
+         a.held_at, a.outcome_at, a.status_at, a.created_from_id, a.decision_makers_confirmed, a.status, a.outcome, a.offer_made, a.recording_url,
          c.name as closer_name, s.name as setter_name, c.manager_id as closer_manager_id, s.manager_id as setter_manager_id
     from appointments a
     left join users c on c.id = a.closer_id
@@ -103,7 +107,7 @@ export async function loadLeadSequence(
 
 // ---------- the priority list ----------
 
-export type BoardLead = PriorityLead & { name: string; company: string | null; phone: string | null; source: string };
+export type BoardLead = PriorityLead & { name: string; company: string | null; phone: string | null; source: string; is_test: boolean };
 export type BoardAppointment = PriorityAppointment & SeqLeadAppointment & { confirmed_at: Date | null; booked_at: Date };
 export type BoardRow = PriorityEntry<BoardLead, BoardAppointment> & { due: SequenceStatus };
 export type CloserBoard = { groups: Record<PriorityGroup, BoardRow[]>; pipelineDays: number; reengageAfterDays: number };
@@ -116,7 +120,7 @@ export async function loadCloserBoard(closerId: number, zone: string, now: Date 
     getSequenceSettings(),
   ]);
   const leads = await query<BoardLead>(
-    `select l.id, l.name, l.company, l.phone, l.source, l.status, l.do_not_contact, l.closer_id, l.setter_id,
+    `select l.id, l.name, l.company, l.phone, l.source, l.status, l.do_not_contact, l.is_test, l.closer_id, l.setter_id,
             l.opted_in_at, l.created_at,
             greatest(
               (select max(at) from contact_attempts where lead_id = l.id),

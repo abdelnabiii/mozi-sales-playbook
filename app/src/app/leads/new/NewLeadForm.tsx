@@ -1,11 +1,11 @@
 'use client';
 
 import { useActionState, useRef, useState } from 'react';
-import { Field } from '@/components/Field';
+import { CheckField, Field } from '@/components/Field';
 import { FormMessage } from '@/components/FormMessage';
 import { SubmitButton } from '@/components/SubmitButton';
 import { initialState } from '@/lib/action-state';
-import { STATUS_LABELS, TIERS } from '@/lib/leads';
+import { NO_TIER_LABEL, STATUS_LABELS, TIER_FIELD_LABEL, tierLabel, TIERS } from '@/lib/leads';
 import type { LeadStatus } from '@/lib/leads';
 import type { Referrer } from './actions';
 import { createLeadAction, searchReferrersAction } from './actions';
@@ -120,12 +120,12 @@ export function NewLeadForm({
           </select>
         </Field>
         <Field label="Source detail" name="source_detail" maxLength={200} error={errors.source_detail} hint="For example the campaign, the list or the event." />
-        <Field label="Tier" name="tier" error={errors.tier}>
+        <Field label={TIER_FIELD_LABEL} name="tier" error={errors.tier}>
           <select id="tier" name="tier" defaultValue="">
-            <option value="">Not graded</option>
+            <option value="">{NO_TIER_LABEL}</option>
             {TIERS.map((tier) => (
               <option key={tier} value={tier}>
-                Tier {tier}
+                {tierLabel(tier)}
               </option>
             ))}
           </select>
@@ -147,6 +147,11 @@ export function NewLeadForm({
       <Field label="Notes" name="notes" error={errors.notes}>
         <textarea id="notes" name="notes" maxLength={4000} rows={3} />
       </Field>
+      <CheckField
+        label="Test lead"
+        name="isTest"
+        hint="For practice or a demonstration. A test lead carries a Test badge, never appears on the leaderboard, and its calls, appointments and sales are left out of every metric."
+      />
       <div>
         <SubmitButton pendingLabel="Adding">Add lead</SubmitButton>
       </div>

@@ -112,6 +112,25 @@ export async function regenerateIntakeTokenAction(): Promise<void> {
   revalidatePath('/admin/settings');
 }
 
+/** The intake limit per token and client address. Empty means the app's own default. Top management only. */
+export async function saveIntakeLimitsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireRole('exec');
+  const errors: Record<string, string> = {};
+  const settings: Record<string, string> = {};
+  for (const [field, key, label] of [
+    ['intake_limit_per_minute', 'intake.limit_per_minute', 'Calls in one minute'],
+    ['intake_limit_per_hour', 'intake.limit_per_hour', 'Calls in one hour'],
+  ] as const) {
+    const value = String(formData.get(field) ?? '').trim();
+    if (!/^\d{0,6}$/.test(value) || value === '0') errors[field] = `${label}: enter a whole number of 1 or more, or leave it empty.`;
+    settings[key] = value;
+  }
+  if (Object.keys(errors).length > 0) return fail('Check the highlighted fields.', errors);
+  await setSettings(settings);
+  revalidatePath('/admin/settings');
+  return { ok: true, message: 'Intake limits saved.' };
+}
+
 // ---------- closer rules ----------
 
 const optionalWhole = (label: string, max: number) =>

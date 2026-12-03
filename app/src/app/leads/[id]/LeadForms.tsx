@@ -8,7 +8,7 @@ import { initialState } from '@/lib/action-state';
 import type { QualificationTests } from '@/lib/booking';
 import { QUALIFICATION_TESTS, TEST_LABELS, validateBooking } from '@/lib/booking';
 import type { AttemptChannel } from '@/lib/leads';
-import { ATTEMPT_CHANNELS, CHANNEL_LABELS, OUTCOME_LABELS, OUTCOMES_BY_CHANNEL, STATUS_LABELS, TIERS } from '@/lib/leads';
+import { ATTEMPT_CHANNELS, CHANNEL_LABELS, NO_TIER_LABEL, OUTCOME_LABELS, OUTCOMES_BY_CHANNEL, STATUS_LABELS, TIER_FIELD_LABEL, tierLabel, TIERS } from '@/lib/leads';
 import type { LeadStatus } from '@/lib/leads';
 import { zonedToUtc } from '@/lib/time';
 import {
@@ -16,7 +16,9 @@ import {
   logAttemptAction,
   markMessageSentAction,
   optOutAction,
+  reverseOptOutAction,
   saveQualificationAction,
+  setTestLeadAction,
   updateLeadAction,
 } from './actions';
 
@@ -61,12 +63,12 @@ export function DetailsForm({
         <Field label="Email" name="email" type="email" defaultValue={lead.email ?? ''} maxLength={254} error={errors.email} />
         <Field label="Phone" name="phone" type="tel" defaultValue={lead.phone ?? ''} maxLength={40} error={errors.phone} />
         <Field label="Source detail" name="source_detail" defaultValue={lead.source_detail ?? ''} maxLength={200} error={errors.source_detail} />
-        <Field label="Tier" name="tier" error={errors.tier}>
+        <Field label={TIER_FIELD_LABEL} name="tier" error={errors.tier}>
           <select id="tier" name="tier" defaultValue={lead.tier ?? ''}>
-            <option value="">Not graded</option>
+            <option value="">{NO_TIER_LABEL}</option>
             {TIERS.map((tier) => (
               <option key={tier} value={tier}>
-                Tier {tier}
+                {tierLabel(tier)}
               </option>
             ))}
           </select>
@@ -117,14 +119,28 @@ export function DetailsForm({
 
 // ---------- log attempt ----------
 
-export function AttemptForm({ leadId, conversationMinSeconds }: { leadId: number; conversationMinSeconds: number }) {
+export function AttemptForm({
+  leadId,
+  conversationMinSeconds,
+  connectCap,
+}: {
+  leadId: number;
+  conversationMinSeconds: number;
+  /** Set when the signed-in rep's ramp cap on connects is reached today: a call that connected cannot be logged. */
+  connectCap?: string | null;
+}) {
   const [state, action] = useActionState(logAttemptAction, initialState);
   const [channel, setChannel] = useState<AttemptChannel>('call');
   const errors = state.errors ?? {};
   const outcomes = OUTCOMES_BY_CHANNEL[channel];
   return (
-    <form action={action} className="form form-wide">
+    <form action={action} className="form form-wide" data-form="attempt" onReset={() => setChannel('call')}>
       <FormMessage state={state} />
+      {connectCap ? (
+        <p className="notice notice-bad" role="status" data-testid="cap-connects">
+          {connectCap} A dial that did not connect, a message or an opt-out can still be logged.
+        </p>
+      ) : null}
       <input type="hidden" name="leadId" value={leadId} />
       <div className="form-grid">
         <Field label="Channel" name="channel" error={errors.channel}>
@@ -236,6 +252,7 @@ export function BookingForm({
   maxDays,
   tests,
   canOverride,
+  caps,
 }: {
   leadId: number;
   closers: Person[];
@@ -245,8 +262,12 @@ export function BookingForm({
   maxDays: number;
   tests: QualificationTests | null;
   canOverride: boolean;
+  /** Set when a ramp cap blocks a booking today: for a booking credited to the setter, and for a closer's own booking. */
+  caps?: { setter: string | null; closer: string | null };
 }) {
   const [state, action] = useActionState(bookAppointmentAction, initialState);
+  const [bookedBy, setBookedBy] = useState<'setter' | 'buyer' | 'closer'>(defaultBookedBy);
+  const capMessage = bookedBy === 'setter' ? (caps?.setter ?? null) : bookedBy === 'closer' ? (caps?.closer ?? null) : null;
   const [when, setWhen] = useState('');
   const [decisionMakers, setDecisionMakers] = useState(false);
   const [override, setOverride] = useState(false);
@@ -272,8 +293,15 @@ export function BookingForm({
   const timeErrors = check?.errors.filter((issue) => !['tests_unknown', 'budget_no'].includes(issue.code)) ?? [];
   const beyondWindow = check?.daysOut != null && check.daysOut > maxDays;
 
+  // React resets a form after its action runs: a select goes back to its first option and a tick box
+  // is cleared, whatever the state says. The state follows, so what is on screen is what will be sent.
+  const onReset = () => {
+    setBookedBy(defaultBookedBy);
+    setDecisionMakers(false);
+    setOverride(false);
+  };
   return (
-    <form action={action} className="form form-wide">
+    <form action={action} className="form form-wide" onReset={onReset}>
       <FormMessage state={state} />
       <input type="hidden" name="leadId" value={leadId} />
       <div className="form-grid">
@@ -303,7 +331,8 @@ export function BookingForm({
           />
         </Field>
         <Field label="Booked by" name="bookedBy" error={errors.bookedBy}>
-          <select id="bookedBy" name="bookedBy" defaultValue={defaultBookedBy}>
+          {/* Uncontrolled, so a form reset puts it back on its default; the state only mirrors it for the cap notice. */}
+          <select id="bookedBy" name="bookedBy" defaultValue={defaultBookedBy} onChange={(event) => setBookedBy(event.target.value as 'setter' | 'buyer' | 'closer')}>
             <option value="setter">Setter</option>
             <option value="buyer">Buyer (booked it themselves)</option>
             <option value="closer">Closer</option>
@@ -350,8 +379,15 @@ export function BookingForm({
           {errors.qualification}
         </p>
       ) : null}
+      {capMessage ? (
+        <p className="notice notice-bad" role="status" data-testid="cap-booking">
+          {capMessage}
+        </p>
+      ) : null}
       <div>
-        <SubmitButton pendingLabel="Booking">Book appointment</SubmitButton>
+        <SubmitButton pendingLabel="Booking" disabled={Boolean(capMessage)}>
+          Book appointment
+        </SubmitButton>
       </div>
     </form>
   );
@@ -407,6 +443,54 @@ export function OptOutForm({ leadId }: { leadId: number }) {
       <div>
         <SubmitButton variant="danger">Mark opted out</SubmitButton>
       </div>
+    </form>
+  );
+}
+
+// ---------- reversing an opt-out ----------
+
+/** A manager or top management reverses an opt-out, with a reason and a confirmation. */
+export function ReverseOptOutForm({ leadId }: { leadId: number }) {
+  const [state, action] = useActionState(reverseOptOutAction, initialState);
+  const errors = state.errors ?? {};
+  return (
+    <form action={action} className="form" data-form="reverse-opt-out">
+      <FormMessage state={state} />
+      <input type="hidden" name="leadId" value={leadId} />
+      <Field label="Reason for reversing the opt-out" name="reverse-reason" error={errors.reason} hint="Required. It is kept in the history with your name and the time.">
+        <textarea id="reverse-reason" name="reason" rows={2} maxLength={1000} required />
+      </Field>
+      <CheckField
+        label="I confirm the buyer asked to be contacted again"
+        name="confirm"
+        id="reverse-confirm"
+        hint="The lead returns to the status it had before the opt-out. Appointments the opt-out cancelled stay cancelled."
+      />
+      {errors.confirm ? (
+        <p className="field-error" role="alert">
+          {errors.confirm}
+        </p>
+      ) : null}
+      <div>
+        <SubmitButton variant="secondary">Reverse the opt-out</SubmitButton>
+      </div>
+    </form>
+  );
+}
+
+// ---------- test leads ----------
+
+/** A manager or top management marks or unmarks a lead as a test. */
+export function TestLeadForm({ leadId, isTest }: { leadId: number; isTest: boolean }) {
+  const [state, action] = useActionState(setTestLeadAction, initialState);
+  return (
+    <form action={action} className="row" data-form="test-lead">
+      <input type="hidden" name="leadId" value={leadId} />
+      <input type="hidden" name="isTest" value={isTest ? 'false' : 'true'} />
+      <SubmitButton variant="secondary" small>
+        {isTest ? 'Remove the test mark' : 'Mark as a test lead'}
+      </SubmitButton>
+      <FormMessage state={state} />
     </form>
   );
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canAccessLead, leadAccess, normalisePhone, isValidEmail, isValidPhone, parseSource, parseTier, resolveOutcome } from './leads.ts';
+import { canAccessLead, leadAccess, normalisePhone, isValidEmail, isValidPhone, parseSource, parseTier, resolveOutcome, TIER_FIELD_LABEL, tierLabel } from './leads.ts';
 import type { LeadOwnership } from './leads.ts';
 
 const setter = { id: 10, roles: ['setter'] };
@@ -129,4 +129,27 @@ test('a call of at least the minimum length is a conversation; a shorter one is 
   assert.equal(resolveOutcome('call', 'wrong_number', 400, 180), 'wrong_number');
   assert.equal(resolveOutcome('text', 'conversation', 400, 180), 'sent');
   assert.equal(resolveOutcome('email', 'opted_out', null, 180), 'opted_out');
+});
+
+test('the closer lead pool widens nothing: a closer sees a pool lead only once it is theirs', () => {
+  // An opted-in lead with no closer, worked by nobody: in the pool, and still invisible to a closer.
+  const unowned = { setter_id: null, closer_id: null, status: 'new' };
+  const idleWithSetter = { setter_id: 10, closer_id: null, status: 'working', setter_manager_id: 40 };
+  assert.equal(canAccessLead(closer, unowned), false);
+  assert.equal(canAccessLead(closer, idleWithSetter), false);
+  // Taking it sets closer_id, and ownership is what opens it.
+  assert.equal(canAccessLead(closer, { ...unowned, closer_id: closer.id }), true);
+  assert.equal(canAccessLead(closer, { ...idleWithSetter, closer_id: closer.id }), true);
+  // Another closer still cannot open it.
+  assert.equal(canAccessLead({ id: 21, roles: ['closer'] }, { ...unowned, closer_id: closer.id }), false);
+  // The SQL rule for a closer is unchanged: owned leads only, no pool condition.
+  assert.equal(leadAccess(closer).sql, '(l.setter_id = $1::bigint or l.closer_id = $1::bigint)');
+  assert.doesNotMatch(leadAccess(closer).sql, /opted_in_at|is null/);
+});
+
+test('one wording for the lead tier', () => {
+  assert.equal(TIER_FIELD_LABEL, 'Lead tier');
+  assert.equal(tierLabel('2'), 'Tier 2');
+  assert.equal(tierLabel(null), 'No tier');
+  assert.equal(tierLabel(''), 'No tier');
 });

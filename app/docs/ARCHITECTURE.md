@@ -5,7 +5,7 @@ A web app that runs the sales playbook in `../playbook/`. Generic: no company or
 ## Decisions (fixed)
 
 - Users: setter, closer, manager, exec (exec = top management). A user can hold several roles; one person may be both setter and closer.
-- Only an exec invites users and sets roles. No public sign-up. No email is sent by the app: an invite produces a link the exec copies.
+- Only an exec invites users and sets roles. No public sign-up. An invite produces a link the exec copies. Email is optional: when `RESEND_API_KEY` and `EMAIL_FROM` are both set the link is also emailed (see "Email" below); when they are not, nothing is sent and the screen says so.
 - One team and one product in version one.
 - The app does not place calls or send messages. It shows the right template when due; the rep sends it and marks it sent.
 - Calls and bookings are logged by hand. Call recordings are stored as links.
@@ -20,7 +20,8 @@ A web app that runs the sales playbook in `../playbook/`. Generic: no company or
 - `pg` with a single pooled `Pool` from `DATABASE_URL`. SQL is written by hand with parameters. No ORM.
 - `bcryptjs` for passwords, `zod` for validating action input, `marked` for rendering playbook Markdown.
 - Styling: one global stylesheet, `src/app/globals.css`, with CSS variables. No Tailwind, no component library, no icon set, no emojis. Look: clean and quiet, navy accent `#1f2a44`, Inter or system sans, tables with horizontal rules only.
-- Tests: `node --test` for pure logic in `src/lib/**`. One Playwright smoke script per stage in `e2e/` (Playwright is installed globally; `require('playwright')` works, do not install it).
+- Tests: `node --test` for pure logic in `src/lib/**`. One file, `src/lib/test-leads.db.test.ts`, tests SQL and so runs against the local test database; it is skipped when that database is not there. One Playwright smoke script per stage in `e2e/` (Playwright is installed globally; `require('playwright')` works, do not install it).
+- No new runtime dependency without a decision recorded here. Email is sent with `fetch`; the form token uses `node:crypto`.
 
 ## Local environment
 
@@ -46,6 +47,8 @@ app/
 
 - Every page and action calls `requireUser()` or `requireRole(...)` from `src/lib/auth.ts`. Never rely on hiding a link.
 - Reps (setter, closer) see only leads they own, plus unassigned leads in their queue. Managers see their team. Execs see everything.
+- The closer lead pool does not widen that rule. A closer sees only a count of the pool; "take next lead" on the closer list makes them the closer of one lead, and they then see it as its owner. `leadAccess` and `canAccessLead` are unchanged, and `leads.test.ts` asserts it.
+- A recorded call is corrected by its closer within 24 hours of the first recording, and by the closer's manager or top management at any time (`canCorrectCall` in `src/lib/corrections.ts`). An opt-out is reversed by a manager or top management only. A lead is marked or unmarked as a test by a manager or top management; anyone may tick "test lead" when adding one by hand. A ramp cap is lifted for a day by the rep's manager or top management.
 - Playbook chapters by role: setter 03 plus the shared sections; closer 04, 05, 06; manager adds 01, 02, 07, 09, 10, 11; exec all. Chapter 08 exec only. Chapter 00 and 12 for everyone.
 
 ## Data model (stage 1)
@@ -115,9 +118,42 @@ Pay and ladder (chapter 08; top management only):
 - `pay_plans(name, inputs jsonb, results jsonb, created_by, updated_at)`: a saved calculator run. No rate is seeded.
 - `ladder_steps(position, title, track, how_reached, threshold, perk, pay_change_note)`: nothing is inserted by the migration. Everyone reads the ladder at `/ladder` without `pay_change_note`.
 
+## Data model (stage 4, migration 007)
+
+Additive only: new tables, new nullable or defaulted columns, new settings, and one check constraint widened.
+
+- `audit_log(id, at, actor_id, entity, entity_id, action, before jsonb, after jsonb, reason)`: every correction of a recorded fact. `entity` is `appointment`, `lead` or `user`; `action` is `correct_outcome`, `reverse_opt_out`, `mark_test`, `unmark_test` or `ramp_cap_override`. Written in the same transaction as the change it records (`writeAudit` in `src/lib/audit.ts`), and shown on the record's page with `<AuditHistory>`.
+- `leads.is_test boolean default false`: a test lead. Its attempts, appointments, sales and referral asks are test records by the join; nothing else is flagged.
+- `leads.status_before_opt_out`: the status the lead had when it opted out, written by `optOut()` and used by a reversal.
+- `appointments.status_at`: when the status was first recorded; the closer's 24 hours count from it. `appointments.created_from_id`: for a follow-up, the held call whose "next meeting" outcome booked it.
+- `eod_reports.dial_minutes` and `outcome_closed`, `outcome_next_meeting`, `outcome_pipeline`, `outcome_opted_out`: all nullable, because reports from before the migration have none.
+- `ramp_cap_overrides(user_id, day, granted_by, reason)`: one row lifts one rep's caps for one day.
+- `login_attempts.ip_hash`: a keyed hash of the client address, for the limit per email and address.
+- `public_form_attempts.kind` also takes `intake`; for that kind `ip_hash` holds a keyed hash of the token and the client address together.
+- Settings: `closer_pool_enabled` (true), `closer_pool_idle_hours` (empty: the app's default of 24), `ramp.enforce_caps` (true), `intake.limit_per_minute` and `intake.limit_per_hour` (empty: the app's defaults of 60 and 600). None has a figure in the source; each screen labels the default as the app's own.
+- `settings` key `secret.form_token_key` is not inserted by a migration. The app generates it on first use. Keys under `secret.` are never returned by `getAllSettings()` and are refused by `setSettings()`, so no settings screen or client component can read or write one.
+
+## Test records
+
+A lead marked `is_test` is left out of every metric, dashboard, ramp evaluation, diagnosis, promotion review, coaching actual, leaderboard, ladder count, pipeline inspection list, closer pool and end-of-day prefill. The exclusion lives in the shared queries, not in pages: `notTestLead(alias)` and `notTest(alias)` in `src/lib/test-leads.ts` are used by `funnelMetrics` and `userDayExtras` (`metrics.ts`), by the `EVENTS` of `bucketedCounts`, `speedToLead` and `bookingWindow` (`team-metrics.ts`), by `leaderboard` and `lifetimeSales` (`leaderboard.ts`), by `setterCountersToday`, `capCountsToday`, `stalledDeals`, `reviewQueue` and the closer pool. A new query that counts attempts, appointments, sales or referral asks must use one of the two. `src/lib/test-leads.db.test.ts` proves that a test lead's full funnel of activity moves no figure, and that unmarking it does.
+
+## Corrections
+
+- `correctOutcomeAction` (`src/app/appointments/[id]/actions.ts`) changes a recorded call's status and outcome with a required reason. `planCorrection(before, after)` says what the change has to do: away from closed removes the sale linked to the call; to closed creates it, dated to the call; away from next meeting cancels the follow-up that call booked if it is still scheduled; to next meeting books one; to opted out applies the opt-out; away from opted out reverses it (manager or top management, with a confirmation). The lead is then set to the status its records give (`deriveLeadStatus`): opted out; won with a sale; set while a call is in the calendar or the latest call that took place is held with no outcome; otherwise pipeline.
+- `reverseOptOutAction` on the lead page restores `status_before_opt_out`. Appointments the opt-out cancelled stay cancelled, so a lead that was set comes back as pipeline. A lead opted out before the status was stored comes back as working if it never had an appointment, otherwise as pipeline.
+
+## Email
+
+`src/lib/email.ts` sends through the Resend HTTP API with `fetch` when `RESEND_API_KEY` and `EMAIL_FROM` are both set, and does nothing otherwise. `sendEmail` never throws: it returns `sent`, `not_configured` or `failed`, and the caller shows `emailOutcomeText(result, to)` beside the link, which is always shown to copy. It logs the provider's status code on a failure and never a body, a link, an address or the key. Used when an invite is created (Admin, People and the hire step), when a password reset link is generated, and when a manager asks for a survey link to be emailed. Admin, Settings shows "Email sending configured: yes" or "no", nothing more.
+
 ## Public routes
 
 Three routes work without a session: `/apply` (only while `hiring.public_form_enabled` is true), `/training/survey/[token]` (the token is the credential; only its hash is stored) and the existing `/api/intake`. Each validates its input with zod, limits attempts in the database, and shows nothing about applicants, users or the playbook.
+
+- `/apply` carries a signed, time-stamped token in a hidden field (`src/lib/form-token.ts`: an HMAC over the form's name and the time the page was rendered, keyed with `secret.form_token_key`). The action accepts a submission only from a page rendered at least 3 seconds and at most 4 hours earlier (the app's own figures) and answers anything else with one neutral message. The honeypot and the limits per email and per address stay. No third-party service is involved.
+- `/api/intake` is limited per token and client address in `public_form_attempts`. Over the limit it answers 429 with `Retry-After`. The limits are the settings `intake.limit_per_minute` and `intake.limit_per_hour`, edited at Admin, Settings.
+- Sign-in is limited per email and client address: five failures in 15 minutes lock that address out of that email, so a person who knows an address cannot lock its owner out from elsewhere. Fifty failures for one email across every address lock the email for everyone, which slows an attack spread over many addresses. The rule is `loginAllowed` in `src/lib/rate-limits.ts`; the figures are the app's own.
+- The client address is the first address in `x-forwarded-for` (`clientAddress`), or the constant `unknown`. The hosting platform must set that header itself and not pass on one a client sent; Vercel does.
 
 ## Playbook content in the app
 
@@ -128,14 +164,19 @@ Three routes work without a session: `/apply` (only while `hiring.public_form_en
 
 - Contact cadence for a new lead: 7 call attempts over 4 days (3, 2, 1, 1), text at once on opt-in, email and text on days 1 and 3. All numbers are settings; defaults are the source team's figures. `src/lib/cadence.ts` is pure: given lead, attempts and now, return what is due.
 - Booking: default today or tomorrow; warn beyond tomorrow; block beyond `booking_max_days` (4) unless a manager overrides; require the four qualification tests and decision-maker confirmation to be recorded before booking; block booking when budget is `no`.
-- Opt-out: a lead marked opted out or `do_not_contact` never appears in any queue.
+- Opt-out: a lead marked opted out or `do_not_contact` never appears in any queue. A manager or top management can reverse it, with a reason and a confirmation that the buyer asked to be contacted again.
 - Closer priority list (chapter 06): 1 new appointments not yet spoken to; 2 booked follow-ups; 3 pipeline, newest first, back `pipeline_days` (60); daily block: customers not yet asked for a referral, then leads who opted in and never booked.
 - Message templates (confirmation, no-show, between-call nurture, re-engagement) are shown when due according to the timings in chapter 06; the rep marks each as sent.
+- Ramp gate caps (chapter 09): connects a day at setter gate 1, sets a day at setter gate 2, self-set appointments a day at closer gate 1. A cap applies only to a rep with an active ramp record at that gate (`ramp_status.status = 'in_progress'`, started by the manager on the rep's page; clearing a gate moves the record to the next gate). When the day's count reaches the cap, the setter queue, the attempt form and the booking form say so, a call that connected cannot be logged, an appointment credited to that rep cannot be booked, and "take next lead" is switched off, until the next day or until the manager lifts the cap for the day. A dial that did not connect, a message, an opt-out and an appointment the buyer booked are never blocked. Setting `ramp.enforce_caps` turns all of it off. A rep with no ramp record is never capped. The closer's lead tiers are not enforced: the manager holds those.
+- The fully ramped deadline (`ramp.setter_full_deadline_days`): the ramp list shows days since the account was created against it and flags a setter past it who is not fully ramped.
+- Closer lead pool (chapter 06, the daily outbound block): "take next lead" on the closer list gives the closer the newest opted-in lead with no closer, no appointment ever, still new or working, not opted out, not a test, and not worked by a setter in the last `closer_pool_idle_hours` (no attempt or message logged, and no change to a lead that has a setter). The rule is `inCloserPool` in `src/lib/closer-pool.ts`; the SQL in `closer-pool-data.ts` mirrors it.
+- Pipeline inspection lists a call as a missed follow-up when it is still marked scheduled more than 30 minutes after its time (the app's own grace period).
+- Dial time: the app cannot measure it, because the time between calls is not logged. The rep types the day's dial minutes on the end-of-day report; the form offers the summed length of the day's logged calls as a suggestion and says that is all it is. The rep page and the promotion review use the monthly average per working day reported.
 
 ## Conventions
 
 - British spelling in all UI text. Plain labels: setter, closer, manager, top management.
-- No invented numbers. Any default that is the source team's figure is shown with the label "source team's figure" in settings and can be changed.
+- No invented numbers. Any default that is the source team's figure is shown with the label "source team's figure" in settings and can be changed. A default that is the app's own (the stalled-deal days, the closer pool's idle hours, the intake limits, the missed-call grace period, the form token's age limits, the sign-in limits) is labelled as the app's own wherever it is shown, with the class `app-figure`, and never as the source's.
 - Server Actions validate input with zod, check the role, then write. Return typed errors; show them inline.
 - Dates are stored in UTC and shown in the team's time zone (setting `timezone`, default `UTC`).
 - Keep components small and server-rendered; use client components only for interactivity that needs them.

@@ -3,7 +3,7 @@
 import { Field } from '@/components/Field';
 import { FormMessage } from '@/components/FormMessage';
 import { KeptSubmit, useKeptForm } from '@/components/KeptForm';
-import { clearGateAction, createOneToOneAction, saveManagerChecklistAction, savePipelineReviewAction } from './actions';
+import { clearGateAction, createOneToOneAction, overrideCapAction, saveManagerChecklistAction, savePipelineReviewAction } from './actions';
 
 type Person = { id: number; name: string };
 
@@ -115,6 +115,24 @@ export function CreateOneToOneForm({ reps, today }: { reps: Person[]; today: str
       <div>
         <KeptSubmit pending={pending}>Create one-to-one</KeptSubmit>
       </div>
+    </form>
+  );
+}
+
+/** Lift one rep's ramp caps for today, with a reason. The override is recorded in the audit log. */
+export function CapOverrideForm({ repId }: { repId: number }) {
+  const { state, onSubmit, pending } = useKeptForm(overrideCapAction);
+  const errors = state.errors ?? {};
+  return (
+    <form onSubmit={onSubmit} className="inline-form" data-form="cap-override">
+      <input type="hidden" name="rep_id" value={repId} />
+      <div className={errors.reason ? 'field field-invalid' : 'field'}>
+        <label htmlFor="cap-override-reason">Reason for lifting the cap today</label>
+        <input id="cap-override-reason" name="reason" maxLength={500} required />
+        {errors.reason ? <p className="field-error" role="alert">{errors.reason}</p> : null}
+      </div>
+      <KeptSubmit pending={pending} small>Lift the cap for today</KeptSubmit>
+      <FormMessage state={state} />
     </form>
   );
 }

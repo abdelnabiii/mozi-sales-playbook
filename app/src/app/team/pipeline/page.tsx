@@ -12,7 +12,7 @@ import type { LeadStatus } from '@/lib/leads';
 import { STATUS_LABELS } from '@/lib/leads';
 import { getTimezone } from '@/lib/settings';
 import type { StallCategory, StalledDeal } from '@/lib/team-data';
-import { chapterMarkdown, getStalledDays, listReps, needsReview, scopeIds, STALL_CATEGORIES, stalledDeals } from '@/lib/team-data';
+import { chapterMarkdown, getStalledDays, listReps, MISSED_GRACE_MINUTES_APP_DEFAULT, needsReview, scopeIds, STALL_CATEGORIES, stalledDeals } from '@/lib/team-data';
 import { dayKey, formatDate, formatDateTime } from '@/lib/time';
 import { PipelineReviewForm } from '../TeamForms';
 
@@ -21,7 +21,7 @@ export const metadata = { title: 'Pipeline inspection' };
 /** Which of the playbook's five things to look for each list answers (by position in the playbook's list), and what the app checks. */
 const CATEGORY_INFO: Record<StallCategory, { lookFor: number; rule: (days: number) => string }> = {
   forgotten: { lookFor: 0, rule: (days) => `Working or pipeline leads with no call, message or held call logged in ${days} days.` },
-  missed_follow_up: { lookFor: 1, rule: () => 'Booked calls and follow-ups whose time has passed with no outcome recorded.' },
+  missed_follow_up: { lookFor: 1, rule: () => `Booked calls and follow-ups whose time passed more than ${MISSED_GRACE_MINUTES_APP_DEFAULT} minutes ago with nothing recorded: not held, not a no-show, not cancelled. The ${MISSED_GRACE_MINUTES_APP_DEFAULT} minutes are this app's own allowance for a call still running.` },
   no_referral_ask: { lookFor: 2, rule: () => 'Customers who have not been asked for a referral.' },
   no_show: { lookFor: 3, rule: () => 'No-shows with no call or message logged since the missed call.' },
   handover: { lookFor: 4, rule: () => 'Upcoming setter-booked calls with no call note, or no closer reply logged in the three-way thread.' },
@@ -83,7 +83,14 @@ export default async function PipelinePage() {
                           <td>{STATUS_LABELS[deal.status as LeadStatus] ?? deal.status}</td>
                           <td>{deal.setter_name}</td>
                           <td>{deal.closer_name}</td>
-                          <td>{detail(deal)}</td>
+                          <td>
+                            {detail(deal)}
+                            {deal.category === 'missed_follow_up' && deal.appointment_id ? (
+                              <div>
+                                <Link href={`/appointments/${deal.appointment_id}`}>Open the call screen</Link>
+                              </div>
+                            ) : null}
+                          </td>
                           <td>
                             {deal.review_id ? (
                               <p data-testid="latest-review">

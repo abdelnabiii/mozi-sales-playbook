@@ -301,6 +301,16 @@ textarea { min-height: 6rem; resize: vertical; }
   border-radius: 3px;
   padding: 0 0.35rem;
 }
+/* A figure that is this app's own default, not the source team's: labelled apart so the two are never confused. */
+.app-figure {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 0.35rem;
+}
 
 /* ---------- buttons ---------- */
 

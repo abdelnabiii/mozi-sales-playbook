@@ -4,7 +4,7 @@ import { requireRole } from '@/lib/auth';
 import { renderMarkdown } from '@/lib/content';
 import { funnelWorksheet } from '@/lib/content-tables';
 import { query } from '@/lib/db';
-import { RAMP_SETTINGS, RAMP_SETTING_KEYS } from '@/lib/ramp';
+import { RAMP_SETTINGS, RAMP_SETTING_KEYS, rampCapsEnforced } from '@/lib/ramp';
 import { getAllSettings, placeholders } from '@/lib/settings';
 import { TARGET_DEFS } from '@/lib/targets';
 import { chapterMarkdown, STALLED_DAYS_APP_DEFAULT, targetKey } from '@/lib/team-data';
@@ -59,6 +59,7 @@ export default async function TargetsPage() {
               sourceFigure: RAMP_SETTINGS[key].sourceFigure,
             }))}
             stalled={{ value: settings.pipeline_stalled_days ?? '', appDefault: STALLED_DAYS_APP_DEFAULT }}
+            enforceCaps={rampCapsEnforced(settings)}
           />
         </div>
         <aside className="split-side" aria-label="Playbook">

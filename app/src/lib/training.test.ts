@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bootcampDay, graduationPassed, meetsThreshold, promotionEligible, quarterMonths, quarterOf, recentQuarters } from './training.ts';
+import { bootcampDay, coachingActual, coachingWeeks, graduationPassed, meetsThreshold, promotionEligible, quarterMonths, quarterOf, recentQuarters } from './training.ts';
 
 test('the bootcamp day counts from the start date as day 1, with day 0 the weekend before', () => {
   assert.equal(bootcampDay('2026-12-07', '2026-12-07'), 1);
@@ -46,4 +46,28 @@ test('a typed figure is compared with a threshold only when both are there', () 
   assert.equal(meetsThreshold('', 7), null);
   assert.equal(meetsThreshold('n/a', 7), null);
   assert.equal(meetsThreshold('8', null), null);
+});
+
+test('coaching plan actuals are counted for the rows the app computes, and left alone for any other row', () => {
+  const counts = { connects: 41, conversations: 12, sets: 6, shows: 3, no_shows: 1, set_closes: 2 };
+  assert.equal(coachingActual('Connects', counts), '41');
+  assert.equal(coachingActual('Conversations', counts), '12');
+  assert.equal(coachingActual('Sets', counts), '6');
+  assert.equal(coachingActual('Show rate', counts), '75%');
+  assert.equal(coachingActual('Closes from sets', counts), '2');
+  assert.equal(coachingActual('Something the template adds later', counts), null);
+  // No appointment fell due: there is no show rate to offer.
+  assert.equal(coachingActual('Show rate', { ...counts, shows: 0, no_shows: 0 }), null);
+});
+
+test("a coaching plan's two weeks: seven days from the start, then to the end date", () => {
+  const weeks = coachingWeeks('2026-03-02', '2026-03-15', '2026-03-10');
+  assert.deepEqual(weeks, [
+    { cell: 'w1_actual', startKey: '2026-03-02', endKey: '2026-03-09', started: true, ended: true },
+    { cell: 'w2_actual', startKey: '2026-03-09', endKey: '2026-03-16', started: true, ended: false },
+  ]);
+  // Before the plan starts, neither week has begun.
+  assert.deepEqual(coachingWeeks('2026-03-02', '2026-03-15', '2026-03-01').map((week) => week.started), [false, false]);
+  // A plan of under eight days has only its first week.
+  assert.deepEqual(coachingWeeks('2026-03-02', '2026-03-05', '2026-03-20'), [{ cell: 'w1_actual', startKey: '2026-03-02', endKey: '2026-03-06', started: true, ended: true }]);
 });

@@ -37,6 +37,8 @@ const NewLeadInput = z.object({
   notes: optionalText(4000),
   setterId: OptionalId,
   referredById: OptionalId,
+  // Anyone may add a test lead: it is left out of every metric and carries a "Test" badge.
+  isTest: z.boolean(),
 });
 
 export async function createLeadAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -53,6 +55,7 @@ export async function createLeadAction(_prev: ActionState, formData: FormData): 
     notes: text('notes'),
     setterId: text('setterId'),
     referredById: text('referredById'),
+    isTest: formData.get('isTest') === 'on',
   });
   if (!parsed.success) return invalid(parsed.error);
   const input = parsed.data;
@@ -99,6 +102,7 @@ export async function createLeadAction(_prev: ActionState, formData: FormData): 
         referred_by_lead_id: referredBy,
         opted_in_at: input.source === 'opt_in' ? new Date() : null,
         created_by: user.id,
+        is_test: input.isTest,
       },
       client,
     );

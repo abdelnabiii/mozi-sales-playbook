@@ -14,7 +14,7 @@ import { chapterMarkdown } from '@/lib/team-data';
 /** Field names cannot hold dots reliably, so 'ramp.setter_gate1_connect_cap' is posted as 'ramp_setter_gate1_connect_cap'. */
 const settingField = (key: string) => key.replace(/\./g, '_');
 
-/** Save every target (empty clears it), the ramp gate thresholds and the stalled-deal days. Top management only. */
+/** Save every target (empty clears it), the ramp gate thresholds, whether the caps are enforced, and the stalled-deal days. Top management only. */
 export async function saveTargetsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireRole('exec');
   const errors: Record<string, string> = {};
@@ -32,6 +32,7 @@ export async function saveTargetsAction(_prev: ActionState, formData: FormData):
     else if (/rate$/.test(key) && Number(text) > 100) errors[settingField(key)] = 'A percentage cannot be more than 100.';
     settings[key] = text;
   }
+  settings['ramp.enforce_caps'] = formData.get('ramp_enforce_caps') === 'on' ? 'true' : 'false';
   if (Object.keys(errors).length > 0) return fail('Check the highlighted fields.', errors);
   await query(
     `insert into targets (metric, scope, period, value, updated_by, updated_at)

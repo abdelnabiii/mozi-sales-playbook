@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Badge } from '@/components/Badge';
+import { AuditHistory } from '@/components/AuditHistory';
+import { Badge, TestBadge } from '@/components/Badge';
 import { LinkButton } from '@/components/Button';
 import { CallNoteForm } from '@/components/CallNoteForm';
 import { DueMessages } from '@/components/DueMessages';
@@ -18,14 +19,16 @@ import {
   KIND_LABELS,
   OUTCOME_TAG_LABELS,
 } from '@/lib/appointments';
+import { listAudit } from '@/lib/audit';
 import { requireUser } from '@/lib/auth';
 import { QUALIFICATION_TESTS, TEST_LABELS } from '@/lib/booking';
 import { loadLeadSequence, loadTimeline, requireAppointment } from '@/lib/closer-data';
+import { canCorrectCall, canReverseOptOut, CORRECTION_WINDOW_HOURS } from '@/lib/corrections';
 import { query } from '@/lib/db';
 import { getLead, getQualification, listCallNotes } from '@/lib/lead-data';
 import { hasRole } from '@/lib/roles';
 import { formatDate, formatDateTime, formatTime } from '@/lib/time';
-import { CallRecordForm, ConfirmForm, OutcomeForm, StatusForms } from './AppointmentForms';
+import { CallRecordForm, ConfirmForm, CorrectionForm, OutcomeForm, StatusForms } from './AppointmentForms';
 
 export const metadata = { title: 'Call screen' };
 
@@ -47,7 +50,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
 
   const canAct = canActOnAppointment(user, appointment);
   const now = new Date();
-  const [sequence, qualification, notes, asks, referred, sale] = await Promise.all([
+  const [sequence, qualification, notes, asks, referred, sale, history] = await Promise.all([
     loadLeadSequence(lead, now),
     getQualification(lead.id),
     listCallNotes(lead.id),
@@ -57,7 +60,9 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
     ),
     query<{ id: number; name: string }>(`select id, name from leads where referred_by_lead_id = $1 order by id desc`, [lead.id]),
     query<{ amount: string | null; self_generated: boolean }>(`select amount, self_generated from sales where appointment_id = $1`, [appointment.id]),
+    listAudit('appointment', appointment.id),
   ]);
+  const correction = canCorrectCall(user, appointment, now);
   const zone = sequence.zone;
   const timeline = await loadTimeline(lead, zone);
 
@@ -104,6 +109,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
               {APPOINTMENT_STATUS_LABELS[appointment.status as AppointmentStatus] ?? appointment.status}
             </Badge>
             {scheduled ? <Badge tone={appointment.confirmed_at ? 'good' : 'neutral'}>{appointment.confirmed_at ? 'Confirmed' : 'Not confirmed'}</Badge> : null}
+            {lead.is_test ? <TestBadge /> : null}
           </dd>
         </div>
         <div>
@@ -288,6 +294,40 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
                   ))}
                 </ul>
               ) : null}
+            </section>
+          ) : null}
+
+          {!scheduled && (correction.ok || canAct || history.length > 0) ? (
+            <section id="correct" aria-labelledby="correct-title">
+              <h2 id="correct-title" className="section-title">
+                Correct this outcome
+              </h2>
+              {correction.ok ? (
+                <details className="panel" data-testid="correction-panel">
+                  <summary>Correct this outcome</summary>
+                  <div className="panel-body">
+                    <p className="muted">
+                      {correction.role === 'closer'
+                        ? `You can correct this call for ${CORRECTION_WINDOW_HOURS} hours after recording it; after that your manager or top management can.`
+                        : "As the closer's manager or top management you can correct this call at any time."}{' '}
+                      The linked sale, follow-up, opt-out and lead status are kept in step, and the correction is kept in the history.
+                    </p>
+                    <CorrectionForm
+                      appointmentId={appointment.id}
+                      zone={zone}
+                      current={{ status: appointment.status as AppointmentStatus, outcome: (appointment.outcome as Outcome | null) ?? null }}
+                      selfGeneratedDefault={appointment.booked_by === 'closer'}
+                      canReverseOptOut={canReverseOptOut(user)}
+                    />
+                  </div>
+                </details>
+              ) : canAct ? (
+                <p className="muted" data-testid="correction-closed">
+                  {correction.reason}
+                </p>
+              ) : null}
+              <h3>Correction history</h3>
+              <AuditHistory rows={history} zone={zone} empty="No corrections have been made to this call." />
             </section>
           ) : null}
 

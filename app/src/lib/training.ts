@@ -28,6 +28,47 @@ export const COACHING_OUTCOMES = ['met', 'extended', 'not_met'] as const;
 export type CoachingOutcome = (typeof COACHING_OUTCOMES)[number];
 export const TARGET_CELLS = ['w1_target', 'w1_actual', 'w2_target', 'w2_actual'] as const;
 
+/** The counts a coaching plan's target rows can be filled from. */
+export type CoachingCounts = { connects: number; conversations: number; sets: number; shows: number; no_shows: number; set_closes: number };
+
+/**
+ * The actual for one target row of the coaching plan, counted from the records, or null when the
+ * row is not one the app computes (or, for show rate, when no appointment fell due). Rows are
+ * matched by the playbook's own label, so a row added to the template simply gets no prefill.
+ */
+export function coachingActual(label: string, counts: CoachingCounts): string | null {
+  switch (label.trim().toLowerCase()) {
+    case 'connects':
+      return String(counts.connects);
+    case 'conversations':
+      return String(counts.conversations);
+    case 'sets':
+      return String(counts.sets);
+    case 'show rate': {
+      const due = counts.shows + counts.no_shows;
+      return due > 0 ? `${Math.round((counts.shows / due) * 100)}%` : null;
+    }
+    case 'closes from sets':
+      return String(counts.set_closes);
+    default:
+      return null;
+  }
+}
+
+export type CoachingWeek = { cell: 'w1_actual' | 'w2_actual'; startKey: string; /** The day after the week's last day. */ endKey: string; started: boolean; ended: boolean };
+
+/**
+ * The plan's two weeks as day keys: week 1 is the first seven days from the start date, week 2
+ * runs from day 8 to the end date. A plan shorter than eight days has no second week.
+ */
+export function coachingWeeks(startKey: string, endKey: string, todayKey: string): CoachingWeek[] {
+  const afterEnd = addDaysToKey(endKey, 1);
+  const split = addDaysToKey(startKey, 7);
+  const weeks: { cell: 'w1_actual' | 'w2_actual'; startKey: string; endKey: string }[] = [{ cell: 'w1_actual', startKey, endKey: split < afterEnd ? split : afterEnd }];
+  if (split < afterEnd) weeks.push({ cell: 'w2_actual', startKey: split, endKey: afterEnd });
+  return weeks.filter((week) => week.startKey < week.endKey).map((week) => ({ ...week, started: week.startKey <= todayKey, ended: week.endKey <= todayKey }));
+}
+
 // ---------- promotion ----------
 
 export type PromotionResults = {

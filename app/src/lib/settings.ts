@@ -197,7 +197,9 @@ export function clearSettingsCache(): void {
 export async function getAllSettings(): Promise<Record<string, string>> {
   const cached = globalForCache.__salesSettingsCache;
   if (cached && Date.now() - cached.at < CACHE_MS) return cached.values;
-  const { rows } = await query<{ key: string; value: string }>('select key, value from settings');
+  // Keys under `secret.` hold server-only keys (the public form token key). They are never read
+  // here, so no settings screen, page or client component can be handed one by accident.
+  const { rows } = await query<{ key: string; value: string }>(`select key, value from settings where key not like 'secret.%'`);
   const values: Record<string, string> = {};
   for (const row of rows) values[row.key] = row.value;
   globalForCache.__salesSettingsCache = { at: Date.now(), values };
@@ -212,6 +214,7 @@ export async function getSetting(key: string): Promise<string | undefined> {
 export async function setSettings(entries: Record<string, string>): Promise<void> {
   const keys = Object.keys(entries);
   if (keys.length === 0) return;
+  if (keys.some((key) => key.startsWith('secret.'))) throw new Error('Server-only keys are not written through settings.');
   await query(
     `insert into settings (key, value, updated_at)
      select k, v, now() from unnest($1::text[], $2::text[]) as t (k, v)

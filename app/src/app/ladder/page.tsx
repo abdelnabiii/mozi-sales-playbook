@@ -4,7 +4,8 @@ import { LinkButton } from '@/components/Button';
 import { PageHeader } from '@/components/PageHeader';
 import { Table } from '@/components/Table';
 import { requireUser } from '@/lib/auth';
-import { query, queryOne } from '@/lib/db';
+import { lifetimeSales } from '@/lib/leaderboard';
+import { query } from '@/lib/db';
 import type { PublicLadderStep } from '@/lib/ladder';
 import { LADDER_PUBLIC_COLUMNS, standingAgainst } from '@/lib/ladder';
 import { hasRole, isExec } from '@/lib/roles';
@@ -19,10 +20,7 @@ export default async function LadderPage() {
     // The pay change note is not selected here: it is top management's alone.
     query<PublicLadderStep>(`select ${LADDER_PUBLIC_COLUMNS} from ladder_steps order by position`),
     setter || closer
-      ? queryOne<{ as_setter: number; as_closer: number }>(
-          `select (select count(*)::int from sales where setter_id = $1) as as_setter, (select count(*)::int from sales where closer_id = $1) as as_closer`,
-          [user.id],
-        )
+      ? lifetimeSales(user.id)
       : null,
   ]);
   const lifetime = { setter: own?.as_setter ?? 0, closer: own?.as_closer ?? 0 };

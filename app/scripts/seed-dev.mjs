@@ -3,6 +3,7 @@
 // plan and a promotion review for stage 3 (scripts/lib/seed-stage3.mjs). Safe to run repeatedly.
 import bcrypt from 'bcryptjs';
 import pg from 'pg';
+import { removeE2ERecords } from './lib/e2e-cleanup.mjs';
 import { databaseHost, isLocalHost, pgConfig } from './lib/pg-config.mjs';
 import { seedHistory } from './lib/seed-history.mjs';
 import { seedStage3 } from './lib/seed-stage3.mjs';
@@ -80,13 +81,26 @@ const LEADS = [
   // Daily block, second: opted in, cadence run without a booking, passed to the closer's outbound block.
   { n: 34, name: 'Yara Kemp', company: null, source: 'opt_in', detail: 'Spring guide', owner: 'setter', closerOwner: 'closer', status: 'working', started: 6 * DAY, calls: [[6 * DAY - HOUR, 'no_answer'], [6 * DAY - 2 * HOUR, 'no_answer'], [6 * DAY - 3 * HOUR, 'no_answer'], [5 * DAY, 'no_answer'], [5 * DAY - HOUR, 'no_answer'], [4 * DAY, 'no_answer'], [3 * DAY, 'no_answer']], sent: ['opt_in_text', 'day1_email', 'day1_text', 'day3_email', 'day3_text'] },
   { n: 35, name: 'Zane Lindqvist', company: 'Lindqvist Audio', source: 'opt_in', detail: 'Webinar', owner: 'setter', closerOwner: 'closer', status: 'working', started: 9 * DAY, calls: [[9 * DAY - HOUR, 'no_answer'], [9 * DAY - 2 * HOUR, 'no_answer'], [9 * DAY - 3 * HOUR, 'no_answer'], [8 * DAY, 'no_answer'], [8 * DAY - HOUR, 'no_answer'], [7 * DAY, 'no_answer'], [6 * DAY, 'no_answer']], sent: ['opt_in_text', 'day1_email', 'day1_text', 'day3_email', 'day3_text'] },
+  // A missed follow-up for pipeline inspection: the first call was held three days ago with the
+  // setter-closer, who booked the next meeting; its time passed three hours ago and nothing was recorded.
+  { n: 37, name: 'Blair Henley', company: 'Henley Framing', source: 'opt_in', detail: 'Webinar', owner: 'both', status: 'set', started: 7 * DAY, calls: [[7 * DAY - HOUR, 'conversation', 310]], qual: ['yes', 'yes', 'yes', 'yes'], appointment: { inHours: -3 * 24, closer: 'both', held: 'next_meeting' }, selfClose: true, followUp: { inHours: -3 } },
   // Opted out while booked with the closer: appears in no group.
   { n: 36, name: 'Ash Morrow', company: null, source: 'opt_in', detail: 'Webinar', owner: 'setter', closerOwner: 'closer', status: 'opted_out', started: 4 * DAY, calls: [[4 * DAY - HOUR, 'opted_out']], dnc: true },
 ];
 
 async function seedLeads(client, ids) {
-  // Sample leads from an earlier run, and anything the smoke tests left behind.
-  await client.query(`delete from leads where email like 'seed.%@example.test' or email like 'e2e.%@example.test'`);
+  // Sample leads from an earlier run. What the smoke tests left behind (users, leads, applicants,
+  // invites) is removed first, so repeated runs never pile up deactivated users.
+  await removeE2ERecords(client);
+  await client.query(`delete from leads where email like 'seed.%@example.test'`);
+  // Corrections, cap overrides and the gap settings back to how migration 007 leaves them.
+  await client.query(`delete from audit_log`);
+  await client.query(`delete from ramp_cap_overrides`);
+  await client.query(
+    `update settings set value = case when key in ('closer_pool_enabled', 'ramp.enforce_caps') then 'true' else '' end
+      where key in ('closer_pool_enabled', 'closer_pool_idle_hours', 'ramp.enforce_caps', 'intake.limit_per_minute', 'intake.limit_per_hour')`,
+  );
+  await client.query(`delete from login_attempts where email like '%@example.test'`);
   // Daily records left by the smoke tests for the seed users.
   await client.query(`delete from daily_checklists where user_id = any($1)`, [Object.values(ids)]);
   await client.query(`delete from eod_reports where user_id = any($1)`, [Object.values(ids)]);
@@ -144,9 +158,9 @@ async function seedLeads(client, ids) {
       if (l.followUp) {
         // The first call was held and the closer booked the next meeting before hanging up.
         await client.query(
-          `insert into appointments (lead_id, setter_id, closer_id, kind, booked_by, scheduled_at, booked_at, decision_makers_confirmed, status)
-           values ($1, $2, $3, 'follow_up', 'closer', $4, $5, true, 'scheduled')`,
-          [leadId, setterId, closerId, new Date(Date.now() + l.followUp.inHours * HOUR), at],
+          `insert into appointments (lead_id, setter_id, closer_id, kind, booked_by, scheduled_at, booked_at, decision_makers_confirmed, status, created_from_id)
+           values ($1, $2, $3, 'follow_up', 'closer', $4, $5, true, 'scheduled', $6)`,
+          [leadId, setterId, closerId, new Date(Date.now() + l.followUp.inHours * HOUR), at, appt[0].id],
         );
         await client.query(
           `insert into call_notes (lead_id, appointment_id, author_id, situation, goal, obstacle, objections, approach, next_step, created_at)

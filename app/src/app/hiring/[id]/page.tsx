@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { ScriptPanel } from '@/components/ScriptPanel';
 import { Table } from '@/components/Table';
 import { requireRole } from '@/lib/auth';
+import { emailConfigured } from '@/lib/email';
 import { cultureQuestions, matchRows, offerChecklist, skillsFailCriteria, skillsScorecard } from '@/lib/content-tables';
 import { query, queryOne } from '@/lib/db';
 import type { Stage } from '@/lib/hiring';
@@ -277,7 +278,7 @@ export default async function ApplicantPage({ params }: { params: Promise<{ id: 
                   <input type="hidden" name="id" value={applicant.id} />
                   <p className="muted">
                     {applicant.stage === 'offer'
-                      ? `This creates an invite for ${applicant.email}, exactly as Admin, Users does. No email is sent: copy the link and pass it on.`
+                      ? `This creates an invite for ${applicant.email}, exactly as Admin, Users does. ${emailConfigured() ? 'The link is emailed to them, and shown once here to copy.' : 'Email sending is not configured, so no email is sent: copy the link and pass it on.'}`
                       : 'The invite has not been accepted yet. The link is shown only once; creating a new one replaces it.'}
                   </p>
                   <div className="form-grid">

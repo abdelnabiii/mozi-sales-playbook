@@ -7,7 +7,7 @@ import { loadTeamBoard } from '@/lib/dashboard';
 import { query } from '@/lib/db';
 import type { MetricKey } from '@/lib/funnel';
 import { formatMetric, METRICS, metricValue } from '@/lib/funnel';
-import { PIPELINE, STAGE_LABELS } from '@/lib/hiring';
+import { CLOSED, isOpen, PIPELINE, STAGE_LABELS, STAGES } from '@/lib/hiring';
 import { stageCounts } from '@/lib/hiring-data';
 import { isPeriod, lastMonths, PERIOD_LABELS, periodRange } from '@/lib/periods';
 import { getTimezone } from '@/lib/settings';
@@ -43,12 +43,14 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
     ),
   ]);
   const startersBy = new Map(starters.rows.map((row) => [row.month, row.n]));
+  const total = STAGES.reduce((sum, stage) => sum + (applicants.get(stage) ?? 0), 0);
+  const open = STAGES.filter(isOpen).reduce((sum, stage) => sum + (applicants.get(stage) ?? 0), 0);
   const all = reps.flatMap((rep) => ramps.get(rep.id) ?? []);
   const monthLabel = (key: string) => new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-15T00:00:00Z`));
 
   return (
     <>
-      <PageHeader title="Company" description={`Every team together. Tiles for ${PERIOD_LABELS[periodKey].toLowerCase()}; the funnel by month below (${zone}).`} />
+      <PageHeader title="Company" description={`Every team together. Tiles for ${PERIOD_LABELS[periodKey].toLowerCase()}; the funnel by month below (${zone}). Test leads are left out of every figure.`} />
       <CompanyTabs current="dashboard" />
       <PeriodSwitch base="/company" current={periodKey} />
       <MetricTiles tiles={board.tiles} label="Company figures" />
@@ -87,16 +89,25 @@ export default async function CompanyPage({ searchParams }: { searchParams: Prom
         <div className="tile"><dt>Behind the current gate</dt><dd className="tile-value">{all.filter((ramp) => ramp.behind).length}</dd></div>
       </dl>
 
-      <h2 className="section-title">Hiring and training</h2>
-      <dl className="tiles" aria-label="Hiring and training">
+      <h2 className="section-title">Hiring: applicants by the stage they are at now</h2>
+      <dl className="tiles" aria-label="Applicants by stage">
         {PIPELINE.filter((stage) => stage !== 'hired').map((stage) => (
-          <div className="tile" key={stage} data-applicants={stage}><dt>Applicants: {STAGE_LABELS[stage].toLowerCase()}</dt><dd className="tile-value">{applicants.get(stage) ?? 0}</dd></div>
+          <div className="tile" key={stage} data-applicants={stage}><dt>{STAGE_LABELS[stage]}</dt><dd className="tile-value">{applicants.get(stage) ?? 0}</dd></div>
         ))}
-        <div className="tile" data-applicants="hired"><dt>Hired from the pipeline</dt><dd className="tile-value">{applicants.get('hired') ?? 0}</dd><dd className="tile-line"><a href="/hiring/funnel">Open the hiring funnel</a></dd></div>
+        <div className="tile" data-applicants="hired"><dt>Hired</dt><dd className="tile-value">{applicants.get('hired') ?? 0}</dd><dd className="tile-line"><a href="/hiring/funnel">Open the hiring funnel</a></dd></div>
+        <div className="tile" data-applicants="closed"><dt>Rejected or withdrawn</dt><dd className="tile-value">{CLOSED.reduce((sum, stage) => sum + (applicants.get(stage) ?? 0), 0)}</dd></div>
+      </dl>
+      <p className="muted" data-testid="applicant-total">
+        {total} {total === 1 ? 'applicant' : 'applicants'} on record. Each is counted once, at the stage they are at now, so the tiles add up to that total: {open} still in the
+        pipeline, {applicants.get('hired') ?? 0} hired and the rest closed.
+      </p>
+
+      <h2 className="section-title">Training</h2>
+      <dl className="tiles" aria-label="Training">
         <div className="tile" data-cohorts="running"><dt>Cohorts in bootcamp</dt><dd className="tile-value">{training.rows[0]?.cohorts ?? 0}</dd><dd className="tile-line"><a href="/training">Open training</a></dd></div>
         <div className="tile" data-cohorts="members"><dt>People in bootcamp</dt><dd className="tile-value">{training.rows[0]?.members ?? 0}</dd></div>
       </dl>
-      <p className="muted">Applicants are counted at the stage they are at now. A cohort counts as in bootcamp while it has a member whose status is in bootcamp or extended.</p>
+      <p className="muted">A cohort counts as in bootcamp while it has a member whose status is in bootcamp or extended.</p>
     </>
   );
 }

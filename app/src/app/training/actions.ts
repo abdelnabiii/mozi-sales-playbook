@@ -8,11 +8,12 @@ import { fail, invalid } from '@/lib/action-state';
 import { hashToken, newToken, requireRole, requireUser } from '@/lib/auth';
 import { graduationTest, surveyQuestions } from '@/lib/content-tables';
 import { query, queryOne, withTransaction } from '@/lib/db';
+import { emailOutcomeText, sendEmail, surveyEmail } from '@/lib/email';
 import { SURVEY_LIMITS } from '@/lib/hiring';
 import { callerHash, recentAttempts, recordAttempt } from '@/lib/public-limit';
 import { getOrigin } from '@/lib/request';
 import { isExec } from '@/lib/roles';
-import { getTimezone, setSettings } from '@/lib/settings';
+import { getTimezone, placeholders, setSettings } from '@/lib/settings';
 import { listReps } from '@/lib/team-data';
 import { dayKey } from '@/lib/time';
 import { bootcampDay, graduationPassed, isSurveyBucket } from '@/lib/training';
@@ -66,8 +67,8 @@ export async function addMemberAction(_prev: ActionState, formData: FormData): P
 }
 
 async function memberOf(user: Awaited<ReturnType<typeof requireRole>>, memberId: number) {
-  const member = await queryOne<{ id: number; cohort_id: number; user_id: number; name: string }>(
-    `select cm.id, cm.cohort_id, cm.user_id, u.name from cohort_members cm join users u on u.id = cm.user_id where cm.id = $1`,
+  const member = await queryOne<{ id: number; cohort_id: number; user_id: number; name: string; email: string }>(
+    `select cm.id, cm.cohort_id, cm.user_id, u.name, u.email from cohort_members cm join users u on u.id = cm.user_id where cm.id = $1`,
     [memberId],
   );
   if (!member) return null;
@@ -166,7 +167,7 @@ export async function saveGraduationTestAction(_prev: ActionState, formData: For
 
 // ---------- the day-8 survey ----------
 
-/** Create the private link one member opens to answer the survey. Only the token's hash is stored; the link is shown once. */
+/** Create the private link one member opens to answer the survey, and email it to them when asked and email is configured. Only the token's hash is stored; the link is shown once. */
 export async function createSurveyLinkAction(_prev: LinkState, formData: FormData): Promise<LinkState> {
   const user = await requireRole('manager', 'exec');
   const id = Id.safeParse(field(formData, 'member_id'));
@@ -177,10 +178,16 @@ export async function createSurveyLinkAction(_prev: LinkState, formData: FormDat
   const token = newToken();
   await query(`update cohort_members set survey_token_hash = $2 where id = $1`, [found.member.id, hashToken(token)]);
   revalidatePath(`/training/${found.cohort.id}/members/${found.member.id}`);
+  const link = `${await getOrigin()}/training/survey/${token}`;
+  // Emailed to the member only when the manager asks for it and email sending is configured.
+  const note =
+    formData.get('email_link') === 'on'
+      ? emailOutcomeText(await sendEmail({ to: found.member.email, ...surveyEmail({ name: found.member.name, link, company: (await placeholders()).COMPANY }) }), found.member.email)
+      : 'No email was sent: you did not ask for one. Send the link to them privately.';
   return {
     ok: true,
-    message: `Survey link created for ${found.member.name}. Send it to them privately; it is shown only once and replaces any earlier link.`,
-    data: { link: `${await getOrigin()}/training/survey/${token}`, linkLabel: `Private survey link for ${found.member.name}` },
+    message: `Survey link created for ${found.member.name}. ${note} The link is shown only once and replaces any earlier link.`,
+    data: { link, linkLabel: `Private survey link for ${found.member.name}` },
   };
 }
 

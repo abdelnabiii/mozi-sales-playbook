@@ -39,6 +39,10 @@ export const MANUAL_STATUSES: readonly LeadStatus[] = ['new', 'working', 'pipeli
 
 export const TIERS = ['1', '2', '3'] as const;
 export type Tier = (typeof TIERS)[number];
+/** The one wording for the lead grade everywhere: the field is "Lead tier", a value is "Tier 2", none is "No tier". */
+export const TIER_FIELD_LABEL = 'Lead tier';
+export const NO_TIER_LABEL = 'No tier';
+export const tierLabel = (tier: string | null | undefined): string => (tier ? `Tier ${tier}` : NO_TIER_LABEL);
 
 export const ATTEMPT_CHANNELS = ['call', 'text', 'email'] as const;
 export type AttemptChannel = (typeof ATTEMPT_CHANNELS)[number];
@@ -151,6 +155,9 @@ export type LeadOwnership = {
  * - manager: leads whose setter or closer reports to them (or is them), and leads with no owner
  * - setter or closer: leads where they are the setter or the closer; setters also see new leads with no setter
  * - anyone else: nothing
+ *
+ * The closer lead pool does not widen this rule. A closer never sees a pool lead: "take next lead"
+ * (closer-pool-data.ts) makes them the closer of one lead, and they then see it as its owner.
  */
 export function leadAccess(
   user: AccessUser,

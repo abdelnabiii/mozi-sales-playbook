@@ -21,6 +21,11 @@ export function InviteForm({ managers }: { managers: { id: number; name: string 
       <form action={action} className="form form-wide" key={state.data?.link ?? 'new'}>
         <FormMessage state={state} />
         {state.ok && state.data ? (
+          <p className={state.data.emailStatus === 'failed' ? 'notice notice-warn' : 'muted'} role="status" data-testid="email-status" data-email-status={state.data.emailStatus}>
+            {state.data.emailNote}
+          </p>
+        ) : null}
+        {state.ok && state.data ? (
           <CopyField
             id="invite-link"
             label={`Invite link for ${state.data.email} (valid for ${state.data.expiresInDays} days)`}

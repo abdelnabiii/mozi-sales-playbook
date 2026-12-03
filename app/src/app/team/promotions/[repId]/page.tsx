@@ -11,10 +11,11 @@ import { TeamTabs } from '@/components/TeamTabs';
 import { requireRole } from '@/lib/auth';
 import { promotionCriteria } from '@/lib/content-tables';
 import { queryOne } from '@/lib/db';
+import { averageDialMinutes, dialHoursText } from '@/lib/dial-time';
 import { addMonthsToKey } from '@/lib/periods';
 import { getTimezone, placeholders } from '@/lib/settings';
 import { requireRep } from '@/lib/team-data';
-import { bucketedCounts } from '@/lib/team-metrics';
+import { bucketedCounts, reportedDialMinutes } from '@/lib/team-metrics';
 import { dayKey, formatDate, zonedToUtc } from '@/lib/time';
 import type { PromotionResults } from '@/lib/training';
 import { quarterMonths, quarterOf, recentQuarters } from '@/lib/training';
@@ -37,20 +38,24 @@ export default async function PromotionReviewPage({ params, searchParams }: { pa
   const quarter = quarterMonths(asked) ? asked : recentQuarters(today, 2)[1];
   const months = quarterMonths(quarter) as string[];
   const buckets = months.map((month) => ({ start: zonedToUtc(`${month}-01T00:00`, zone) as Date, end: zonedToUtc(`${addMonthsToKey(`${month}-01`, 1)}T00:00`, zone) as Date }));
-  const [review, cube] = await Promise.all([
+  const [review, cube, dial] = await Promise.all([
     queryOne<Review>(
       `select p.id, p.results, p.eligible, p.review_date::text as review_date, p.missed, p.restart_from::text as restart_from, p.told_on::text as told_on, u.name as reviewer_name
          from promotion_reviews p left join users u on u.id = p.reviewer_id where p.rep_id = $1 and p.quarter = $2`,
       [rep.id, quarter],
     ),
     bucketedCounts([rep.id], buckets),
+    reportedDialMinutes(rep.id, months.map((month) => ({ fromDay: `${month}-01`, toDay: addMonthsToKey(`${month}-01`, 1) }))),
   ]);
+  // Dial time: the month's average of the dial minutes the rep typed on their end-of-day reports,
+  // per working day reported, in hours.
+  const dialAverages = dial.map(averageDialMinutes);
   const criteria = promotionCriteria(chapter09());
-  // What the records give for each month, in the order of the playbook's list: dial time is not
-  // recorded by the app; closed sets, show rate and close rate on the rep's sets are counted.
+  // What the records give for each month, in the order of the playbook's list: dial time from the
+  // rep's end-of-day reports; closed sets, show rate and close rate on the rep's sets are counted.
   const counted = months.map((_, i) => {
     const c = cube.get(rep.id, i);
-    return [null, String(c.set_closes), pct(c.shows, c.shows + c.no_shows), pct(c.set_closes, c.shows)] as (string | null)[];
+    return [dialHoursText(dialAverages[i].minutes) || null, String(c.set_closes), pct(c.shows, c.shows + c.no_shows), pct(c.set_closes, c.shows)] as (string | null)[];
   });
   const monthLabel = (key: string) => new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-15T00:00:00Z`));
   const future = months.map((month) => `${month}-01` > today);
@@ -76,7 +81,7 @@ export default async function PromotionReviewPage({ params, searchParams }: { pa
             <input type="hidden" name="rep_id" value={rep.id} />
             <input type="hidden" name="quarter" value={quarter} />
             <Table
-              caption="Monthly figures are filled in from the records where the app can count them, and can be corrected. Dial time is not recorded by the app: enter it by hand."
+              caption="Monthly figures are filled in from the records where the app can count them, and can be corrected. Dial time is the monthly average of the dial minutes the rep reported at the end of each day, in hours per working day reported; it is empty for a month with no reported figure."
               head={['Criterion', 'Threshold', ...months.map(monthLabel), 'Met all 3?']}
             >
               {criteria.map((c) => {
@@ -86,7 +91,7 @@ export default async function PromotionReviewPage({ params, searchParams }: { pa
                 const saved = review?.results.criteria?.[c.key];
                 return (
                   <tr key={c.key} data-criterion={c.key}>
-                    <td><Md text={c.criterion} values={team} />{c.needsThreshold && index > 0 ? <><br /><span className="muted">{index === 1 ? 'Counted: sales from appointments this rep set' : index === 2 ? 'Counted: shows / (shows + no-shows), %' : 'Counted: closed sets / shows, %'}</span></> : null}</td>
+                    <td><Md text={c.criterion} values={team} />{c.needsThreshold ? <><br /><span className="muted">{index === 0 ? `Reported: hours a day, averaged over ${dialAverages.map((d) => d.days).join(', ')} reported days in the three months` : index === 1 ? 'Counted: sales from appointments this rep set' : index === 2 ? 'Counted: shows / (shows + no-shows), %' : 'Counted: closed sets / shows, %'}</span></> : null}</td>
                     <td>
                       {c.needsThreshold ? (threshold === null ? <span className="muted" data-threshold="unset">Not set</span> : <span data-threshold="set">{threshold}{index >= 2 ? '%' : ''}</span>) : <Md text={c.threshold} values={team} />}
                       <br /><span className="muted">Source team: <Md text={c.sourceFigure} values={team} /></span>

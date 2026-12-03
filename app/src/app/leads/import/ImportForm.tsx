@@ -6,7 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { Badge } from '@/components/Badge';
 import { FormMessage } from '@/components/FormMessage';
 import { Table } from '@/components/Table';
-import { SOURCE_LABELS } from '@/lib/leads';
+import { SOURCE_LABELS, TIER_FIELD_LABEL, tierLabel } from '@/lib/leads';
 import type { ImportState } from './actions';
 import { importLeadsAction } from './actions';
 
@@ -100,7 +100,7 @@ export function ImportForm({ setters }: { setters: { id: number; name: string }[
             {preview.duplicatesInFile} repeated within the file. Rows that match an existing lead by email or phone are skipped at import.
           </p>
           {preview.ignoredHeaders.length > 0 ? <p className="muted">Columns not used: {preview.ignoredHeaders.join(', ')}.</p> : null}
-          <Table head={['Row', 'Name', 'Email', 'Phone', 'Company', 'Source', 'Tier', 'Check']} caption={`The first ${preview.rows.length} rows`}>
+          <Table head={['Row', 'Name', 'Email', 'Phone', 'Company', 'Source', TIER_FIELD_LABEL, 'Check']} caption={`The first ${preview.rows.length} rows`}>
             {preview.rows.map((row) => (
               <tr key={row.row}>
                 <td>{row.row}</td>
@@ -112,7 +112,7 @@ export function ImportForm({ setters }: { setters: { id: number; name: string }[
                   {SOURCE_LABELS[row.lead.source]}
                   {row.lead.source_detail ? <span className="muted"> ({row.lead.source_detail})</span> : null}
                 </td>
-                <td>{row.lead.tier}</td>
+                <td>{row.lead.tier ? tierLabel(row.lead.tier) : ''}</td>
                 <td>
                   {row.errors.length > 0 ? (
                     <>

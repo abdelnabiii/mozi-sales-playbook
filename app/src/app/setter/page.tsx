@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Badge } from '@/components/Badge';
+import { Badge, TestBadge } from '@/components/Badge';
 import { LinkButton } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
@@ -12,6 +12,8 @@ import type { AttemptChannel, AttemptOutcome } from '@/lib/leads';
 import { CHANNEL_LABELS, leadAccess, OUTCOME_LABELS } from '@/lib/leads';
 import type { QueueEntry } from '@/lib/queue';
 import { buildSetterQueue } from '@/lib/queue';
+import { blockingCap } from '@/lib/ramp';
+import { loadCapState } from '@/lib/ramp-caps';
 import { hasRole, isLeader } from '@/lib/roles';
 import { getCadence, getTimezone } from '@/lib/settings';
 import { dayKey, formatDateTime, formatTime } from '@/lib/time';
@@ -55,12 +57,16 @@ export default async function SetterPage({
   const now = new Date();
   const counterUser = ownQueue ? user.id : (viewing?.id ?? null);
   const zone = await getTimezone();
-  const [cadence, items, waiting, counters] = await Promise.all([
+  const [cadence, items, waiting, counters, caps] = await Promise.all([
     getCadence(),
     loadQueueItems(where),
     countUnassignedNew(),
     counterUser !== null ? setterCountersToday(counterUser, zone, now) : Promise.resolve(null),
+    counterUser !== null ? loadCapState(counterUser, zone, now) : Promise.resolve(null),
   ]);
+  // The ramp caps of the person whose queue this is. Nobody without an active ramp record has any.
+  const capLines = (caps?.lines ?? []).filter((line) => line.kind !== 'self_sets');
+  const connectsBlocked = ownQueue && blockingCap(capLines, 'connects') !== null;
   const queue = buildSetterQueue(items, cadence, zone, now);
   const today = dayKey(now, zone);
   const showSetter = !ownQueue && !viewing;
@@ -71,7 +77,7 @@ export default async function SetterPage({
       <tr key={lead.id} data-lead-id={lead.id}>
         <td>
           <Link href={`/leads/${lead.id}`}>{lead.name}</Link>{' '}
-          {untouched ? <Badge tone="accent">Not yet called</Badge> : null}
+          {lead.is_test ? <TestBadge /> : null} {untouched ? <Badge tone="accent">Not yet called</Badge> : null}
           {lead.company ? <div className="muted">{lead.company}</div> : null}
         </td>
         {showSetter ? <td>{lead.setter_name}</td> : null}
@@ -150,7 +156,13 @@ export default async function SetterPage({
         </dl>
       ) : null}
 
-      {isSetter ? <TakeNextLead waiting={waiting} /> : <p className="muted">{waiting} unassigned new {waiting === 1 ? 'lead is' : 'leads are'} waiting for a setter.</p>}
+      {capLines.map((line) => (
+        <p key={line.kind} className={line.blocked ? 'notice notice-bad' : line.reached ? 'notice notice-warn' : 'muted counter-note'} role={line.reached ? 'status' : undefined} data-testid={`cap-${line.kind}`} data-cap-blocked={line.blocked ? 'yes' : 'no'}>
+          {line.message}
+        </p>
+      ))}
+
+      {isSetter ? <TakeNextLead waiting={waiting} blocked={connectsBlocked} /> : <p className="muted">{waiting} unassigned new {waiting === 1 ? 'lead is' : 'leads are'} waiting for a setter.</p>}
 
       <div className="split">
         <div className="split-main">

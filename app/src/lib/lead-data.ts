@@ -1,5 +1,5 @@
 // Database access for leads, shared by the leads pages, the setter queue, the
-// intake endpoint and (later) the closer workspace. Server-only. The access
+// intake endpoint and the closer workspace. Server-only. The access
 // rule itself is in leads.ts; every caller checks it.
 import { forbidden, notFound } from 'next/navigation';
 import type { SessionUser } from './auth.ts';
@@ -8,6 +8,7 @@ import { query, queryOne } from './db.ts';
 import type { LeadSource, Tier } from './leads.ts';
 import { canAccessLead, phoneKey } from './leads.ts';
 import type { QueueAttempt, QueueInput } from './queue.ts';
+import { notTestLead } from './test-leads.ts';
 import { dayBounds } from './time.ts';
 
 /** Anything with a pg-style query method: the pool wrapper below or a transaction client. */
@@ -29,6 +30,10 @@ export type LeadRecord = {
   referred_by_lead_id: number | null;
   opted_in_at: Date | null;
   do_not_contact: boolean;
+  /** A practice or demonstration record: shown with a "Test" badge and left out of every metric. */
+  is_test: boolean;
+  /** The status the lead had when it opted out, kept so a reversal can restore it. */
+  status_before_opt_out: string | null;
   notes: string | null;
   created_by: number | null;
   created_at: Date;
@@ -106,13 +111,14 @@ export type NewLead = {
   /** Set for leads that opted in; the cadence then starts from this time. */
   opted_in_at?: Date | null;
   created_by?: number | null;
+  is_test?: boolean;
 };
 
 export async function insertLead(lead: NewLead, db: Db = pool): Promise<number> {
   const { rows } = await db.query(
     `insert into leads (name, email, phone, company, source, source_detail, tier, notes,
-                        setter_id, closer_id, referred_by_lead_id, opted_in_at, created_by)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+                        setter_id, closer_id, referred_by_lead_id, opted_in_at, created_by, is_test)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
      returning id`,
     [
       lead.name,
@@ -128,6 +134,7 @@ export async function insertLead(lead: NewLead, db: Db = pool): Promise<number> 
       lead.referred_by_lead_id ?? null,
       lead.opted_in_at ?? null,
       lead.created_by ?? null,
+      lead.is_test ?? false,
     ],
   );
   return rows[0].id as number;
@@ -273,6 +280,7 @@ export type QueueLead = {
   source: string;
   status: string;
   do_not_contact: boolean;
+  is_test: boolean;
   opted_in_at: Date | null;
   created_at: Date;
   setter_id: number | null;
@@ -286,7 +294,7 @@ export type QueueLead = {
  */
 export async function loadQueueItems(where: { sql: string; params: unknown[] }): Promise<QueueInput<QueueLead>[]> {
   const leads = await query<QueueLead>(
-    `select l.id, l.name, l.company, l.email, l.phone, l.source, l.status, l.do_not_contact,
+    `select l.id, l.name, l.company, l.email, l.phone, l.source, l.status, l.do_not_contact, l.is_test,
             l.opted_in_at, l.created_at, l.setter_id, s.name as setter_name
        from leads l left join users s on s.id = l.setter_id
       where l.status in ('new', 'working') and not l.do_not_contact and ${where.sql}
@@ -329,18 +337,18 @@ export type SetterCounters = { connects: number; conversations: number; sets: nu
 
 /**
  * Today's numbers for one person, by the team's calendar day: calls answered
- * (connected or conversation), conversations, and first appointments set.
+ * (connected or conversation), conversations, and first appointments set. Test leads are left out.
  */
 export async function setterCountersToday(userId: number, zone: string, now: Date = new Date()): Promise<SetterCounters> {
   const { start, end } = dayBounds(now, zone);
   const row = await queryOne<SetterCounters>(
     `select
-       (select count(*)::int from contact_attempts
-         where user_id = $1 and channel = 'call' and outcome in ('connected', 'conversation') and at >= $2 and at < $3) as connects,
-       (select count(*)::int from contact_attempts
-         where user_id = $1 and channel = 'call' and outcome = 'conversation' and at >= $2 and at < $3) as conversations,
-       (select count(*)::int from appointments
-         where setter_id = $1 and kind = 'first' and booked_by = 'setter' and booked_at >= $2 and booked_at < $3) as sets`,
+       (select count(*)::int from contact_attempts c
+         where ${notTestLead('c')} and c.user_id = $1 and c.channel = 'call' and c.outcome in ('connected', 'conversation') and c.at >= $2 and c.at < $3) as connects,
+       (select count(*)::int from contact_attempts c
+         where ${notTestLead('c')} and c.user_id = $1 and c.channel = 'call' and c.outcome = 'conversation' and c.at >= $2 and c.at < $3) as conversations,
+       (select count(*)::int from appointments a
+         where ${notTestLead('a')} and a.setter_id = $1 and a.kind = 'first' and a.booked_by = 'setter' and a.booked_at >= $2 and a.booked_at < $3) as sets`,
     [userId, start, end],
   );
   return row ?? { connects: 0, conversations: 0, sets: 0 };

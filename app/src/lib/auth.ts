@@ -7,6 +7,7 @@ import { forbidden, redirect } from 'next/navigation';
 import bcrypt from 'bcryptjs';
 import { query, queryOne } from './db.ts';
 import type { Role } from './roles.ts';
+import { LOGIN_LIMITS, loginAllowed } from './rate-limits.ts';
 import { hasRole, normaliseRoles } from './roles.ts';
 
 export const SESSION_COOKIE = 'sid';
@@ -15,8 +16,6 @@ const SESSION_DAYS = 30;
 export const INVITE_DAYS = 7;
 /** A password reset link from top management is valid for this long. */
 export const RESET_HOURS = 24;
-const LOGIN_WINDOW_MINUTES = 15;
-const LOGIN_MAX_FAILURES = 5;
 const BCRYPT_COST = 12;
 // Compared against when the email is unknown, so both paths take the same time.
 const DUMMY_HASH = bcrypt.hashSync('no-such-user-placeholder', BCRYPT_COST);
@@ -116,19 +115,26 @@ export type LoginResult = { ok: true } | { ok: false; reason: 'invalid' | 'rate_
  * Check the password and start a session. The result never says whether the
  * email exists: an unknown email, a wrong password and a deactivated user all
  * give 'invalid', and the limit applies to any email, known or not.
+ *
+ * The limit counts failures per email and client address (`addressHash`, a keyed hash of the
+ * address), so someone who knows an email can lock out only their own address: a correct password
+ * from an address with no failures still signs in. A higher ceiling per email across every
+ * address slows an attack spread over many addresses. The rule is loginAllowed() in rate-limits.ts.
  */
-export async function login(emailInput: string, password: string): Promise<LoginResult> {
+export async function login(emailInput: string, password: string, addressHash: string): Promise<LoginResult> {
   const email = normaliseEmail(emailInput);
 
-  const recent = await queryOne<{ failures: number }>(
-    `select count(*)::int as failures
-       from login_attempts
-      where email = $1 and not succeeded
-        and at > now() - make_interval(mins => $2)
-        and at > coalesce((select max(at) from login_attempts where email = $1 and succeeded), '-infinity')`,
-    [email, LOGIN_WINDOW_MINUTES],
+  const recent = await queryOne<{ from_address: number; for_email: number }>(
+    `select
+       (select count(*)::int from login_attempts
+         where email = $1 and ip_hash = $3 and not succeeded and at > now() - make_interval(mins => $2)
+           and at > coalesce((select max(at) from login_attempts where email = $1 and ip_hash = $3 and succeeded), '-infinity')) as from_address,
+       (select count(*)::int from login_attempts
+         where email = $1 and not succeeded and at > now() - make_interval(mins => $2)
+           and at > coalesce((select max(at) from login_attempts where email = $1 and succeeded), '-infinity')) as for_email`,
+    [email, LOGIN_LIMITS.windowMinutes, addressHash],
   );
-  if ((recent?.failures ?? 0) >= LOGIN_MAX_FAILURES) return { ok: false, reason: 'rate_limited' };
+  if (!loginAllowed({ fromAddress: recent?.from_address ?? 0, forEmail: recent?.for_email ?? 0 })) return { ok: false, reason: 'rate_limited' };
 
   const user = await queryOne<{ id: number; password_hash: string; active: boolean }>(
     'select id, password_hash, active from users where email = $1',
@@ -137,7 +143,7 @@ export async function login(emailInput: string, password: string): Promise<Login
   const matches = await bcrypt.compare(password, user?.password_hash ?? DUMMY_HASH);
   const ok = Boolean(user && user.active && matches);
 
-  await query('insert into login_attempts (email, succeeded) values ($1, $2)', [email, ok]);
+  await query('insert into login_attempts (email, succeeded, ip_hash) values ($1, $2, $3)', [email, ok, addressHash]);
   if (!ok || !user) return { ok: false, reason: 'invalid' };
 
   // Housekeeping: old attempts and expired sessions.

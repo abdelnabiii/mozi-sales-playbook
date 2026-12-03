@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Badge } from '@/components/Badge';
+import { Badge, TestBadge } from '@/components/Badge';
 import { LinkButton } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHeader } from '@/components/PageHeader';
@@ -7,7 +7,7 @@ import { Table } from '@/components/Table';
 import { requireUser } from '@/lib/auth';
 import { query } from '@/lib/db';
 import type { LeadSource, LeadStatus } from '@/lib/leads';
-import { LEAD_SOURCES, LEAD_STATUSES, leadAccess, SOURCE_LABELS, STATUS_LABELS, STATUS_TONES } from '@/lib/leads';
+import { LEAD_SOURCES, LEAD_STATUSES, leadAccess, SOURCE_LABELS, STATUS_LABELS, STATUS_TONES, tierLabel } from '@/lib/leads';
 import { hasRole, isLeader } from '@/lib/roles';
 import { getTimezone } from '@/lib/settings';
 import { formatDate } from '@/lib/time';
@@ -26,6 +26,7 @@ type Row = {
   status: string;
   tier: string | null;
   do_not_contact: boolean;
+  is_test: boolean;
   setter_name: string | null;
   closer_name: string | null;
   started_at: Date;
@@ -81,7 +82,7 @@ export default async function LeadsPage({
   const [counts, rows, zone, people] = await Promise.all([
     query<{ status: string; n: number }>(`select l.status, count(*)::int as n from leads l where ${baseWhere} group by l.status`, baseParams),
     query<Row>(
-      `select l.id, l.name, l.company, l.email, l.phone, l.source, l.status, l.tier, l.do_not_contact,
+      `select l.id, l.name, l.company, l.email, l.phone, l.source, l.status, l.tier, l.do_not_contact, l.is_test,
               s.name as setter_name, c.name as closer_name,
               coalesce(l.opted_in_at, l.created_at) as started_at,
               (select max(a.at) from contact_attempts a where a.lead_id = l.id) as last_attempt_at
@@ -201,7 +202,7 @@ export default async function LeadsPage({
             {shown.map((lead) => (
               <tr key={lead.id} data-lead-id={lead.id}>
                 <td>
-                  <Link href={`/leads/${lead.id}`}>{lead.name}</Link>
+                  <Link href={`/leads/${lead.id}`}>{lead.name}</Link> {lead.is_test ? <TestBadge /> : null}
                   {lead.company ? <div className="muted">{lead.company}</div> : null}
                 </td>
                 <td>
@@ -210,7 +211,7 @@ export default async function LeadsPage({
                 </td>
                 <td>
                   {SOURCE_LABELS[lead.source as LeadSource] ?? lead.source}
-                  {lead.tier ? <span className="muted"> · tier {lead.tier}</span> : null}
+                  {lead.tier ? <span className="muted"> · {tierLabel(lead.tier)}</span> : null}
                 </td>
                 <td>
                   <Badge tone={STATUS_TONES[lead.status as LeadStatus] ?? 'neutral'}>{STATUS_LABELS[lead.status as LeadStatus] ?? lead.status}</Badge>

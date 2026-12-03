@@ -11,6 +11,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cleanupE2E } from '../scripts/lib/e2e-cleanup.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -98,6 +99,9 @@ async function fillApplication(page, email) {
   await page.locator('#video_url').fill('https://video.example.test/e2e-application');
   await page.locator('#cv_url').fill('https://files.example.test/e2e-cv');
   await page.getByLabel('How did you hear about this role?').selectOption({ index: 1 });
+  // The form carries a signed, time-stamped token: a submission within three seconds of the page
+  // being rendered is refused as a bot. A person takes longer; the script waits.
+  await page.waitForTimeout(3200);
 }
 
 const moveTo = async (page, label, stage) => {
@@ -675,5 +679,7 @@ try {
   }
 } finally {
   await browser.close();
+  // The users, leads and applicants this script created are removed, so repeated runs leave nothing behind.
+  await cleanupE2E();
 }
 process.exit(failed ? 1 : 0);

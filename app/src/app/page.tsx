@@ -9,7 +9,7 @@ export const metadata = { title: 'Home' };
 
 export default async function HomePage() {
   const user = await requireUser();
-  // One card per section this user can open; sections not built yet are off in src/lib/nav.ts.
+  // One card per section this user can open (src/lib/nav.ts lists them with their roles).
   const items = navFor(user, { bootcamp: (await activeMembership(user.id)) !== null }).filter((item) => item.key !== 'home');
   return (
     <>

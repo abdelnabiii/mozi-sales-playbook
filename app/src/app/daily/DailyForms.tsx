@@ -52,7 +52,21 @@ export type ReportValues = {
   messages_cleared: boolean | null;
   hardest_call_url: string | null;
   blockers: string | null;
+  /** Typed by the rep. Null when left empty. */
+  dial_minutes: number | null;
+  outcome_closed: number | null;
+  outcome_next_meeting: number | null;
+  outcome_pipeline: number | null;
+  outcome_opted_out: number | null;
 };
+
+/** The four outcome tags, as the playbook's form lists them: closed, next meeting booked, pipeline, opt-out. */
+const OUTCOME_FIELDS = [
+  ['outcome_closed', 'Tagged closed'],
+  ['outcome_next_meeting', 'Tagged next meeting booked'],
+  ['outcome_pipeline', 'Tagged pipeline'],
+  ['outcome_opted_out', 'Tagged opt-out'],
+] as const;
 
 const NUMBERS = [
   ['calls_scheduled', 'Calls scheduled today'],
@@ -86,7 +100,7 @@ function YesNo({ name, legend, value, error }: { name: string; legend: string; v
 }
 
 /** The end-of-day report. `values` are the saved report, or the numbers counted from today's records. */
-export function ReportForm({ day, values, submitted }: { day: string; values: ReportValues; submitted: boolean }) {
+export function ReportForm({ day, values, submitted, dialSuggestion }: { day: string; values: ReportValues; submitted: boolean; dialSuggestion: number }) {
   const [state, action] = useActionState(submitReportAction, initialState);
   const errors = state.errors ?? {};
   return (
@@ -98,6 +112,30 @@ export function ReportForm({ day, values, submitted }: { day: string; values: Re
           <Field key={name} label={label} name={name} type="number" min={0} max={9999} defaultValue={values[name]} required error={errors[name]} />
         ))}
       </div>
+      <fieldset className="fieldset" data-fieldset="outcomes">
+        <legend>Outcomes by tag</legend>
+        <p className="field-hint">Counted from the outcome you tagged on each of today&apos;s calls. Correct any that are wrong.</p>
+        <div className="form-grid">
+          {OUTCOME_FIELDS.map(([name, label]) => (
+            <Field key={name} label={label} name={name} type="number" min={0} max={9999} defaultValue={values[name] ?? 0} required error={errors[name]} />
+          ))}
+        </div>
+      </fieldset>
+      <Field
+        label="Dial time today, in minutes"
+        name="dial_minutes"
+        type="number"
+        min={0}
+        max={1440}
+        defaultValue={values.dial_minutes ?? ''}
+        error={errors.dial_minutes}
+        hint={
+          <span data-testid="dial-suggestion">
+            Optional. Suggestion: {dialSuggestion} {dialSuggestion === 1 ? 'minute' : 'minutes'}, the summed length of the calls you logged today. It is a suggestion only: the time
+            between calls is not logged, so type the time you really spent dialling.
+          </span>
+        }
+      />
       <YesNo name="notes_updated" legend="Call notes updated for today's calls" value={values.notes_updated} error={errors.notes_updated} />
       <YesNo name="messages_cleared" legend="All buyer messages answered on every channel" value={values.messages_cleared} error={errors.messages_cleared} />
       <Field

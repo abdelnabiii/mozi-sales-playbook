@@ -1,4 +1,6 @@
 import { ActionForm } from '@/components/ActionForm';
+import { getFormTokenKey } from '@/lib/form-key';
+import { signFormToken } from '@/lib/form-token';
 import { ROLE_APPLIED_LABELS, ROLES_APPLIED } from '@/lib/hiring';
 import { getHiringSettings, PAGE_TEXT_FIELDS, sourceOptions } from '@/lib/hiring-data';
 import { getAllSettings } from '@/lib/settings';
@@ -27,6 +29,8 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
     );
   }
   const company = (raw['placeholder.COMPANY'] ?? '').trim();
+  // Signed with a key that never leaves the server; the token itself carries only the time this page was rendered.
+  const formToken = signFormToken(await getFormTokenKey(), 'apply');
   const sections = PAGE_TEXT_FIELDS.map((f) => ({ ...f, text: settings.page[f.field] })).filter((s) => s.text !== '');
   return (
     <>
@@ -38,6 +42,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
         </section>
       ))}
       <ActionForm action={applyAction} submitLabel="Send application" className="form" name="apply">
+        <input type="hidden" name="form_token" value={formToken} />
         <div className="field"><label htmlFor="name">Your name</label><input id="name" name="name" required maxLength={120} autoComplete="name" /></div>
         <div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" required maxLength={254} autoComplete="email" /></div>
         <div className="field"><label htmlFor="phone">Phone</label><input id="phone" name="phone" type="tel" required maxLength={40} autoComplete="tel" /></div>

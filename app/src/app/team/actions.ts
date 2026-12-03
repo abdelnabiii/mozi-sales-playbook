@@ -5,11 +5,12 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import type { ActionState } from '@/lib/action-state';
 import { fail, invalid } from '@/lib/action-state';
+import { writeAudit } from '@/lib/audit';
 import { requireRole, requireUser } from '@/lib/auth';
 import { managerChecklist, scorecardCriteria } from '@/lib/content-tables';
-import { query, queryOne } from '@/lib/db';
+import { query, queryOne, withTransaction } from '@/lib/db';
 import { METRIC_KEYS } from '@/lib/funnel';
-import { isGate } from '@/lib/ramp';
+import { CAP_KINDS, CAPS, isGate, nextGate } from '@/lib/ramp';
 import { isExec } from '@/lib/roles';
 import { cleanScores, weakestStage } from '@/lib/scorecard';
 import { getTimezone } from '@/lib/settings';
@@ -37,19 +38,31 @@ export async function clearGateAction(_prev: ActionState, formData: FormData): P
   const rep = await getManagedRep(user, rep_id);
   if (!rep) return fail('You do not manage this person.');
   if (!tracksOf(rep).includes(track) || !isGate(track, gate)) return fail('That gate does not apply to this person.');
-  await query(
-    `insert into ramp_status (user_id, track, gate, status, cleared_at, cleared_by, note)
-     values ($1, $2, $3, 'cleared', now(), $4, $5)
-     on conflict (user_id, track, gate) do update
-       set status = 'cleared', cleared_at = now(), cleared_by = excluded.cleared_by, note = excluded.note`,
-    [rep.id, track, gate, user.id, note],
-  );
+  const started = await withTransaction(async (client) => {
+    const existing = await client.query(`select status from ramp_status where user_id = $1 and track = $2 and gate = $3 for update`, [rep.id, track, gate]);
+    await client.query(
+      `insert into ramp_status (user_id, track, gate, status, cleared_at, cleared_by, note)
+       values ($1, $2, $3, 'cleared', now(), $4, $5)
+       on conflict (user_id, track, gate) do update
+         set status = 'cleared', cleared_at = now(), cleared_by = excluded.cleared_by, note = excluded.note`,
+      [rep.id, track, gate, user.id, note],
+    );
+    // A rep whose ramp record was active at this gate moves on to the next one, with its cap.
+    const next = nextGate(track, gate);
+    if (existing.rows[0]?.status !== 'in_progress' || next === null) return null;
+    await client.query(`insert into ramp_status (user_id, track, gate, status) values ($1, $2, $3, 'in_progress') on conflict (user_id, track, gate) do nothing`, [rep.id, track, next]);
+    return next;
+  });
+  revalidatePath(`/team/${rep.id}`);
+  revalidatePath('/team/ramp');
+  revalidatePath('/setter');
+  if (started) return { ok: true, message: 'Gate marked cleared. The ramp record moves to the next gate.' };
   revalidatePath(`/team/${rep.id}`);
   revalidatePath('/team/ramp');
   return { ok: true, message: 'Gate marked cleared.' };
 }
 
-/** Undo a gate marked cleared by mistake. */
+/** Undo a gate marked cleared by mistake, or end an active ramp record at a gate (which ends its cap). The record is removed. */
 export async function reopenGateAction(formData: FormData): Promise<void> {
   const user = await requireRole('manager', 'exec');
   const parsed = GateInput.safeParse({ rep_id: field(formData, 'rep_id'), track: field(formData, 'track'), gate: field(formData, 'gate'), note: '' });
@@ -59,6 +72,57 @@ export async function reopenGateAction(formData: FormData): Promise<void> {
   await query(`delete from ramp_status where user_id = $1 and track = $2 and gate = $3`, [rep.id, parsed.data.track, parsed.data.gate]);
   revalidatePath(`/team/${rep.id}`);
   revalidatePath('/team/ramp');
+  revalidatePath('/setter');
+}
+
+/** The gates that carry a cap the app enforces: setter gate 1, setter gate 2 and closer gate 1. */
+const isCappedGate = (track: string, gate: string) => CAP_KINDS.some((kind) => CAPS[kind].track === track && CAPS[kind].gate === gate);
+
+/**
+ * Start a rep's ramp record at a gate. While the record is active (not cleared) the gate's cap is
+ * enforced: the setter queue and the attempt and booking forms stop at it. A rep with no ramp
+ * record is never capped.
+ */
+export async function startGateAction(formData: FormData): Promise<void> {
+  const user = await requireRole('manager', 'exec');
+  const parsed = GateInput.safeParse({ rep_id: field(formData, 'rep_id'), track: field(formData, 'track'), gate: field(formData, 'gate'), note: '' });
+  if (!parsed.success) return;
+  const { track, gate } = parsed.data;
+  const rep = await getManagedRep(user, parsed.data.rep_id);
+  if (!rep || !tracksOf(rep).includes(track) || !isGate(track, gate) || !isCappedGate(track, gate)) return;
+  // A cleared gate stays cleared: "Undo" first if it was marked by mistake.
+  await query(`insert into ramp_status (user_id, track, gate, status) values ($1, $2, $3, 'in_progress') on conflict (user_id, track, gate) do nothing`, [rep.id, track, gate]);
+  revalidatePath(`/team/${rep.id}`);
+  revalidatePath('/team/ramp');
+  revalidatePath('/setter');
+}
+
+const OverrideInput = z.object({ rep_id: Id, reason: z.string().trim().min(1, 'Give the reason for lifting the cap.').max(500, 'Keep the reason under 500 characters.') });
+
+/**
+ * Lift a rep's ramp caps for today. The rep's manager or top management only, with a reason. One
+ * override covers one rep for one day in the team's time zone, and is written to the audit log.
+ */
+export async function overrideCapAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireRole('manager', 'exec');
+  const parsed = OverrideInput.safeParse({ rep_id: field(formData, 'rep_id'), reason: field(formData, 'reason') });
+  if (!parsed.success) return invalid(parsed.error);
+  const rep = await getManagedRep(user, parsed.data.rep_id);
+  if (!rep) return fail('You do not manage this person.');
+  const day = dayKey(new Date(), await getTimezone());
+  const created = await withTransaction(async (client) => {
+    const inserted = await client.query(
+      `insert into ramp_cap_overrides (user_id, day, granted_by, reason) values ($1, $2, $3, $4) on conflict (user_id, day) do nothing returning id`,
+      [rep.id, day, user.id, parsed.data.reason],
+    );
+    if ((inserted.rowCount ?? 0) === 0) return false;
+    await writeAudit({ actorId: user.id, entity: 'user', entityId: rep.id, action: 'ramp_cap_override', before: { overridden: false, day }, after: { overridden: true, day }, reason: parsed.data.reason }, client);
+    return true;
+  });
+  revalidatePath(`/team/${rep.id}`);
+  revalidatePath('/setter');
+  revalidatePath('/closer');
+  return created ? { ok: true, message: `The ramp caps are lifted for ${rep.name} for today.` } : { ok: true, message: `The ramp caps were already lifted for ${rep.name} today.` };
 }
 
 // ---------- pipeline inspection ----------

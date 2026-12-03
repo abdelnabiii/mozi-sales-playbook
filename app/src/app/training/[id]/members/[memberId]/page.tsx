@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { ScriptPanel } from '@/components/ScriptPanel';
 import { Table } from '@/components/Table';
 import { requireUser } from '@/lib/auth';
+import { emailConfigured } from '@/lib/email';
 import { bootcampOneToOnes, graduationTest } from '@/lib/content-tables';
 import { getTimezone, placeholders } from '@/lib/settings';
 import { dayKey, formatDate } from '@/lib/time';
@@ -124,6 +125,11 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
                 <p className="muted">{member.name} can answer on their own bootcamp page once signed in, or through a private link that needs no sign-in.{member.has_survey_link ? ' A link has been created; creating another replaces it.' : ''}</p>
                 <ActionForm action={createSurveyLinkAction} submitLabel="Create a private survey link" className="inline-form" name="survey-link">
                   <input type="hidden" name="member_id" value={member.id} />
+                  <div className="check">
+                    <input type="checkbox" id="email_link" name="email_link" defaultChecked={emailConfigured()} />
+                    <label htmlFor="email_link">Email the link to {member.name}</label>
+                    <span className="field-hint">{emailConfigured() ? 'The link is also shown here to copy.' : 'Email sending is not configured: nothing will be sent, and the link is shown here to copy.'}</span>
+                  </div>
                 </ActionForm>
               </>
             )}
